@@ -13,7 +13,7 @@ tocado nada fuera de `estudio/`.
 
 | Día | Tema | Fichero | Hecho |
 |---|---|---|---|
-| 1 | El porqué: tema, pregunta y alcance | [dia_1_porque.md](dia_1_porque.md) | ☐ |
+| 1 | El porqué: tema, pregunta y alcance | [dia_1_porque.md](dia_1_porque.md) | ☑ |
 | 2 | Las fuentes | [dia_2_fuentes.md](dia_2_fuentes.md) | ☐ |
 | 3 | Calidad del dato y el giro del proyecto | [dia_3_calidad_y_giro.md](dia_3_calidad_y_giro.md) | ☐ |
 | 4 | Las trampas | [dia_4_trampas.md](dia_4_trampas.md) | ☐ |

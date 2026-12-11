@@ -87,3 +87,25 @@ cifras empiezan el día 3.
 
 ## Mis respuestas / dudas
 
+
+### Sesión 27/11 – 10/12 (con Claude)
+
+**Estado (11/12): día 1 CERRADO.** A-F y pitch aprobados. E cerrada sin repetir: repasar. Pitch: falta nombrar «capa 192», decir explícito que no aporta y añadir plan B.
+
+**Fallos recurrentes — repasar antes de seguir:**
+
+- El operador es la **EMT**, no «Metro» ni «MTA». Metrovalencia está fuera del alcance.
+- **GTFS ≠ tráfico.** El GTFS da horario + traza; con él se *fabrica* la etiqueta (map-matching, interpolación). La *fusión* del título es con la **capa 192** (congestión de 410 tramos).
+- `retraso_s` es una **resta** (paso observado − hora programada), no una «correlación».
+- Números de capa: **384** = buses EMT · **192** = tráfico · **40** = núcleo Renfe València (plan B).
+- **El 3-4 % lo da el modelo SIN tráfico** (la flota como sensor), de 2 a 14 min de antelación. A 1 parada no anticipa. La capa 192 añade −0,13 s, IC [−0,30, +0,01]: no aporta, porque los buses de delante ya cuentan la congestión.
+- Horizonte *h* = número de **paradas** por delante (1, 2, 3, 5, 10); los 84 s son solo la conversión a minutos.
+- Resultado negativo: defenderlo como respuesta falsable bien medida, no esconderlo.
+- Big Data: capas tipo medallón (raw → curated → interim/processed), crudo inmutable y reconstrucción determinista; nada distribuido porque se midió (0,07 payloads/s, 317 MB/día, ADR-016). No decir «data lake» sin matiz.
+- Sin datos de la EMT: alcance solo de datos abiertos (`docs/00:65`), no «por reto». El `gid` identifica el refresco, no el vehículo (trampa 001).
+- Plan B = **Renfe Cercanías, núcleo 40**: `retrasoMin` ya calculado + `tripId` estable. No activado (etiquetado EMT de punta a punta, bitácora 024); se sigue capturando como respaldo. Valenbisi NO es plan B: no tiene retraso.
+- Por qué esta idea (`docs/02:173`): única que activa tiempo real + Big Data + ML; el dataset es aportación; dominio comprensible. Alternativas: **precios negativos electricidad** (la más segura) y **AIS marítimo** (impresiona; riesgo de agotar meses en ingeniería). Coste de calendario: colector desde la semana 1. Valenbisi/Renfe son fuentes, no ideas alternativas.
+- Fuera de alcance (`docs/00:61-70`): red completa/optimización de horarios · deep learning (trabajo futuro) · datos privados o convenio con la EMT · Metrovalencia · servido en tiempo real **como resultado** · Renfe como validación cruzada. Valenbisi está DENTRO (se captura); Kafka es decisión (ADR-016), no alcance. El pitch de la «plataforma para usuarios y EMT» choca con dos: demo no es resultado y sin convenio EMT.
+- Pitch: decir «el retraso es la **resta** contra el GTFS», no «correlación». «Listón» = persistencia + sesgo del tramo, no «modelo base». A 1 parada «no anticipa», no «es complicado».
+
+**Duda abierta:** ¿el pilar 3 de `docs/00` es pilar o respuesta preparada a la objeción del Big Data? Decidir con el tutor.
