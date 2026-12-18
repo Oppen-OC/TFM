@@ -3,8 +3,8 @@
     uv run python -m project.analysis.auditar_persistencia
     uv run python -m project.analysis.auditar_persistencia --sources emt_buses --csv out.csv
 
-`reprocesar` reconstruye `curated/` desde `raw/` con `read_raw`, que usa
-`gzip.open`. `append_raw` escribe UN MIEMBRO GZIP POR SONDEO en modo append: si
+`reprocesar` reconstruye `curated/` desde `raw/` con `read_raw`, que hasta el
+issue #36 usaba `gzip.open` y hoy lee miembro a miembro (trampa 023). `append_raw` escribe UN MIEMBRO GZIP POR SONDEO en modo append: si
 un corte deja un miembro a medias, lo que `gzip.open` hace con los miembros
 posteriores decide si reprocesar recupera el día o lo mutila en silencio
 (`data/raw/_TRUNCADOS.txt`). Aquí se mide, por fuente y día:
@@ -19,13 +19,14 @@ posteriores decide si reprocesar recupera el día o lo mutila en silencio
                    para, pero `gzip.open` de Python salta el relleno de ceros
                    entre miembros y sigue. Por eso `_TRUNCADOS.txt`, medido con
                    `zcat`, sobrestimaba lo que pierde `read_raw`.
-  legibles         payloads que devuelve `gzip.open` antes de parar, y cómo
+  legibles         payloads que devuelve `gzip.open` (el `read_raw` anterior a
+                   la trampa 023) antes de parar, y cómo
                    para (`fin`: EOF limpio o el nombre de la excepción).
   curated          `ts_ingest_utc` distintos en `curated/` para ese día de
                    captura. Menor que `miembros_ok` es normal: el colector
                    deduplica snapshots y descarta payloads vacíos.
   perdida_reproc   sondeos que están en `curated/` y NO devolvería `gzip.open`:
-                   lo que `reprocesar` borraría.
+                   lo que `reprocesar` borraba antes de la trampa 023.
   recuperables     de esos, cuántos siguen íntegros en disco tras el corte.
   huerfanos_cur    sondeos en `curated/` que no están en `raw/` ni recuperando
                    miembro a miembro. Debería ser 0: el crudo se guarda antes.
@@ -35,7 +36,7 @@ posteriores decide si reprocesar recupera el día o lo mutila en silencio
 
 Para no parsear cientos de megas de JSON, el instante se extrae del prefijo de
 la línea, que `append_raw` escribe siempre como `{"ts_ingest_utc":"..."`. El
-control `--control` comprueba que esa lectura rápida coincide con `read_raw`
+control `--control` comprueba que esa lectura rápida por miembros coincide con `read_raw`
 sobre un fichero concreto: si no coincidiese, las cifras de arriba no valdrían.
 
     uv run python -m project.analysis.auditar_persistencia --copia C:/Users/oppen/tfm-data/raw
@@ -60,18 +61,21 @@ from __future__ import annotations
 
 import argparse
 import gzip
-import zlib
 from pathlib import Path
 
 import duckdb
 import pandas as pd
 
 from project.config import settings
-from project.ingest.sources import SOURCES, clave_sondeo, parse, read_raw
+from project.ingest.sources import (
+    SOURCES,
+    clave_sondeo,
+    miembros_gzip,
+    parse,
+    read_raw,
+)
 
-CABECERA = b"\x1f\x8b\x08"
 PREFIJO = '{"ts_ingest_utc":"'
-BLOQUE = 1 << 16
 
 
 def _instante(linea: str) -> int | None:
@@ -82,65 +86,28 @@ def _instante(linea: str) -> int | None:
     return pd.Timestamp(linea[len(PREFIJO) : fin]).value // 1000
 
 
-def _un_miembro(datos: memoryview, pos: int) -> tuple[bytes, int] | None:
-    """Descomprime el miembro que empieza en `pos`. None si está roto."""
-    d = zlib.decompressobj(wbits=31)
-    trozos, leido = [], 0
-    try:
-        while not d.eof and pos + leido < len(datos):
-            trozo = datos[pos + leido : pos + leido + BLOQUE]
-            trozos.append(d.decompress(trozo))
-            leido += len(trozo)
-    except zlib.error:
-        return None
-    if not d.eof:
-        return None
-    return b"".join(trozos), leido - len(d.unused_data)
-
-
 def miembros(ruta: Path) -> tuple[list[int], int, int, int]:
     """Instantes de los miembros íntegros, miembros rotos, huecos de ceros y
-    bytes de basura no nula entre miembros."""
-    datos = memoryview(ruta.read_bytes())
-    bruto = datos.obj
+    bytes de basura no nula entre miembros. Recorre con el lector de `read_raw`."""
     instantes: list[int] = []
-    rotos, huecos_cero, basura, pos = 0, 0, 0, 0
-    while pos < len(datos):
-        if bytes(datos[pos : pos + 3]) != CABECERA:
-            siguiente = bruto.find(CABECERA, pos + 1)
-            fin = len(bruto) if siguiente < 0 else siguiente
-            ceros = bruto.count(0, pos, fin)
-            huecos_cero += ceros == fin - pos
-            basura += (fin - pos) - ceros
-            if siguiente < 0:
-                break
-            pos = siguiente
-            continue
-        r = _un_miembro(datos, pos)
-        if r is None:
-            # `pos` siempre cae justo tras un miembro válido o tras un hueco, así
-            # que esta cabecera es real y el miembro está roto. Para resincronizar
-            # se descartan las falsas cabeceras que aparezcan dentro de sus bytes
-            # comprimidos: solo vale la siguiente que descomprima con CRC válido.
+    rotos, huecos_cero, basura = 0, 0, 0
+    for tipo, valor, _ in miembros_gzip(ruta.read_bytes()):
+        if tipo == "roto":
             rotos += 1
-            siguiente = bruto.find(CABECERA, pos + 1)
-            while siguiente >= 0 and _un_miembro(datos, siguiente) is None:
-                siguiente = bruto.find(CABECERA, siguiente + 1)
-            if siguiente < 0:
-                break
-            pos = siguiente
-            continue
-        contenido, consumido = r
-        for linea in contenido.decode("utf-8", errors="replace").splitlines():
-            t = _instante(linea)
-            if t is not None:
-                instantes.append(t)
-        pos += consumido
+        elif tipo == "hueco":
+            ceros = valor.tobytes().count(0)
+            huecos_cero += ceros == len(valor)
+            basura += len(valor) - ceros
+        else:
+            for linea in valor.decode("utf-8", errors="replace").splitlines():
+                t = _instante(linea)
+                if t is not None:
+                    instantes.append(t)
     return instantes, rotos, huecos_cero, basura
 
 
 def legibles(ruta: Path) -> tuple[list[int], str]:
-    """Lo que ve `gzip.open`, que es lo que ve `read_raw`, y cómo termina."""
+    """Lo que ve `gzip.open`, el `read_raw` anterior a la trampa 023, y cómo termina."""
     instantes: list[int] = []
     try:
         with gzip.open(ruta, "rt", encoding="utf-8") as fh:
@@ -201,7 +168,8 @@ def auditar(source: str) -> list[dict]:
 
 def control(ruta: Path) -> None:
     """La lectura rápida por prefijo tiene que coincidir con `read_raw`."""
-    rapido, fin = legibles(ruta)
+    rapido, rotos, _, _ = miembros(ruta)
+    fin = "EOF" if not rotos else f"{rotos} rotos"
     real: list[int] = []
     fin_real = "EOF"
     try:

@@ -26,6 +26,7 @@ import io
 import json
 import math
 import zipfile
+import zlib
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -572,11 +573,83 @@ def append_raw(root: Path, source: str, payload: dict, ts_ingest: pd.Timestamp) 
     return path
 
 
-def read_raw(path: Path):
-    with gzip.open(path, "rt", encoding="utf-8") as fh:
-        for line in fh:
-            rec = json.loads(line)
-            yield pd.Timestamp(rec["ts_ingest_utc"]), rec["payload"]
+CABECERA = b"\x1f\x8b\x08"
+BLOQUE = 1 << 16
+
+
+def _un_miembro(datos: memoryview, pos: int) -> tuple[bytes, int] | None:
+    """Descomprime el miembro que empieza en `pos`. None si está roto."""
+    d = zlib.decompressobj(wbits=31)
+    trozos, leido = [], 0
+    try:
+        while not d.eof and pos + leido < len(datos):
+            trozo = datos[pos + leido : pos + leido + BLOQUE]
+            trozos.append(d.decompress(trozo))
+            leido += len(trozo)
+    except zlib.error:
+        return None
+    if not d.eof:
+        return None
+    return b"".join(trozos), leido - len(d.unused_data)
+
+
+def miembros_gzip(bruto: bytes):
+    """Recorre un crudo de `append_raw` miembro gzip a miembro (trampa 023).
+
+    Da `("miembro", contenido, False)`, `("hueco", bytes, al_final)` para lo que
+    hay entre miembros sin cabecera (un corte de luz deja el bloque a ceros) y
+    `("roto", None, al_final)` para un miembro que no descomprime. Tras uno roto
+    se sigue desde la siguiente cabecera que descomprima con CRC válido: las que
+    caen dentro de sus bytes comprimidos son falsas. `al_final` dice que no queda
+    ningún miembro íntegro detrás: es la cola que el colector está escribiendo.
+    """
+    datos = memoryview(bruto)
+    pos = 0
+    while pos < len(bruto):
+        if bruto[pos : pos + 3] != CABECERA:
+            siguiente = bruto.find(CABECERA, pos + 1)
+            fin = len(bruto) if siguiente < 0 else siguiente
+            yield "hueco", datos[pos:fin], siguiente < 0
+            pos = fin
+            continue
+        r = _un_miembro(datos, pos)
+        if r is None:
+            siguiente = bruto.find(CABECERA, pos + 1)
+            while siguiente >= 0 and _un_miembro(datos, siguiente) is None:
+                siguiente = bruto.find(CABECERA, siguiente + 1)
+            yield "roto", None, siguiente < 0
+            if siguiente < 0:
+                return
+            pos = siguiente
+            continue
+        contenido, consumido = r
+        yield "miembro", contenido, False
+        pos += consumido
+
+
+def read_raw(path: Path, danos: dict | None = None):
+    """(ts_ingest, payload) de cada línea del crudo, miembro a miembro.
+
+    `gzip.open` sobre el fichero entero se para con `zlib.error` en el primer
+    miembro cortado y pierde el resto del día (trampa 023). Aquí un miembro
+    roto o un bloque a ceros a mitad de fichero se salta y se cuenta en `danos`
+    (`cortados`, `ceros`); uno roto al final es la cola: `EOFError`.
+    """
+    for tipo, valor, al_final in miembros_gzip(path.read_bytes()):
+        if tipo == "miembro":
+            # `split`, no `splitlines`: U+2028 o U+0085 dentro de un texto no
+            # cortan la línea, y el JSON va con `ensure_ascii=False`.
+            for line in valor.decode("utf-8").split("\n"):
+                if line:
+                    rec = json.loads(line)
+                    yield pd.Timestamp(rec["ts_ingest_utc"]), rec["payload"]
+            continue
+        ceros = tipo == "hueco" and valor.tobytes().count(0) == len(valor)
+        if al_final and not ceros:
+            raise EOFError(f"{path}: miembro gzip cortado al final del fichero")
+        if danos is not None:
+            clave = "ceros" if ceros else "cortados"
+            danos[clave] = danos.get(clave, 0) + 1
 
 
 # --------------------------------------------------------------------------- #

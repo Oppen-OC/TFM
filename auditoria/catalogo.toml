@@ -446,8 +446,8 @@ id = "035"
 nombre = "read_raw descarta el último payload"
 capa = "persistencia"
 fichero = "src/project/ingest/sources.py"
-buscar = '''        for line in fh:'''
-reemplazar = '''        for line in list(fh)[:-1]:'''
+buscar = '''    for tipo, valor, al_final in miembros_gzip(path.read_bytes()):'''
+reemplazar = '''    for tipo, valor, al_final in list(miembros_gzip(path.read_bytes()))[:-1]:'''
 detector = []
 sondas = ["persistencia"]
 
@@ -2818,12 +2818,13 @@ sondas = []
 id = "232"
 nombre = "el crudo con un miembro gzip corrupto a mitad de fichero tumba el ciclo"
 capa = "serving"
-# `zlib.error` sale de un flujo cortado seguido de más miembros: sin tolerarlo, un
-# colector muerto a la fuerza daba 500 todo el día.
-fichero = "src/project/ingest/reprocesar.py"
-buscar = '''json.JSONDecodeError, zlib.error):'''
-reemplazar = '''json.JSONDecodeError):'''
-detector = ["tests/test_persistencia.py::test_elegir_capturas_tolera_un_miembro_corrupto_a_mitad_de_fichero"]
+# Un colector muerto a la fuerza deja un miembro cortado con más detrás. Tomarlo
+# por la cola daba 500 todo el día en la demo y tumbaba `curar` (trampa 023).
+# Hasta el issue #36 rompía el `except zlib.error` de `reprocesar._leer`.
+fichero = "src/project/ingest/sources.py"
+buscar = '''        if al_final and not ceros:'''
+reemplazar = '''        if not ceros:'''
+detector = ["tests/test_persistencia.py::test_elegir_capturas_salta_un_miembro_corrupto_a_mitad_de_fichero"]
 sondas = []
 
 [[mutante]]
@@ -2935,4 +2936,23 @@ buscar = '''    except ValueError:
 reemplazar = '''    except TypeError:
         cuerpo = None'''
 detector = ["tests/test_ui.py::test_una_respuesta_que_no_es_json_es_un_error_y_no_una_excepcion"]
+sondas = []
+
+[[mutante]]
+id = "242"
+nombre = "read_raw vuelve a gzip.open sobre el fichero entero"
+capa = "persistencia"
+trampa = "023"
+# Un miembro cortado a mitad de fichero da `zlib.error` tras leer el 36-45 % del
+# día: `curar` revienta o, tolerando la cola, pierde medio día sin avisar.
+fichero = "src/project/ingest/sources.py"
+buscar = '''    for tipo, valor, al_final in miembros_gzip(path.read_bytes()):
+        if tipo == "miembro":'''
+reemplazar = '''    with gzip.open(path, "rt", encoding="utf-8") as fh:
+        for line in fh:
+            rec = json.loads(line)
+            yield pd.Timestamp(rec["ts_ingest_utc"]), rec["payload"]
+    for tipo, valor, al_final in ():
+        if tipo == "miembro":'''
+detector = ["tests/test_persistencia.py::test_read_raw_salta_un_miembro_cortado_a_mitad_de_fichero"]
 sondas = []
