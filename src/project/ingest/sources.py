@@ -633,7 +633,8 @@ def read_raw(path: Path, danos: dict | None = None):
     `gzip.open` sobre el fichero entero se para con `zlib.error` en el primer
     miembro cortado y pierde el resto del día (trampa 023). Aquí un miembro
     roto o un bloque a ceros a mitad de fichero se salta y se cuenta en `danos`
-    (`cortados`, `ceros`); uno roto al final es la cola: `EOFError`.
+    (`cortados`, que incluye la basura no nula entre miembros, y `ceros`); uno
+    roto al final es la cola: `EOFError`.
     """
     for tipo, valor, al_final in miembros_gzip(path.read_bytes()):
         if tipo == "miembro":

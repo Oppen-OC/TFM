@@ -216,6 +216,34 @@ def test_read_raw_cuenta_el_miembro_sustituido_por_ceros(tmp_path):
     assert danos == {"ceros": 1}
 
 
+@pytest.mark.parametrize(
+    "cola, cae",
+    [
+        (b"\x1f\x8b", True),  # el colector solo ha escrito la cabecera
+        (b"\x00" * 600, False),  # relleno de ceros al final: no es la cola
+    ],
+)
+def test_read_raw_distingue_la_cola_del_relleno(tmp_path, cola, cae):
+    f = sources.append_raw(tmp_path, "valenbisi", {"n": 0}, T0)
+    with open(f, "ab") as fh:
+        fh.write(cola)
+    if cae:
+        with pytest.raises(EOFError):
+            list(sources.read_raw(f))
+    else:
+        assert [p["n"] for _, p in sources.read_raw(f)] == [0]
+
+
+def test_read_raw_salta_la_basura_no_nula_a_mitad_y_la_cuenta_como_cortado(tmp_path):
+    f = sources.append_raw(tmp_path, "valenbisi", {"n": 0}, T0)
+    with open(f, "ab") as fh:
+        fh.write(b"basura\x00\x01")
+    sources.append_raw(tmp_path, "valenbisi", {"n": 1}, T0)
+    danos = {}
+    assert [p["n"] for _, p in sources.read_raw(f, danos)] == [0, 1]
+    assert danos == {"cortados": 1}
+
+
 def test_read_raw_lee_entero_el_ultimo_miembro_sin_salto_de_linea_extra(tmp_path):
     """El JSON va con `ensure_ascii=False`: un U+2028 dentro de un texto no es un
     fin de línea (`str.splitlines` sí lo cortaría)."""
