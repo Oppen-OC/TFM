@@ -5,47 +5,47 @@ stages:
     deps:
     - path: data/raw/source=emt_buses
       hash: md5
-      md5: f033f6ecf52eef0b8827eb895bdd457c.dir
-      size: 665151972
-      nfiles: 63
+      md5: 2367951bbd5a4405b9d60a64d2cff625.dir
+      size: 1087513296
+      nfiles: 121
     - path: data/raw/source=renfe_cercanias
       hash: md5
-      md5: 2920010016ea8b8c64b728c1278e71c3.dir
-      size: 1277022557
-      nfiles: 66
+      md5: 8b71df635d93b08906b6f696ed56f19a.dir
+      size: 2408748273
+      nfiles: 124
     - path: data/raw/source=trafico_estado
       hash: md5
-      md5: 5f6794b98084a9bee1e6ea58088dd2cd.dir
-      size: 446450809
-      nfiles: 63
+      md5: f92f6a6772ddb232a5ab2dbb83f43c26.dir
+      size: 619520994
+      nfiles: 121
     - path: data/raw/source=trafico_intensidad
       hash: md5
-      md5: e38d99e6441d369b03a2d6448b72a0ae.dir
-      size: 80739131
-      nfiles: 63
+      md5: 22736d411a05819ddd45c8c261e3c6b6.dir
+      size: 136971270
+      nfiles: 121
     - path: data/raw/source=valenbisi
       hash: md5
-      md5: 152fc35a35cc10455a8b191132498ccb.dir
-      size: 323528664
-      nfiles: 63
+      md5: a27974a90ee3f2bb192718d4cd62fdb2.dir
+      size: 631573303
+      nfiles: 121
     - path: src/project/ingest/reprocesar.py
       hash: md5
-      md5: a30b18a1e569e1d3077931306307c8d9
-      size: 9396
+      md5: b9a48a5dda314487ede69cabbd5fa238
+      size: 9775
     - path: src/project/ingest/sources.py
       hash: md5
-      md5: 56faf60628d6e67670549faad8b29c10
-      size: 24604
+      md5: 0f0aab675e0eea5fef73befee7ad613d
+      size: 27735
     outs:
     - path: data/curated
       hash: md5
-      md5: c3c687f67f4db2289a4f7a49cd9ed59f.dir
-      size: 487598161
-      nfiles: 318
+      md5: fdf30c7e639a39c9c274f6fe6fb2db50.dir
+      size: 818449513
+      nfiles: 606
     - path: metrics/curar.json
       hash: md5
-      md5: 1ea1688e5965d5438f5f854190bdb127
-      size: 1090
+      md5: 2290d293f70d465a5c559a1d6ab292c0
+      size: 1369
   prepare:
     cmd: uv run python -m project.prepare
     deps:
