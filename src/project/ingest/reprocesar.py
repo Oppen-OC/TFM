@@ -4,7 +4,8 @@
     uv run python -m project.ingest.reprocesar --sources emt_buses   # una concreta
     uv run python -m project.ingest.reprocesar --dry-run             # sin escribir nada
 
-Las cuentas de cada fuente (payloads, repetidos, completados, errores) quedan en
+Las cuentas de cada fuente (payloads, repetidos, completados, errores, y los
+miembros gzip cortados y bloques a ceros que se saltan, trampa 023) quedan en
 `metrics/curar.json`: son el primer eslabón del ciclo de vida del dato.
 
 Cuando descubres que el parser estaba mal (y descubrirás que lo estaba: el
@@ -38,10 +39,8 @@ reutilice claves. En el crudo las repeticiones son siempre consecutivas (las
 from __future__ import annotations
 
 import argparse
-import gzip
 import json
 import shutil
-import zlib
 from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -72,18 +71,19 @@ class Capturas:
     ultimo_ok_utc: pd.Timestamp | None  # ts_ingest del último payload con filas
     # Último payload sin filas o que no parsea, solo si es posterior al último ok.
     ultimo_error: tuple[pd.Timestamp, str] | None
+    danos: dict[str, int]  # miembros gzip saltados: `cortados` y `ceros` (023)
 
 
-def _leer(fichero: Path, tolerar_cola: bool):
+def _leer(fichero: Path, tolerar_cola: bool, danos: dict):
     """`read_raw`, y con `tolerar_cola` se para donde el fichero está cortado.
 
-    El colector amplía el crudo mientras se lee: el último miembro gzip (o su
-    última línea) puede estar a medias; y si el colector murió a la fuerza y siguió
-    añadiendo, un miembro cortado a mitad de fichero da `zlib.error`.
+    El colector amplía el crudo mientras se lee: el último miembro gzip puede
+    estar a medias. Uno cortado a mitad de fichero no es la cola: `read_raw` lo
+    salta y lo cuenta en `danos` (trampa 023).
     """
     try:
-        yield from read_raw(fichero)
-    except (EOFError, gzip.BadGzipFile, json.JSONDecodeError, zlib.error):
+        yield from read_raw(fichero, danos)
+    except (EOFError, json.JSONDecodeError):
         if not tolerar_cola:
             raise
 
@@ -101,11 +101,12 @@ def elegir_capturas(
     completados: set[int | str] = set()
     geo: pd.DataFrame | None = None
     n_payloads = errores = duplicados = 0
+    danos: dict[str, int] = {}
     ultimo_ok: pd.Timestamp | None = None
     ultimo_error: tuple[pd.Timestamp, str] | None = None
 
     for fichero in ficheros:
-        for ts_ingest, payload in _leer(fichero, tolerar_cola):
+        for ts_ingest, payload in _leer(fichero, tolerar_cola, danos):
             n_payloads += 1
             try:
                 df = parse(source, payload, ts_ingest)
@@ -150,6 +151,7 @@ def elegir_capturas(
         geo,
         ultimo_ok,
         ultimo_error,
+        danos,
     )
 
 
@@ -174,6 +176,8 @@ def reprocesar(root: Path, source: str, dry: bool) -> dict:
         "errores": errores,
         "duplicados": duplicados,
         "completados": len(completados),
+        "miembros_cortados": c.danos.get("cortados", 0),
+        "bloques_ceros": c.danos.get("ceros", 0),
     }
     if dry:
         return {**r, "estado": "simulado"}
@@ -213,7 +217,9 @@ def main(data: Path, fuentes: list[str], dry: bool, metricas: Path) -> None:
                 f"  {s:22} {r['payloads']:6,} payloads -> {r['filas']:9,} filas "
                 f"en {r['dias']} día(s), {r['duplicados']:,} repetidos "
                 f"({r['completados']:,} completados), "
-                f"{r['errores']} errores  [{r['estado']}]"
+                f"{r['errores']} errores, {r['miembros_cortados']} miembros "
+                f"cortados y {r['bloques_ceros']} bloques a cero saltados  "
+                f"[{r['estado']}]"
             )
     if not dry:
         metricas.parent.mkdir(parents=True, exist_ok=True)

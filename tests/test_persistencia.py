@@ -20,7 +20,6 @@ import gzip
 import io
 import json
 import zipfile
-import zlib
 from collections import defaultdict, deque
 from pathlib import Path
 
@@ -171,6 +170,86 @@ def test_read_raw_salta_el_relleno_de_ceros_entre_miembros(tmp_path):
     sources.append_raw(tmp_path, "emt_buses", {"n": 2}, T0)
 
     assert [p["n"] for _, p in sources.read_raw(fichero)] == [0, 1, 2]
+
+
+def _crudo_con_un_miembro_danado(tmp_path, n: int, danado: int, ceros: bool) -> Path:
+    """`n` sondeos con `append_raw`; el miembro `danado` queda cortado a la mitad
+    (lo que deja un corte de luz a media escritura, con el colector añadiendo
+    después) o, con `ceros`, sustituido por un bloque a cero de su mismo tamaño."""
+    fronteras = []
+    for i in range(n):
+        f = sources.append_raw(
+            tmp_path, "valenbisi", {"n": i}, T0 + pd.Timedelta(minutes=i)
+        )
+        fronteras.append(f.stat().st_size)
+    datos = f.read_bytes()
+    ini, fin = ([0, *fronteras])[danado], fronteras[danado]
+    hueco = b"\x00" * (fin - ini) if ceros else datos[ini : (ini + fin) // 2]
+    f.write_bytes(datos[:ini] + hueco + datos[fin:])
+    return f
+
+
+def test_read_raw_salta_un_miembro_cortado_a_mitad_de_fichero(tmp_path):
+    """Trampa 023: un corte de luz deja un miembro gzip a medias y el sondeo
+    siguiente justo detrás. `gzip.open` sobre el fichero entero da `zlib.error`
+    tras leer el 36-45 % del día (cinco días del crudo de la Pi, issue #36); por
+    miembros se pierde solo el sondeo cortado, y se cuenta."""
+    f = _crudo_con_un_miembro_danado(tmp_path, 6, danado=2, ceros=False)
+    danos = {}
+
+    leido = list(sources.read_raw(f, danos))
+
+    assert [p["n"] for _, p in leido] == [0, 1, 3, 4, 5]
+    assert [t for t, _ in leido] == [
+        T0 + pd.Timedelta(minutes=i) for i in (0, 1, 3, 4, 5)
+    ]
+    assert danos == {"cortados": 1}
+
+
+def test_read_raw_cuenta_el_miembro_sustituido_por_ceros(tmp_path):
+    """El otro rastro del corte de luz: el bloque asignado queda a cero. Se salta
+    como siempre, pero ya no en silencio."""
+    f = _crudo_con_un_miembro_danado(tmp_path, 6, danado=2, ceros=True)
+    danos = {}
+
+    assert [p["n"] for _, p in sources.read_raw(f, danos)] == [0, 1, 3, 4, 5]
+    assert danos == {"ceros": 1}
+
+
+@pytest.mark.parametrize(
+    "cola, cae",
+    [
+        (b"\x1f\x8b", True),  # el colector solo ha escrito la cabecera
+        (b"\x00" * 600, False),  # relleno de ceros al final: no es la cola
+    ],
+)
+def test_read_raw_distingue_la_cola_del_relleno(tmp_path, cola, cae):
+    f = sources.append_raw(tmp_path, "valenbisi", {"n": 0}, T0)
+    with open(f, "ab") as fh:
+        fh.write(cola)
+    if cae:
+        with pytest.raises(EOFError):
+            list(sources.read_raw(f))
+    else:
+        assert [p["n"] for _, p in sources.read_raw(f)] == [0]
+
+
+def test_read_raw_salta_la_basura_no_nula_a_mitad_y_la_cuenta_como_cortado(tmp_path):
+    f = sources.append_raw(tmp_path, "valenbisi", {"n": 0}, T0)
+    with open(f, "ab") as fh:
+        fh.write(b"basura\x00\x01")
+    sources.append_raw(tmp_path, "valenbisi", {"n": 1}, T0)
+    danos = {}
+    assert [p["n"] for _, p in sources.read_raw(f, danos)] == [0, 1]
+    assert danos == {"cortados": 1}
+
+
+def test_read_raw_lee_entero_el_ultimo_miembro_sin_salto_de_linea_extra(tmp_path):
+    """El JSON va con `ensure_ascii=False`: un U+2028 dentro de un texto no es un
+    fin de línea (`str.splitlines` sí lo cortaría)."""
+    sources.append_raw(tmp_path, "valenbisi", {"t": "a\u2028b\x85c"}, T0)
+    (f,) = list((tmp_path / "raw").rglob("*.ndjson.gz"))
+    assert [p for _, p in sources.read_raw(f)] == [{"t": "a\u2028b\x85c"}]
 
 
 # --------------------------------------------------------------------------- #
@@ -436,10 +515,10 @@ def test_elegir_capturas_tolera_la_cola_a_medias(tmp_path, fix):
     assert c.ultimo_ok_utc == pd.Timestamp("2026-11-10T10:00:30Z")
 
 
-def test_elegir_capturas_tolera_un_miembro_corrupto_a_mitad_de_fichero(tmp_path, fix):
+def test_elegir_capturas_salta_un_miembro_corrupto_a_mitad_de_fichero(tmp_path, fix):
     """El colector murió a la fuerza a media escritura y al volver siguió añadiendo:
-    el miembro cortado no está al final y el flujo gzip da `zlib.error`, no `EOFError`.
-    Con tolerancia se lee hasta ahí, no un 500 todo el día."""
+    el miembro cortado no está al final. No es la cola: se salta, se cuenta y se
+    sigue leyendo, con o sin tolerancia (trampa 023)."""
     f = _crudo_emt(
         tmp_path,
         fix,
@@ -462,12 +541,12 @@ def test_elegir_capturas_tolera_un_miembro_corrupto_a_mitad_de_fichero(tmp_path,
         if k == 2:  # el tercero queda cortado y el colector sigue añadiendo
             f.write_bytes(f.read_bytes()[: bueno + (f.stat().st_size - bueno) // 2])
 
-    c = reprocesar.elegir_capturas([f], "emt_buses", tolerar_cola=True)
+    for tolerar_cola in (True, False):
+        c = reprocesar.elegir_capturas([f], "emt_buses", tolerar_cola=tolerar_cola)
 
-    assert len(c.elegidos) == 2
-    assert c.ultimo_ok_utc == pd.Timestamp("2026-11-10T10:00:10Z")
-    with pytest.raises(zlib.error):  # sin tolerancia, como siempre
-        reprocesar.elegir_capturas([f], "emt_buses")
+        assert len(c.elegidos) == 4
+        assert c.ultimo_ok_utc == pd.Timestamp("2026-11-10T10:00:40Z")
+        assert c.danos == {"cortados": 1}
 
 
 def test_sin_tolerar_la_cola_a_medias_falla(tmp_path, fix):

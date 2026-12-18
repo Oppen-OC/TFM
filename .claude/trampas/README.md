@@ -28,6 +28,7 @@ completa antes de tocar la capa correspondiente.**
 | [020](020-la-clave-por-la-marca-maxima-tira-la-estacion-que-publica-tarde.md) | cerrada | fuentes | Capa 157: con la clave de sondeo por la **marca máxima**, la estación que publica con una marca anterior cuenta como `dup`. En 4 h del 06/11, **3 de 64** lecturas perdidas y 12 tarde, sin error. Clave (estación, marca), elegida por `fecha_carg`: el tráfico también trae `fiwareid` | `test_la_estacion_que_llega_tarde_es_un_sondeo_nuevo` |
 | [021](021-la-convencion-decidida-con-una-estacion-que-llega-una-hora-tarde.md) | cerrada | fuentes | AEMET llega a la capa 157 con **51-91 min** de retraso, lo que el desfase de invierno: en hora local y leída como UTC su latencia es plausible y el sondeo queda **+1 h** con `YA_EN_UTC`. Deciden solo W01/W02; sin ellas, `DUDOSA` | `test_meteo_de_aemet_en_hora_local_no_se_lee_como_utc` |
 | [022](022-el-reloj-del-sondeo-es-de-todas-las-lineas.md) | cerrada | tracking | `rastrear` empareja por (línea, trayecto) pero su **reloj por sondeo es el máximo de todas las líneas**: recortar a las de una parada cambia 5 de 5.334 pasos el 01/10 a las 18:00, sin error; a las 10:00 sale idéntico. Con el reloj de todas, idéntico | `test_el_recorte_conserva_el_reloj_y_los_sondeos_de_todas_las_lineas` |
+| [023](023-un-miembro-gzip-cortado-a-mitad-tira-el-resto-del-dia.md) | cerrada | fuentes | `append_raw` escribe un miembro gzip por sondeo: un corte de luz deja uno **cortado a mitad de fichero** y `gzip.open` da `zlib.error` tras el 36-45 % del día (5 ficheros de la Pi; tolerando la cola, medio día perdido sin aviso), o un **bloque a ceros** que salta en silencio (25). Se lee por miembros y se cuenta en `curar.json` | `test_read_raw_salta_un_miembro_cortado_a_mitad_de_fichero` |
 
 ## Cómo se usa
 
@@ -38,8 +39,7 @@ completa antes de tocar la capa correspondiente.**
 **Ficha nueva:** copia el frontmatter de cualquiera (`id`, `titulo`, `estado`,
 `capa`, `detectada`, `test`) y las cuatro secciones fijas — Síntoma, Causa, **Por
 qué se vuelve a caer aquí**, Guardia. Si no sabes escribir la tercera, no era una
-trampa. Capas: `fuentes` · `tracking` · `etiquetado` · `pipeline` · `serving`.
-**`test:`** referencia un node id de pytest: `tests/<fichero>.py::<test_x>`.
+trampa. Capas: `fuentes` · `tracking` · `etiquetado` · `pipeline` · `serving`. **`test:`** referencia un node id de pytest: `tests/<fichero>.py::<test_x>`.
 
 Al pasar a `cerrada`, la ficha **encoge** a síntoma + por qué + puntero al test;
 el detalle vive en el commit. Si la tabla pasa de ~40 líneas, compacta las `cerrada`.
