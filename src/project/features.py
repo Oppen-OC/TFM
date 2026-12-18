@@ -612,7 +612,7 @@ def salidas(horizonte: int | None = None) -> dict[str, Path]:
     la capa 192 va junto al de sin ella (ADR-024).
     El clasificador de más de 5 min, también (ADR-025).
     """
-    modelo = RAIZ / settings.model_path
+    modelo = settings.model_path
     con_trafico = f"{modelo.stem}_trafico{modelo.suffix}"
     clasificador = f"{modelo.stem}_clasificador{modelo.suffix}"
     if horizonte is None:

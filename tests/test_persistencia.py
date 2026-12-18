@@ -18,6 +18,7 @@ import copy
 import dataclasses
 import gzip
 import io
+import itertools
 import json
 import zipfile
 from collections import defaultdict, deque
@@ -381,6 +382,17 @@ def _capturar_y_reprocesar(colector, monkeypatch, root, fuente, servidos):
         sources.SOURCES,
         fuente,
         dataclasses.replace(sources.SOURCES[fuente], period_s=0),
+    )
+    # Con `period_s=0` las capturas se suceden en microsegundos, y el reloj de
+    # Python 3.12 en Windows avanza a saltos de 15,6 ms: dos capturas compartían
+    # instante, y tráfico, cuya clave de sondeo ES el instante, las daba por
+    # repetidas. En producción median decenas de segundos. Un reloj que avanza
+    # 1 ms por lectura las separa sin depender de la máquina.
+    t0, tic = sources.now_utc(), itertools.count()
+    monkeypatch.setattr(  # misma unidad (us) que el reloj real
+        colector,
+        "now_utc",
+        lambda: (t0 + pd.Timedelta(milliseconds=next(tic))).as_unit(t0.unit),
     )
     cola = iter(servidos)
 

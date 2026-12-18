@@ -15,7 +15,7 @@ from __future__ import annotations
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # src/project/config.py -> src/project -> src -> raíz del repo
@@ -61,6 +61,14 @@ class Settings(BaseSettings):
     # Clave de la API de Transitland, para consultar las versiones ARCHIVADAS del
     # GTFS (`ingest.transitland`). La gratuita lee metadatos; el zip exige plan de pago.
     transitland_api_key: str = ""
+
+    # Una ruta relativa del `.env` se resuelve contra la raíz del repo, no contra
+    # el cwd: un kernel de Jupyter arranca en notebooks/EDA/ y leería otra `data`
+    # sin avisar (issue #13). Las absolutas (la Pi, la demo) no cambian.
+    @field_validator("data_root", "gtfs_dir", "gtfs_zip", "model_path")
+    @classmethod
+    def _contra_la_raiz(cls, v: Path) -> Path:
+        return v if v.is_absolute() else RAIZ / v
 
     # --- Rutas derivadas ---------------------------------------------------
     @property
