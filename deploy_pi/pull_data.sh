@@ -25,7 +25,9 @@
 # el pipeline entero, y todo lo posterior a `features.test_desde` cae en test.
 set -euo pipefail
 
-ORIGEN=${ORIGEN:-oppen@192.168.1.219:/srv/tfm-data/raw}
+# El colector escribe en la SD desde el 06/10 (bitácora 044). /srv/tfm-data/raw
+# se quedó en el 05/10: apuntar ahí no trae nada nuevo y no da error.
+ORIGEN=${ORIGEN:-oppen@192.168.1.219:/srv/tfm-sd/raw}
 DESTINO=${DESTINO:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/data/raw}
 # ponytail: el reloj es el del PC. Lanzado en el minuto de las 00:00 UTC con los
 # relojes desajustados, el día recién cerrado podría llegar a medias;
