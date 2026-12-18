@@ -631,7 +631,7 @@ def test_cada_horizonte_escribe_en_su_sitio_y_el_de_params_en_el_de_siempre():
 
     base = features.salidas()
     assert base["tabla"] == settings.processed_dir
-    assert base["modelo"] == RAIZ / settings.model_path
+    assert base["modelo"] == settings.model_path
     assert base["metricas"] == RAIZ / "metrics"
     rutas = [base, features.salidas(2), features.salidas(10)]
     assert len({str(r) for d in rutas for r in d.values()}) == 15

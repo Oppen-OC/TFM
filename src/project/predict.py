@@ -16,12 +16,12 @@ import pandas as pd
 import xgboost as xgb
 
 from project import features
-from project.config import RAIZ, settings
+from project.config import settings
 
 
 def cargar(ruta: Path | None = None) -> dict:
     """El artefacto de `train.py`: modelo, columnas, categorías y run de MLflow."""
-    return pickle.loads((RAIZ / (ruta or settings.model_path)).read_bytes())
+    return pickle.loads((ruta or settings.model_path).read_bytes())
 
 
 def predecir(artefacto: dict, tabla: pd.DataFrame) -> pd.Series:

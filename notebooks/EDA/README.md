@@ -39,14 +39,14 @@ cero. Ejecutándolos desde Jupyter Lab o VS Code no pasa.
 Los notebooks se commitean **con las salidas dentro**, para que se lean sin
 arrancar kernel.
 
-**`DATA_ROOT` tiene que ser absoluta.** `.env.example` trae `DATA_ROOT=data`, y una
-ruta relativa se resuelve contra el directorio del kernel, que es `notebooks/EDA/`:
-la primera consulta falla con `No files found that match the pattern
-"data/curated/..."`. Desde la línea de órdenes:
+Desde la línea de órdenes:
 
 ```bash
-DATA_ROOT="$(pwd -W)/data" PYTHONUTF8=1 uv run jupyter execute --inplace notebooks/EDA/*.ipynb
+PYTHONUTF8=1 uv run jupyter execute --inplace notebooks/EDA/*.ipynb
 ```
+
+`DATA_ROOT=data` vale aunque el kernel arranque en `notebooks/EDA/`: `config.py`
+resuelve las rutas relativas contra la raíz del repo (issue #13).
 
 Reejecutarlos todos cuesta unos dos minutos (16/11/2026, 63 días): el trabajo pesado
 lo hace DuckDB en SQL y solo el resultado agregado pasa a pandas. `emt_buses` son

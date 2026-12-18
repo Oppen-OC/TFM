@@ -2956,3 +2956,15 @@ reemplazar = '''    with gzip.open(path, "rt", encoding="utf-8") as fh:
         if tipo == "miembro":'''
 detector = ["tests/test_persistencia.py::test_read_raw_salta_un_miembro_cortado_a_mitad_de_fichero"]
 sondas = []
+
+[[mutante]]
+id = "243"
+nombre = "una ruta relativa del .env vuelve a resolverse contra el cwd"
+capa = "pipeline"
+# Un kernel de Jupyter arranca en notebooks/EDA/: `DATA_ROOT=data` buscaba
+# notebooks/EDA/data y, si existía, leía otro corpus sin avisar (issue #13).
+fichero = "src/project/config.py"
+buscar = '''        return v if v.is_absolute() else RAIZ / v'''
+reemplazar = '''        return v'''
+detector = ["tests/test_config.py::test_las_rutas_relativas_se_resuelven_contra_la_raiz_y_no_contra_el_cwd"]
+sondas = []
