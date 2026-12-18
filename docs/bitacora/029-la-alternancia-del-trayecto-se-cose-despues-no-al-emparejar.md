@@ -25,12 +25,14 @@ más, no lo consigue.
 etapa enlazaba lo que la clave dejaba suelto, a menos de un radio de la posición
 predicha. Trayectorias por línea el 20/08 y el 27/08:
 
-| radio | 25 | 99 | C3 | 93 |
-|---|---|---|---|---|
-| sin cruzar | 995 · 1.274 | 281 · 296 | 444 · 466 | 266 · 230 |
-| 100 m | 1.006 · 1.255 | 283 · 294 | 442 · 460 | 268 · 230 |
-| 400 m | 804 · 1.139 | 261 · 237 | 400 · 411 | 256 · 230 |
-| 800 m | 657 · 989 | 256 · 223 | 399 · 410 | 247 · 229 |
+
+| radio      | 25            | 99        | C3        | 93        |
+| ---------- | ------------- | --------- | --------- | --------- |
+| sin cruzar | 995 · 1.274   | 281 · 296 | 444 · 466 | 266 · 230 |
+| 100 m      | 1.006 · 1.255 | 283 · 294 | 442 · 460 | 268 · 230 |
+| 400 m      | 804 · 1.139   | 261 · 237 | 400 · 411 | 256 · 230 |
+| 800 m      | 657 · 989     | 256 · 223 | 399 · 410 | 247 · 229 |
+
 
 Con 100 m la 25 no cambia: a 40-60 km/h y con curvas la predicción falla por
 unos 350 m. Con más radio, las urbanas caen hasta un 25 %. Una versión anterior,
@@ -47,7 +49,7 @@ todas estas condiciones:
 - A acaba justo antes de F y C empieza justo después, con el texto de A;
 - cada enlace cabe en la puerta física de un sondeo;
 - el candidato es el más cercano a su posición predicha y saca
-  `MARGEN_COSIDO_M` (100 m) al segundo;
+`MARGEN_COSIDO_M` (100 m) al segundo;
 - pasar por F no alarga el camino de A a C más de `RODEO_MAX_M` (30 m);
 - ningún otro F reclama la misma A o la misma C;
 - la trayectoria resultante no tiene dos filas en un sondeo.
@@ -57,22 +59,24 @@ F recupera el texto de A. El publicado se conserva en `trayecto_publicado`.
 Tres de esas condiciones salieron de errores encontrados sobre la captura real:
 
 - **El rodeo.** Con 100 m se cosía un bus de otro sentido a 600 m, con ida y
-  vuelta dentro de la puerta (línea 99, 27/08, 06:47).
+vuelta dentro de la puerta (línea 99, 27/08, 06:47).
 - **Que A no tenga filas dentro de F.** Si `tolerar_hueco` ya había puenteado,
-  A podía ser otro bus que seguía su marcha, y quedaban dos buses intercalados
-  en una trayectoria (línea 31, 20/08, 06:37).
+A podía ser otro bus que seguía su marcha, y quedaban dos buses intercalados
+en una trayectoria (línea 31, 20/08, 06:37).
 - **Que dos F no compartan A.** Dos buses del mismo sondeo publicando el otro
-  sentido junto a uno que no lo hacía se cosían los dos (línea 25, 27/08, 12:04).
+sentido junto a uno que no lo hacía se cosían los dos (línea 25, 27/08, 12:04).
 
 Banco sobre jornada entera, todas las líneas, frente al tracker de `e2c08c4`:
 
-| | 20/08 | 27/08 |
-|---|---|---|
-| trayectorias | 6.643 → 6.196 | 6.596 → 6.178 |
-| de un punto | 819 → **471** | 814 → **470** |
+
+|                  | 20/08           | 27/08           |
+| ---------------- | --------------- | --------------- |
+| trayectorias     | 6.643 → 6.196   | 6.596 → 6.178   |
+| de un punto      | 819 → **471**   | 814 → **470**   |
 | duración mediana | 29,8 → 31,5 min | 27,6 → 29,7 min |
-| `ida_vuelta` | 236 → 238 | 232 → 230 |
-| sobre la puerta | 0 → 0 | 0 → 0 |
+| `ida_vuelta`     | 236 → 238       | 232 → 230       |
+| sobre la puerta  | 0 → 0           | 0 → 0           |
+
 
 Tras `dvc repro prepare`, frente a la salida de `e2c08c4`:
 
@@ -80,12 +84,12 @@ Tras `dvc repro prepare`, frente a la salida de `e2c08c4`:
 - **Línea 24:** 13.596 → 13.716 (+0,9 %).
 - **Resto de líneas con más de 20.000 pasos:** +0,0 a +0,8 %.
 - **Totales:** 1.574.436 → 1.577.736 pasos; 71.537 → 71.658 asignados;
-  60.424 → 51.376 tramos cortos.
+60.424 → 51.376 tramos cortos.
 - **Invariante:** 0 trayectorias con dos filas en un sondeo.
 - **Texto corregido:** 13.739 posiciones (0,13 %). La 25 es la de mayor
-  proporción (1,45 % de las suyas). La 99 aporta 2.089: **la alternancia no es
-  solo de la 25**. La medida «limpia» de la 026 la infravalora en las líneas
-  densas, porque descuenta todo cambio con otro bus a menos de 700 m.
+proporción (1,45 % de las suyas). La 99 aporta 2.089: **la alternancia no es
+solo de la 25**. La medida «limpia» de la 026 la infravalora en las líneas
+densas, porque descuenta todo cambio con otro bus a menos de 700 m.
 
 ## Cómo se midió
 
@@ -105,42 +109,42 @@ En simulación (`simular_flota(p_alternancia=0,05)`, un 8,6 % de pasos con el
 otro texto) se separan dos cosas:
 
 - **Eficacia**, con 2 buses por línea: como mucho un trozo de más por dentro en
-  tres semillas, y ≤ 1 % de posiciones con el sentido mal, frente al 4-10 %
-  publicado.
+tres semillas, y ≤ 1 % de posiciones con el sentido mal, frente al 4-10 %
+publicado.
 - **Seguridad**, en la flota densa (7-8 buses por línea en ~2 km), donde el
-  cosido tiene que abstenerse: los mismos saltos y trayectorias mixtas que sin
-  coser, en cinco semillas.
+cosido tiene que abstenerse: los mismos saltos y trayectorias mixtas que sin
+coser, en cinco semillas.
 - **Semillas reservadas del banco**, miradas una vez: idénticas a `e2c08c4` en
-  los siete escenarios. Ninguno tiene alternancia, y el cosido no toca nada
-  donde no la hay.
+los siete escenarios. Ninguno tiene alternancia, y el cosido no toca nada
+donde no la hay.
 
 ## Por qué importa
 
 - Los fragmentos de un punto eran casi todos alternancia: bajan un 42 %.
 - La 25 mejora, pero poco: 8.594 pasos con el 2,9 % de las posiciones, un 0,54 %
-  del total. Con la 24, las dos costeras son el 1,41 % de los pasos, frente al
-  0,33 % antes de las entradas 028 y 029. El sesgo se reduce, no desaparece.
+del total. Con la 24, las dos costeras son el 1,41 % de los pasos, frente al
+0,33 % antes de las entradas 028 y 029. El sesgo se reduce, no desaparece.
 - Descartar el primer diseño tiene su propia lección: cualquier relajación de
-  la clave al emparejar se paga en todas las líneas, aunque solo haga falta en
-  una.
+la clave al emparejar se paga en todas las líneas, aunque solo haga falta en
+una.
 
 ## Qué se hizo / qué queda abierto
 
 Hecho:
 
 - `_coser_alternancias` y la columna `trayecto_publicado`, también en
-  `emt_tracked`.
+`emt_tracked`.
 - `p_alternancia` en `simular_flota`.
 - Tests de eficacia, de seguridad y de etiquetado
-  (`test_la_alternancia_del_trayecto_no_corta_el_viaje`).
+(`test_la_alternancia_del_trayecto_no_corta_el_viaje`).
 - Mutantes 076-078.
 - Trampa 014, cerrada: la fuente alterna el trayecto a mitad de ruta.
 
 Abierto:
 
 - Qué más pierde la 25: rachas de 5 o más sondeos, fragmentos de dos buses que
-  el emparejamiento ya encadenó dentro del grupo del otro texto, y su caída de
-  publicación desde el 09/09 (entrada 025).
+el emparejamiento ya encadenó dentro del grupo del otro texto, y su caída de
+publicación desde el 09/09 (entrada 025).
 
 ## Para la memoria
 
@@ -158,3 +162,5 @@ Abierto:
 > aumenta un 16 % los pasos etiquetados de la línea más afectada, sin variar más
 > de un 0,8 % los de las demás líneas ni el indicador de intercambios de
 > identidad.
+
+

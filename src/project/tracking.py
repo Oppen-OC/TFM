@@ -354,7 +354,7 @@ def _coser_alternancias(df: pd.DataFrame) -> pd.DataFrame:
         if q is None:
             continue
         # Una alternancia no se desvía: pasar por F no puede alargar el camino
-        # de A a C más de `MARGEN_COSIDO_M`. Sin esto, un bus de otro sentido a
+        # de A a C más de `RODEO_MAX_M`. Sin esto, un bus de otro sentido a
         # 600 m, con ida y vuelta dentro de la puerta, se cosía como si nada.
         if rodeo(p, f, q) > RODEO_MAX_M:
             continue

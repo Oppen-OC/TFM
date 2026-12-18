@@ -19,7 +19,9 @@ del otro sentido, «retrocedían» y partían el viaje en el etiquetado.
 
 La capa publica durante 1-4 sondeos el `trayecto` del sentido contrario para un
 bus que sigue su marcha: en la 25, entre el 6,9 y el 9,0 % de sus pasos a mitad
-de ruta; también en la 99 y en otras. El tracker agrupa por (línea, trayecto) y
+de ruta en agosto. No es de la 25: está en 28 de 38 líneas con al menos
+un episodio por mil posiciones, y la más afectada cambia (la 67 desde
+septiembre; bitácora 068). El tracker agrupa por (línea, trayecto) y
 cada racha lo parte en tres. Detalle, cifras y diseños descartados: bitácoras
 026 y 029.
 
