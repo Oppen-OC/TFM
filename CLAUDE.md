@@ -213,8 +213,8 @@ construye con `features.construir(..., solo_con_objetivo=False)` y predice con
 el clasificador; el `Marcador` congela la primera predicción y la verifica
 contra la regla simple; hacia la última parada del viaje predice pero no
 congela, porque ese paso casi nunca se etiqueta (issue #14). `GET
-/vivo/paradas` y `/vivo/parada/{stop_id}` en `api/routers/vivo.py` (503 sin datos u horario, 404 parada desconocida) y la
-página de `ui/app.py`, cuyo `REFRESCO_S` va a la par de `CICLO_S`. Elige las
+/vivo/paradas` y `/vivo/parada/{stop_id}` en `api/routers/vivo.py` (503 sin
+datos u horario, 404 parada desconocida) y la página de `ui/app.py`, cuyo `REFRESCO_S` va a la par de `CICLO_S`. Elige las
 capturas con `ingest.reprocesar.elegir_capturas`. Corre en el PC con su propia
 carpeta (`DATA_ROOT`, `GTFS_DIR` y `--metricas` de la demo, nunca los del
 repo): guion en `README.md`, medidas en la bitácora 064.

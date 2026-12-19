@@ -673,8 +673,10 @@ class Vivo:
             claves = [(c.fecha_servicio, c.viaje_id) for c in cand.itertuples()]
             for clave, c in zip(claves, cand.itertuples()):
                 m = modelo.get(clave)
-                # ponytail: se decide con el `trip_id` de este ciclo; lo congelado
-                # antes de que lo reasigne a un patrón que acaba aquí sigue en «⏳».
+                # ponytail: se decide con el `trip_id` de este ciclo. Lo congelado
+                # antes de que lo reasigne a un patrón que acaba aquí sigue en «⏳»;
+                # lo no congelado por final, si lo reasigna a uno que sigue, se
+                # congela más tarde, con `h` menor. Clave por ancla física si pesa.
                 if m is not None and not c.final:
                     self.marcador.congelar(
                         stop_id,
@@ -715,7 +717,7 @@ class Vivo:
                     "umbral": f.umbral,
                     "llega_tarde": f.llega_tarde,
                 }
-                filas.append(_fila(ultimo[clave], f.h, ahora, umbral_s, dicho, e))
+                filas.append(_fila(ultimo[clave], f.h, ahora, umbral_s, dicho, e, True))
         return {
             "stop_id": stop_id,
             "nombre": self._nombre(stop_id),
@@ -734,7 +736,7 @@ class Vivo:
 
 
 def _fila(
-    u, h: int, ahora: pd.Timestamp, umbral_s: float, m, entrada, verificable=True
+    u, h: int, ahora: pd.Timestamp, umbral_s: float, m, entrada, verificable: bool
 ) -> dict:
     """Una fila de la tabla de la parada. `u` es el último paso sabido del viaje,
     `h` las paradas que le faltan, `m` lo que dice el modelo y `entrada` lo
