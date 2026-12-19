@@ -2968,3 +2968,25 @@ buscar = '''        return v if v.is_absolute() else RAIZ / v'''
 reemplazar = '''        return v'''
 detector = ["tests/test_config.py::test_las_rutas_relativas_se_resuelven_contra_la_raiz_y_no_contra_el_cwd"]
 sondas = []
+
+[[mutante]]
+id = "244"
+nombre = "la demo vuelve a congelar la predicción hacia la última parada del viaje"
+capa = "serving"
+# El etiquetado casi nunca registra el paso por la parada final: la congelada
+# queda en «⏳» todo el día (16 de 37 en la 2277 el 01/10, issue #14).
+fichero = "src/project/services/vivo.py"
+buscar = '''                if m is not None and not c.final:'''
+reemplazar = '''                if m is not None:'''
+detector = ["tests/test_vivo.py::test_no_congela_hacia_la_ultima_parada_del_viaje"]
+sondas = []
+
+[[mutante]]
+id = "245"
+nombre = "la UI enseña «⏳» hacia la parada final aunque no se vaya a verificar"
+capa = "serving"
+fichero = "src/project/ui/app.py"
+buscar = '''        return "⏳" if f["verificable"] else SIN_VERIFICAR'''
+reemplazar = '''        return "⏳"'''
+detector = ["tests/test_ui.py::test_hacia_el_final_del_viaje_no_se_espera_verificacion"]
+sondas = []

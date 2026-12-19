@@ -29,6 +29,7 @@ def _fila(**cambios) -> dict:
         "regla_llega_tarde": False,
         "congelada": None,
         "resultado": None,
+        "verificable": True,
     }
     return base | cambios
 
@@ -43,6 +44,13 @@ def test_fila_con_modelo_enseña_p_y_no_es_gris():
     assert t["Regla simple"] == "a tiempo"
     assert t["Resultado"] == "⏳"
     assert not _es_gris(_fila())
+
+
+def test_hacia_el_final_del_viaje_no_se_espera_verificacion():
+    """Issue #14: la parada final casi nunca registra el paso; no «⏳» eterno."""
+    t = fila_tabla(_fila(verificable=False))
+    assert t["Resultado"] == app.SIN_VERIFICAR
+    assert t["Modelo P(>5 min)"] == "12% · a tiempo"  # la predicción sí se enseña
 
 
 def test_fila_sin_modelo_ni_congelada_sale_en_gris():

@@ -181,7 +181,9 @@ def test_a_una_distancia_sin_modelo_no_hay_prediccion():
         "retraso_s",
         "t_disp_utc",
         "con_modelo",
+        "final",
     ]
+    assert not c["final"].any()  # P12 no es la última de P01..P20
 
 
 def test_una_parada_sin_buses_en_camino_da_tabla_vacia():
@@ -660,6 +662,24 @@ def test_lo_congelado_se_verifica_cuando_llega_el_paso_sabido():
         "aciertos_regla": 0,
         "discrepan": 1,
     }
+
+
+def test_no_congela_hacia_la_ultima_parada_del_viaje():
+    """Issue #14: el etiquetado casi nunca registra el paso por la parada final
+    (2 de 131 viajes de la 72 en la 2277, bitácora 066). Congelada, la predicción
+    quedaría en «⏳» todo el día. Se predice y se enseña, pero no se congela.
+    Control: la penúltima, a la misma distancia, sí se congela."""
+    v = _vivo_con_paradas(ServicioFalso(horizontes=(2,), p=0.8))
+    ahora = T0 + pd.Timedelta(minutes=18, seconds=30)
+    r = _ciclo(v, "P20", ahora, _pasos_del_viaje(18))  # P20: la última del trazado
+    (fila,) = r["filas"]
+    assert fila["probabilidad"] == 0.8 and fila["paradas"] == 2
+    assert fila["congelada"] is None and fila["verificable"] is False
+    assert v.marcador.entradas("P20") == {}
+
+    r = _ciclo(v, "P19", ahora - MIN1, _pasos_del_viaje(17))
+    (fila,) = r["filas"]
+    assert fila["congelada"] is not None and fila["verificable"] is True
 
 
 def test_el_vector_son_las_columnas_del_modelo_en_tipos_nativos():

@@ -211,8 +211,9 @@ servido en tiempo real incremental sigue pendiente (ADR-016).
 las líneas de la parada con el reloj de todas (trampa 022), calcula `t_disp`,
 construye con `features.construir(..., solo_con_objetivo=False)` y predice con
 el clasificador; el `Marcador` congela la primera predicción y la verifica
-contra la regla simple. `GET /vivo/paradas` y `/vivo/parada/{stop_id}` en
-`api/routers/vivo.py` (503 sin datos u horario, 404 parada desconocida) y la
+contra la regla simple; hacia la última parada del viaje predice pero no
+congela, porque ese paso casi nunca se etiqueta (issue #14). `GET
+/vivo/paradas` y `/vivo/parada/{stop_id}` en `api/routers/vivo.py` (503 sin datos u horario, 404 parada desconocida) y la
 página de `ui/app.py`, cuyo `REFRESCO_S` va a la par de `CICLO_S`. Elige las
 capturas con `ingest.reprocesar.elegir_capturas`. Corre en el PC con su propia
 carpeta (`DATA_ROOT`, `GTFS_DIR` y `--metricas` de la demo, nunca los del
@@ -261,13 +262,14 @@ antes de importar.
   horario y la regla «en camino», el marcador congelado y su verdad, el reloj de
   todas las líneas (trampa 022), el prefijo frente al día completo (un paso cuyo
   k1 es la última posición del viaje aún no se sabe) y las guardias del historial
-  y del crudo (un payload de error no es un sondeo), y que la edad de la caché
-  cuenta desde que empieza el ciclo. Mutantes 218-228, 230, 231, 233 y 237
-  (214-217 están en persistencia, etiquetado y features). `tests/test_ui.py`
-  prueba los ayudantes puros de la página, sin red: mutantes 229, 234-236 y
-  241. El 232, el 238, el 239 y el 242 (trampa 023, el crudo por miembros
-  gzip) son de `test_persistencia`; el 240, de `test_medir_marcador`. El
-  siguiente libre es el 243.
+  y del crudo (un payload de error no es un sondeo), que la edad de la caché
+  cuenta desde que empieza el ciclo y que la predicción hacia la última parada
+  del viaje no se congela (issue #14). Mutantes 218-228, 230, 231, 233, 237 y
+  244 (214-217 están en persistencia, etiquetado y features). `tests/test_ui.py`
+  prueba los ayudantes puros de la página, sin red: mutantes 229, 234-236, 241
+  y 245. El 232, el 238, el 239 y el 242 (trampa 023, el crudo por miembros
+  gzip) son de `test_persistencia`; el 240, de `test_medir_marcador`; el 243,
+  de `test_config`. El siguiente libre es el 246.
 - `tests/test_features.py` guarda la **fuga de futuro**, que es silenciosa:
   pasos sintéticos con instantes conocidos y variables que no pueden ver nada
   en `t_obs` o después, ni el propio viaje, ni los diagnósticos de la

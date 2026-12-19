@@ -151,6 +151,11 @@ class FilaVivo(BaseModel):
     resultado: Resultado | None = Field(
         None, description="Null mientras el bus no ha pasado por la parada"
     )
+    verificable: bool = Field(
+        ...,
+        description="Falso si la parada es la última del viaje: su paso casi "
+        "nunca se registra y la predicción no se congela",
+    )
 
 
 class Marcador(BaseModel):
