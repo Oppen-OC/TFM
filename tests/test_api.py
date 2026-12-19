@@ -195,6 +195,7 @@ FILA = {
         "acierta_modelo": True,
         "acierta_regla": True,
     },
+    "verificable": True,
 }
 # Sin modelo (horizonte sin clasificador) y sin retraso en el último paso sabido.
 FILA_SIN_MODELO = {
@@ -207,6 +208,7 @@ FILA_SIN_MODELO = {
     "regla_llega_tarde": None,
     "congelada": None,
     "resultado": None,
+    "verificable": False,
 }
 ESTADO = {
     "stop_id": "123",
@@ -273,6 +275,7 @@ def test_los_nulos_de_una_fila_sin_modelo_viajan(falso_vivo):
     assert fila["regla_llega_tarde"] is None
     assert fila["congelada"] is None
     assert fila["resultado"] is None
+    assert fila["verificable"] is False
 
 
 def test_el_error_del_ciclo_viaja(falso_vivo):

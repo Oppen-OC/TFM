@@ -115,7 +115,8 @@ horario `19-09-2026`. Script de una vez, no versionado.
   ancla física, queda para el día en que una medición lo pida.
 - Abierto: no congelar, o no contar, las predicciones cuyo objetivo es la última
   parada del viaje. Es visible en la pantalla y no falsea nada: va a GitHub
-  Issues, no a una trampa.
+  Issues, no a una trampa. Resuelto en el issue #14 (19/12): se predice y se
+  enseña, pero no se congela.
 - Abierto: repetir en otro día, sobre todo uno con la 25 o la 99, las de más
   alternancia del trayecto (bitácoras 026 y 029). Esas líneas no paran en la 773
   ni en la 2277, así que el cosido de la trampa 014 apenas se ha ejercitado en

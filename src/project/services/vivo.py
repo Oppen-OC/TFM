@@ -105,6 +105,8 @@ def candidatos(
     sale más de una vez (ruta circular) cuenta la más cercana que aún no toca.
     Entran los de `1 <= h <= max(horizontes)`; `con_modelo` dice si hay modelo a
     esa distancia. `stop_sequence` es la del último sabido, la fila que se predice.
+    `final` dice si la parada es la última del patrón del viaje: el etiquetado casi
+    nunca registra ese paso y su predicción no se podría verificar (issue #14).
 
     Solo van «en camino» los que por horario aún no han llegado: lo que el
     horario tarda del último paso sabido a la parada, menos lo que ha pasado desde
@@ -127,6 +129,10 @@ def candidatos(
     ].rename(columns={"t_prog_s": "prog_destino"})
     c = ultimo.merge(destino, on=CLAVE_VIAJE, how="inner", validate="one_to_many")
     c["h"] = c["stop_sequence"] - c["seq_ultimo"]
+    # `pend` trae el resto del patrón: su máximo es la última parada del viaje.
+    ultima = pend.groupby(CLAVE_VIAJE)["stop_sequence"].max().rename("seq_final")
+    c = c.join(ultima, on=CLAVE_VIAJE)
+    c["final"] = c["stop_sequence"] == c["seq_final"]
     desde_el_paso = (ahora - c["t_obs_utc"]).dt.total_seconds()
     quedan_s = (c["prog_destino"] - c["prog_ultimo"]) - desde_el_paso
     c = c[(c["h"] >= 1) & (c["h"] <= max(horizontes)) & (quedan_s > 0)]
@@ -141,6 +147,7 @@ def candidatos(
             "retraso_s",
             "t_disp_utc",
             "con_modelo",
+            "final",
         ]
     ].reset_index(drop=True)
 
@@ -666,7 +673,11 @@ class Vivo:
             claves = [(c.fecha_servicio, c.viaje_id) for c in cand.itertuples()]
             for clave, c in zip(claves, cand.itertuples()):
                 m = modelo.get(clave)
-                if m is not None:
+                # ponytail: se decide con el `trip_id` de este ciclo. Lo congelado
+                # antes de que lo reasigne a un patrón que acaba aquí sigue en «⏳»;
+                # lo no congelado por final, si lo reasigna a uno que sigue, se
+                # congela más tarde, con `h` menor. Clave por ancla física si pesa.
+                if m is not None and not c.final:
                     self.marcador.congelar(
                         stop_id,
                         clave,
@@ -693,6 +704,7 @@ class Vivo:
                         umbral_s,
                         modelo.get(clave),
                         entradas.get(clave),
+                        verificable=not c.final,
                     )
                 )
             # Lo ya congelado sigue a la vista, aunque el bus haya pasado.
@@ -705,7 +717,7 @@ class Vivo:
                     "umbral": f.umbral,
                     "llega_tarde": f.llega_tarde,
                 }
-                filas.append(_fila(ultimo[clave], f.h, ahora, umbral_s, dicho, e))
+                filas.append(_fila(ultimo[clave], f.h, ahora, umbral_s, dicho, e, True))
         return {
             "stop_id": stop_id,
             "nombre": self._nombre(stop_id),
@@ -723,9 +735,12 @@ class Vivo:
         return ""
 
 
-def _fila(u, h: int, ahora: pd.Timestamp, umbral_s: float, m, entrada) -> dict:
+def _fila(
+    u, h: int, ahora: pd.Timestamp, umbral_s: float, m, entrada, verificable: bool
+) -> dict:
     """Una fila de la tabla de la parada. `u` es el último paso sabido del viaje,
-    `h` las paradas que le faltan, `m` lo que dice el modelo y `entrada` lo congelado."""
+    `h` las paradas que le faltan, `m` lo que dice el modelo y `entrada` lo
+    congelado. `verificable` es falso si la parada es la última del viaje."""
     sin_retraso = pd.isna(u.retraso_s)
     congelada = None if entrada is None else asdict(entrada["congelada"])
     if congelada is not None:
@@ -742,4 +757,5 @@ def _fila(u, h: int, ahora: pd.Timestamp, umbral_s: float, m, entrada) -> dict:
         "regla_llega_tarde": None if sin_retraso else bool(u.retraso_s > umbral_s),
         "congelada": congelada,
         "resultado": None if entrada is None else entrada["resultado"],
+        "verificable": verificable,
     }

@@ -31,7 +31,7 @@ Una página de Streamlit con:
    | Va ahora | retraso en su último paso etiquetado, con su antigüedad |
    | Modelo | `P(> 5 min)` del clasificador del horizonte `h` y si supera τ |
    | Regla simple | persistencia: «ya va más de 5 min tarde ⇒ llegará tarde» |
-   | Resultado | ⏳ esperando paso, o ✅/❌ con el retraso real en la parada |
+   | Resultado | ⏳ esperando paso, o ✅/❌ con el retraso real en la parada; «final de viaje: no se verifica» si la parada es la última del viaje (issue #14) |
 
    Un viaje a una distancia sin modelo (hoy, 4 y 6-9 paradas) sale en gris, sin
    predicción.

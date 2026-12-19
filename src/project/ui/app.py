@@ -79,6 +79,7 @@ def _veredicto(tarde: bool) -> str:
 
 
 SIN_MODELO = "sin modelo"
+SIN_VERIFICAR = "final de viaje: no se verifica"
 
 
 def _modelo(f: dict) -> str:
@@ -115,7 +116,7 @@ def _marca(ok: bool) -> str:
 def _resultado(f: dict) -> str:
     r = f["resultado"]
     if r is None:
-        return "⏳"
+        return "⏳" if f["verificable"] else SIN_VERIFICAR
     return (
         f"modelo {_marca(r['acierta_modelo'])} · regla {_marca(r['acierta_regla'])}"
         f" · real {_min(r['retraso_real_s'])}"
