@@ -11,6 +11,7 @@ import json
 import posixpath
 import re
 import subprocess
+import sys
 import tomllib
 from collections import defaultdict
 from collections.abc import Iterable
@@ -258,6 +259,7 @@ def resumir(mutantes: str, rev: str) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    sys.stdout.reconfigure(encoding="utf-8")  # rutas con tilde, también en consolas cp1252
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("lista", help="qué entra y qué sale")
