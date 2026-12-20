@@ -269,7 +269,11 @@ antes de importar.
   prueba los ayudantes puros de la página, sin red: mutantes 229, 234-236, 241
   y 245. El 232, el 238, el 239 y el 242 (trampa 023, el crudo por miembros
   gzip) son de `test_persistencia`; el 240, de `test_medir_marcador`; el 243,
-  de `test_config`. El siguiente libre es el 246.
+  de `test_config`. El siguiente libre es el 250.
+- `tests/test_publicar_main.py` guarda qué entra en `main` (`scripts/publicar_main.py`):
+  la lista de inclusión con `*` que no cruza `/` y `**` de cero o más segmentos, las
+  rutas de git leídas con `-z`, que solo haya borrados, los enlaces rotos de los
+  `.md` incluidos y la huella que invalida la prueba del README. Mutantes 246-249.
 - `tests/test_features.py` guarda la **fuga de futuro**, que es silenciosa:
   pasos sintéticos con instantes conocidos y variables que no pueden ver nada
   en `t_obs` o después, ni el propio viaje, ni los diagnósticos de la
