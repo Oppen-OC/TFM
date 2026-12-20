@@ -1,13 +1,20 @@
 """Publica `main` como recorte de `develop`: solo borrados, nunca ediciones.
 
-Este módulo guarda las funciones puras (qué entra, comprobaciones, huella).
+Las funciones puras (qué entra, comprobaciones, huella) van arriba; los
+subcomandos `lista`, `publicar` y `resumir`, abajo. Solo biblioteca estándar.
 """
 
+import argparse
 import fnmatch
 import hashlib
+import json
 import posixpath
 import re
+import subprocess
+import tomllib
+from collections import defaultdict
 from collections.abc import Iterable
+from pathlib import Path
 
 INCLUYE = (
     ".dvc/**", ".dvcignore", ".env.example", ".gitattributes", ".gitignore",
@@ -104,3 +111,170 @@ def huella(entradas: Iterable[tuple[str, str]]) -> str:
         if ruta.startswith(HUELLA_INCLUYE) and not ruta.startswith(HUELLA_EXCLUYE)
     )
     return hashlib.sha256("".join(lineas).encode()).hexdigest()
+
+
+# --- git y subcomandos ---------------------------------------------------------
+
+HUELLA_JSON = "auditoria/resultados/main.json"
+VEREDICTOS = ("detectado", "hueco", "equivalente", "invalido", "ausente")
+
+
+def _git(*args: str, check: bool = True) -> bytes:
+    r = subprocess.run(["git", *args], capture_output=True)
+    if check and r.returncode:
+        raise SystemExit(f"git {' '.join(args)}: {r.stderr.decode(errors='replace')}")
+    return r.stdout
+
+
+def _txt(*args: str, check: bool = True) -> str:
+    return _git(*args, check=check).decode("utf-8").strip()
+
+
+def _entradas(salida: bytes, col_blob: int) -> list[tuple[str, str]]:
+    """(ruta, blob) de `ls-files -s -z` (blob en la columna 1) o `ls-tree -r -z` (en la 2)."""
+    res = []
+    for e in salida.split(b"\0"):
+        if e:
+            cab, ruta = e.decode("utf-8").split("\t", 1)
+            res.append((ruta, cab.split()[col_blob]))
+    return res
+
+
+def lista(rev: str) -> int:
+    rutas = rutas_z(_git("ls-tree", "-r", "-z", "--name-only", rev))
+    for titulo, entra in (("ENTRAN", True), ("SALEN", False)):
+        grupos = defaultdict(list)
+        for r in rutas:
+            if incluido(r) == entra:
+                grupos[r.split("/")[0] if "/" in r else "."].append(r)
+        print(f"== {titulo}: {sum(map(len, grupos.values()))} ficheros ==")
+        for d in sorted(grupos):
+            print(f"-- {d} ({len(grupos[d])})")
+            for r in sorted(grupos[d]):
+                print(f"   {r}")
+    return 0
+
+
+def _salir(codigo: int, msg: str) -> int:
+    print(msg)
+    if codigo > 1:
+        _git("merge", "--abort", check=False)
+    return codigo
+
+
+def publicar(ensayo: bool, desde: str) -> int:
+    rama = _txt("branch", "--show-current")
+    if rama == "develop" or (not ensayo and rama != "main"):
+        return _salir(
+            1, f"rama {rama!r}: hay que estar en main (o fuera de develop con --ensayo)"
+        )
+    if _txt("status", "--porcelain"):
+        return _salir(1, "el árbol tiene cambios sin commitear")
+    if subprocess.run(
+        ["git", "rev-parse", "-q", "--verify", f"{desde}^{{commit}}"],
+        capture_output=True,
+    ).returncode:
+        return _salir(1, f"--desde {desde!r} no resuelve a un commit")
+    if (
+        subprocess.run(["git", "merge-base", "--is-ancestor", desde, "HEAD"]).returncode
+        == 0
+    ):
+        return _salir(1, f"{desde} ya está fusionado en HEAD: nada que publicar")
+    corto = _txt("rev-parse", "--short", desde)
+
+    _git("merge", "--no-ff", "--no-commit", desde, check=False)
+    todas = rutas_z(_git("ls-files", "-z"))
+    sobran = [r for r in todas if not incluido(r)]
+    for i in range(0, len(sobran), 100):
+        _git("rm", "-q", "-f", "--", *sobran[i : i + 100])
+
+    if rutas_z(_git("diff", "--name-only", "-z", "--diff-filter=U")):
+        return _salir(5, "quedan conflictos tras la fusión")
+    if malos := no_borrados(_txt("diff", "--cached", "--name-status", desde)):
+        return _salir(2, "líneas que no son borrados:\n" + "\n".join(malos))
+
+    existentes = set(rutas_z(_git("ls-files", "-z")))
+    hay_roto = False
+    for md in sorted(r for r in existentes if r.endswith(".md")):
+        texto = _git("show", f":{md}").decode("utf-8")
+        for roto in enlaces_rotos(texto, md, existentes):
+            if md == "README.md":
+                hay_roto = True
+                print(f"enlace roto en README.md: {roto}")
+            else:
+                print(f"aviso: enlace roto en {md}: {roto}")
+    if hay_roto:
+        return _salir(3, "README.md tiene enlaces rotos")
+
+    if not ensayo:
+        r = subprocess.run(["git", "show", f":{HUELLA_JSON}"], capture_output=True)
+        if r.returncode:
+            return _salir(4, f"falta {HUELLA_JSON}")
+        esperada = json.loads(r.stdout).get("huella")
+        real = huella(_entradas(_git("ls-files", "-s", "-z"), 1))
+        if esperada != real:
+            return _salir(4, f"huella distinta: {esperada} != {real}")
+
+    _git("commit", "-q", "-m", f"publica {desde}@{corto} en main")
+    print(f"publicado {desde}@{corto}")
+    return 0
+
+
+def resumir(mutantes: str, rev: str) -> int:
+    datos = json.loads(Path(mutantes).read_text(encoding="utf-8"))
+    catalogo = tomllib.loads(
+        Path("auditoria/catalogo.toml").read_text(encoding="utf-8")
+    )
+    detector = {m["id"]: m.get("detector", []) for m in catalogo["mutante"]}
+    ms = datos["mutantes"]
+    recuento = {v: sum(m["veredicto"] == v for m in ms) for v in VEREDICTOS}
+    ids = lambda v: [m["id"] for m in ms if m["veredicto"] == v]  # noqa: E731
+    salida = {
+        "rev": _txt("rev-parse", "--short", rev),
+        "desde": "develop@" + _txt("rev-parse", "--short", f"{rev}^2"),
+        "huella": huella(_entradas(_git("ls-tree", "-r", "-z", rev), 2)),
+        "completo": bool(datos.get("completo")) and not datos.get("solo"),
+        "recuento": recuento,
+        "huecos_nuevos": [
+            {
+                "id": m["id"],
+                "nombre": m["nombre"],
+                "detector": detector.get(m["id"], []),
+            }
+            for m in ms
+            if m["veredicto"] == "hueco" and detector.get(m["id"])
+        ],
+        "invalidos": ids("invalido"),
+        "ausentes": ids("ausente"),
+        "mutantes": ms,
+    }
+    destino = Path(HUELLA_JSON)
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    destino.write_text(
+        json.dumps(salida, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    print(f"escrito {destino}: {recuento}")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__)
+    sub = p.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("lista", help="qué entra y qué sale")
+    s.add_argument("--rev", default="develop")
+    s = sub.add_parser("publicar", help="fusiona desde develop y recorta")
+    s.add_argument("--ensayo", action="store_true")
+    s.add_argument("--desde", default="develop")
+    s = sub.add_parser("resumir", help="escribe auditoria/resultados/main.json")
+    s.add_argument("mutantes")
+    s.add_argument("--rev", default="HEAD")
+    a = p.parse_args(argv)
+    if a.cmd == "lista":
+        return lista(a.rev)
+    if a.cmd == "publicar":
+        return publicar(a.ensayo, a.desde)
+    return resumir(a.mutantes, a.rev)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
