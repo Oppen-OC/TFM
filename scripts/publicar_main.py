@@ -259,7 +259,9 @@ def resumir(mutantes: str, rev: str) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    sys.stdout.reconfigure(encoding="utf-8")  # rutas con tilde, también en consolas cp1252
+    sys.stdout.reconfigure(
+        encoding="utf-8"
+    )  # rutas con tilde, también en consolas cp1252
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("lista", help="qué entra y qué sale")
