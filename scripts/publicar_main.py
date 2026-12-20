@@ -183,7 +183,19 @@ def publicar(ensayo: bool, desde: str) -> int:
         return _salir(1, f"{desde} ya está fusionado en HEAD: nada que publicar")
     corto = _txt("rev-parse", "--short", desde)
 
-    _git("merge", "--no-ff", "--no-commit", desde, check=False)
+    r = subprocess.run(
+        ["git", "merge", "--no-ff", "--no-commit", desde], capture_output=True
+    )
+    if r.returncode not in (0, 1):  # 1 = conflictos; otro = fusión rechazada
+        return _salir(5, "git rechazó la fusión: " + r.stderr.decode(errors="replace"))
+    try:
+        return _tras_fusion(ensayo, desde, corto)
+    except BaseException:  # nunca dejar la fusión a medias
+        _git("merge", "--abort", check=False)
+        raise
+
+
+def _tras_fusion(ensayo: bool, desde: str, corto: str) -> int:
     todas = rutas_z(_git("ls-files", "-z"))
     sobran = [r for r in todas if not incluido(r)]
     for i in range(0, len(sobran), 100):
@@ -211,7 +223,10 @@ def publicar(ensayo: bool, desde: str) -> int:
         r = subprocess.run(["git", "show", f":{HUELLA_JSON}"], capture_output=True)
         if r.returncode:
             return _salir(4, f"falta {HUELLA_JSON}")
-        esperada = json.loads(r.stdout).get("huella")
+        try:
+            esperada = json.loads(r.stdout).get("huella")
+        except (ValueError, AttributeError):
+            return _salir(4, f"{HUELLA_JSON} no es un JSON con huella")
         real = huella(_entradas(_git("ls-files", "-s", "-z"), 1))
         if esperada != real:
             return _salir(4, f"huella distinta: {esperada} != {real}")
