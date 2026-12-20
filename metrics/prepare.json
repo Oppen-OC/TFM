@@ -1,11 +1,11 @@
 {
-  "dias": 63,
+  "dias": 121,
   "feeds": [
     "emt_google_transit.zip",
     "google_transit2026-09-18.zip"
   ],
-  "posiciones": 18711370,
-  "descartadas_sin_trayecto": 11432,
+  "posiciones": 29502470,
+  "descartadas_sin_trayecto": 18130,
   "viajes": 309260,
   "pasos": 3120873,
   "viajes_por_motivo": {
@@ -51,7 +51,7 @@
         "desfase": 3
       },
       "pasos": 7593,
-      "segundos": 67.8
+      "segundos": 73.1
     },
     {
       "dia": "2026-08-16",
@@ -68,7 +68,7 @@
         "sin_candidato": 1
       },
       "pasos": 68702,
-      "segundos": 415.0
+      "segundos": 404.5
     },
     {
       "dia": "2026-08-17",
@@ -84,7 +84,7 @@
         "desfase": 10
       },
       "pasos": 96328,
-      "segundos": 534.0
+      "segundos": 501.9
     },
     {
       "dia": "2026-08-18",
@@ -100,7 +100,7 @@
         "desfase": 4
       },
       "pasos": 26688,
-      "segundos": 163.1
+      "segundos": 171.4
     },
     {
       "dia": "2026-08-19",
@@ -116,7 +116,7 @@
         "desfase": 14
       },
       "pasos": 91430,
-      "segundos": 581.7
+      "segundos": 515.3
     },
     {
       "dia": "2026-08-20",
@@ -134,7 +134,7 @@
         "sin_sentido": 1
       },
       "pasos": 90245,
-      "segundos": 562.7
+      "segundos": 503.7
     },
     {
       "dia": "2026-08-21",
@@ -150,7 +150,7 @@
         "desfase": 4
       },
       "pasos": 48755,
-      "segundos": 262.2
+      "segundos": 281.5
     },
     {
       "dia": "2026-08-22",
@@ -168,7 +168,7 @@
         "sin_candidato": 1
       },
       "pasos": 79863,
-      "segundos": 518.8
+      "segundos": 470.0
     },
     {
       "dia": "2026-08-23",
@@ -186,7 +186,7 @@
         "sin_candidato": 1
       },
       "pasos": 72018,
-      "segundos": 457.4
+      "segundos": 400.0
     },
     {
       "dia": "2026-08-24",
@@ -203,7 +203,7 @@
         "sin_candidato": 8
       },
       "pasos": 90039,
-      "segundos": 512.9
+      "segundos": 448.0
     },
     {
       "dia": "2026-08-25",
@@ -220,7 +220,7 @@
         "sin_sentido": 1
       },
       "pasos": 87255,
-      "segundos": 509.7
+      "segundos": 438.4
     },
     {
       "dia": "2026-08-26",
@@ -238,7 +238,7 @@
         "sin_candidato": 1
       },
       "pasos": 89432,
-      "segundos": 507.7
+      "segundos": 440.8
     },
     {
       "dia": "2026-08-27",
@@ -255,7 +255,7 @@
         "sin_candidato": 1
       },
       "pasos": 82831,
-      "segundos": 515.0
+      "segundos": 416.4
     },
     {
       "dia": "2026-08-28",
@@ -272,7 +272,7 @@
         "sin_candidato": 5
       },
       "pasos": 86022,
-      "segundos": 516.5
+      "segundos": 412.4
     },
     {
       "dia": "2026-08-29",
@@ -290,7 +290,7 @@
         "sin_candidato": 2
       },
       "pasos": 71455,
-      "segundos": 435.0
+      "segundos": 376.1
     },
     {
       "dia": "2026-08-30",
@@ -307,7 +307,7 @@
         "sin_sentido": 3
       },
       "pasos": 64477,
-      "segundos": 425.0
+      "segundos": 353.4
     },
     {
       "dia": "2026-08-31",
@@ -318,7 +318,7 @@
         "excluido": 7373
       },
       "pasos": 0,
-      "segundos": 541.1
+      "segundos": 459.7
     },
     {
       "dia": "2026-09-01",
@@ -329,7 +329,7 @@
         "excluido": 7088
       },
       "pasos": 0,
-      "segundos": 507.3
+      "segundos": 475.3
     },
     {
       "dia": "2026-09-02",
@@ -340,7 +340,7 @@
         "excluido": 6969
       },
       "pasos": 0,
-      "segundos": 493.0
+      "segundos": 458.9
     },
     {
       "dia": "2026-09-03",
@@ -351,7 +351,7 @@
         "excluido": 6940
       },
       "pasos": 0,
-      "segundos": 483.5
+      "segundos": 469.3
     },
     {
       "dia": "2026-09-04",
@@ -362,7 +362,7 @@
         "excluido": 7009
       },
       "pasos": 0,
-      "segundos": 474.2
+      "segundos": 483.5
     },
     {
       "dia": "2026-09-05",
@@ -373,7 +373,7 @@
         "excluido": 4881
       },
       "pasos": 0,
-      "segundos": 371.9
+      "segundos": 339.6
     },
     {
       "dia": "2026-09-06",
@@ -384,7 +384,7 @@
         "excluido": 4276
       },
       "pasos": 0,
-      "segundos": 347.8
+      "segundos": 315.1
     },
     {
       "dia": "2026-09-07",
@@ -395,7 +395,7 @@
         "excluido": 6826
       },
       "pasos": 0,
-      "segundos": 505.9
+      "segundos": 515.9
     },
     {
       "dia": "2026-09-08",
@@ -406,7 +406,7 @@
         "excluido": 6812
       },
       "pasos": 0,
-      "segundos": 507.2
+      "segundos": 531.3
     },
     {
       "dia": "2026-09-09",
@@ -417,7 +417,7 @@
         "excluido": 7334
       },
       "pasos": 0,
-      "segundos": 457.3
+      "segundos": 563.1
     },
     {
       "dia": "2026-09-10",
@@ -428,7 +428,7 @@
         "excluido": 1086
       },
       "pasos": 0,
-      "segundos": 60.1
+      "segundos": 54.9
     },
     {
       "dia": "2026-09-14",
@@ -446,7 +446,7 @@
         "sin_candidato": 1
       },
       "pasos": 35022,
-      "segundos": 210.1
+      "segundos": 258.7
     },
     {
       "dia": "2026-09-15",
@@ -463,7 +463,7 @@
         "sin_sentido": 2
       },
       "pasos": 81451,
-      "segundos": 578.1
+      "segundos": 725.7
     },
     {
       "dia": "2026-09-16",
@@ -481,7 +481,7 @@
         "sin_sentido": 2
       },
       "pasos": 74739,
-      "segundos": 549.5
+      "segundos": 702.4
     },
     {
       "dia": "2026-09-17",
@@ -498,7 +498,7 @@
         "sin_sentido": 1
       },
       "pasos": 72558,
-      "segundos": 465.4
+      "segundos": 653.1
     },
     {
       "dia": "2026-09-18",
@@ -516,7 +516,7 @@
         "sin_sentido": 1
       },
       "pasos": 76334,
-      "segundos": 488.6
+      "segundos": 701.4
     },
     {
       "dia": "2026-09-19",
@@ -534,7 +534,7 @@
         "sin_sentido": 2
       },
       "pasos": 58879,
-      "segundos": 348.0
+      "segundos": 488.8
     },
     {
       "dia": "2026-09-20",
@@ -552,7 +552,7 @@
         "sin_sentido": 3
       },
       "pasos": 45277,
-      "segundos": 330.4
+      "segundos": 430.3
     },
     {
       "dia": "2026-09-21",
@@ -570,7 +570,7 @@
         "sin_candidato": 1
       },
       "pasos": 77220,
-      "segundos": 525.4
+      "segundos": 718.1
     },
     {
       "dia": "2026-09-22",
@@ -587,7 +587,7 @@
         "sin_sentido": 1
       },
       "pasos": 74207,
-      "segundos": 484.5
+      "segundos": 709.2
     },
     {
       "dia": "2026-09-23",
@@ -605,7 +605,7 @@
         "sin_candidato": 1
       },
       "pasos": 75693,
-      "segundos": 564.3
+      "segundos": 740.0
     },
     {
       "dia": "2026-09-24",
@@ -622,7 +622,7 @@
         "sin_sentido": 2
       },
       "pasos": 70950,
-      "segundos": 561.5
+      "segundos": 739.5
     },
     {
       "dia": "2026-09-25",
@@ -639,7 +639,7 @@
         "sin_candidato": 8
       },
       "pasos": 69698,
-      "segundos": 512.0
+      "segundos": 707.8
     },
     {
       "dia": "2026-09-26",
@@ -657,7 +657,7 @@
         "sin_candidato": 1
       },
       "pasos": 50845,
-      "segundos": 349.1
+      "segundos": 474.5
     },
     {
       "dia": "2026-09-27",
@@ -674,7 +674,7 @@
         "desfase": 9
       },
       "pasos": 46006,
-      "segundos": 321.3
+      "segundos": 410.5
     },
     {
       "dia": "2026-09-28",
@@ -692,7 +692,7 @@
         "sin_sentido": 4
       },
       "pasos": 71249,
-      "segundos": 530.3
+      "segundos": 667.4
     },
     {
       "dia": "2026-09-29",
@@ -710,7 +710,7 @@
         "sin_sentido": 3
       },
       "pasos": 69523,
-      "segundos": 554.1
+      "segundos": 660.6
     },
     {
       "dia": "2026-09-30",
@@ -728,7 +728,7 @@
         "sin_sentido": 2
       },
       "pasos": 67761,
-      "segundos": 574.4
+      "segundos": 601.4
     },
     {
       "dia": "2026-10-01",
@@ -746,7 +746,7 @@
         "sin_sentido": 2
       },
       "pasos": 64172,
-      "segundos": 516.9
+      "segundos": 550.2
     },
     {
       "dia": "2026-10-02",
@@ -763,7 +763,7 @@
         "desfase": 12
       },
       "pasos": 63663,
-      "segundos": 477.3
+      "segundos": 526.8
     },
     {
       "dia": "2026-10-03",
@@ -780,7 +780,7 @@
         "sin_sentido": 5
       },
       "pasos": 42236,
-      "segundos": 345.9
+      "segundos": 371.6
     },
     {
       "dia": "2026-10-04",
@@ -797,7 +797,7 @@
         "desfase": 4
       },
       "pasos": 36846,
-      "segundos": 278.6
+      "segundos": 323.8
     },
     {
       "dia": "2026-10-06",
@@ -814,7 +814,7 @@
         "desfase": 3
       },
       "pasos": 25261,
-      "segundos": 203.1
+      "segundos": 231.4
     },
     {
       "dia": "2026-10-07",
@@ -831,7 +831,7 @@
         "sin_candidato": 5
       },
       "pasos": 61430,
-      "segundos": 459.1
+      "segundos": 517.4
     },
     {
       "dia": "2026-10-08",
@@ -849,7 +849,7 @@
         "sin_sentido": 1
       },
       "pasos": 54438,
-      "segundos": 455.1
+      "segundos": 489.7
     },
     {
       "dia": "2026-10-09",
@@ -866,7 +866,7 @@
         "desfase": 12
       },
       "pasos": 34043,
-      "segundos": 297.3
+      "segundos": 334.8
     },
     {
       "dia": "2026-10-10",
@@ -883,7 +883,7 @@
         "desfase": 6
       },
       "pasos": 41928,
-      "segundos": 297.7
+      "segundos": 322.9
     },
     {
       "dia": "2026-10-11",
@@ -899,7 +899,7 @@
         "desfase": 8
       },
       "pasos": 39098,
-      "segundos": 272.6
+      "segundos": 290.9
     },
     {
       "dia": "2026-10-12",
@@ -916,7 +916,7 @@
         "sin_candidato": 1
       },
       "pasos": 37064,
-      "segundos": 265.3
+      "segundos": 299.5
     },
     {
       "dia": "2026-10-13",
@@ -934,7 +934,7 @@
         "sin_sentido": 1
       },
       "pasos": 43746,
-      "segundos": 325.3
+      "segundos": 345.0
     },
     {
       "dia": "2026-10-14",
@@ -951,7 +951,7 @@
         "sin_sentido": 1
       },
       "pasos": 60716,
-      "segundos": 429.6
+      "segundos": 449.4
     },
     {
       "dia": "2026-10-15",
@@ -967,7 +967,7 @@
         "desfase": 13
       },
       "pasos": 57143,
-      "segundos": 421.1
+      "segundos": 506.9
     },
     {
       "dia": "2026-10-16",
@@ -984,7 +984,7 @@
         "desfase": 10
       },
       "pasos": 58888,
-      "segundos": 397.2
+      "segundos": 500.3
     },
     {
       "dia": "2026-10-17",
@@ -1000,7 +1000,7 @@
         "desfase": 6
       },
       "pasos": 42462,
-      "segundos": 291.0
+      "segundos": 339.9
     },
     {
       "dia": "2026-10-18",
@@ -1016,7 +1016,7 @@
         "desfase": 11
       },
       "pasos": 38656,
-      "segundos": 260.0
+      "segundos": 308.3
     },
     {
       "dia": "2026-10-19",
@@ -1034,16 +1034,538 @@
         "sin_sentido": 4
       },
       "pasos": 48538,
-      "segundos": 383.3
+      "segundos": 490.0
     },
     {
       "dia": "2026-10-20",
-      "posiciones": 275276,
+      "posiciones": 284971,
+      "descartadas_sin_trayecto": 549,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 444.2
+    },
+    {
+      "dia": "2026-10-21",
+      "posiciones": 285204,
+      "descartadas_sin_trayecto": 160,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 449.9
+    },
+    {
+      "dia": "2026-10-22",
+      "posiciones": 290957,
+      "descartadas_sin_trayecto": 58,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 440.6
+    },
+    {
+      "dia": "2026-10-23",
+      "posiciones": 259944,
+      "descartadas_sin_trayecto": 78,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 389.2
+    },
+    {
+      "dia": "2026-10-24",
+      "posiciones": 183444,
+      "descartadas_sin_trayecto": 493,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 312.1
+    },
+    {
+      "dia": "2026-10-25",
+      "posiciones": 134037,
+      "descartadas_sin_trayecto": 29,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 247.5
+    },
+    {
+      "dia": "2026-10-26",
+      "posiciones": 283753,
+      "descartadas_sin_trayecto": 87,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 426.4
+    },
+    {
+      "dia": "2026-10-27",
+      "posiciones": 293306,
+      "descartadas_sin_trayecto": 64,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 439.5
+    },
+    {
+      "dia": "2026-10-28",
+      "posiciones": 280590,
+      "descartadas_sin_trayecto": 400,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 416.6
+    },
+    {
+      "dia": "2026-10-29",
+      "posiciones": 279854,
+      "descartadas_sin_trayecto": 523,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 415.3
+    },
+    {
+      "dia": "2026-10-30",
+      "posiciones": 282208,
       "descartadas_sin_trayecto": 210,
       "viajes": 0,
       "viajes_por_motivo": {},
       "pasos": 0,
-      "segundos": 326.4
+      "segundos": 406.1
+    },
+    {
+      "dia": "2026-10-31",
+      "posiciones": 187749,
+      "descartadas_sin_trayecto": 48,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 303.4
+    },
+    {
+      "dia": "2026-11-01",
+      "posiciones": 165085,
+      "descartadas_sin_trayecto": 7,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 277.6
+    },
+    {
+      "dia": "2026-11-02",
+      "posiciones": 286522,
+      "descartadas_sin_trayecto": 102,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 415.8
+    },
+    {
+      "dia": "2026-11-03",
+      "posiciones": 277730,
+      "descartadas_sin_trayecto": 258,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 376.5
+    },
+    {
+      "dia": "2026-11-04",
+      "posiciones": 279356,
+      "descartadas_sin_trayecto": 146,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 374.0
+    },
+    {
+      "dia": "2026-11-05",
+      "posiciones": 268077,
+      "descartadas_sin_trayecto": 18,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 358.6
+    },
+    {
+      "dia": "2026-11-06",
+      "posiciones": 243793,
+      "descartadas_sin_trayecto": 25,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 328.8
+    },
+    {
+      "dia": "2026-11-07",
+      "posiciones": 161229,
+      "descartadas_sin_trayecto": 18,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 260.1
+    },
+    {
+      "dia": "2026-11-08",
+      "posiciones": 132676,
+      "descartadas_sin_trayecto": 6,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 236.4
+    },
+    {
+      "dia": "2026-11-09",
+      "posiciones": 251245,
+      "descartadas_sin_trayecto": 9,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 311.9
+    },
+    {
+      "dia": "2026-11-10",
+      "posiciones": 242711,
+      "descartadas_sin_trayecto": 171,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 281.9
+    },
+    {
+      "dia": "2026-11-11",
+      "posiciones": 199727,
+      "descartadas_sin_trayecto": 378,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 223.0
+    },
+    {
+      "dia": "2026-11-12",
+      "posiciones": 233633,
+      "descartadas_sin_trayecto": 16,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 251.0
+    },
+    {
+      "dia": "2026-11-13",
+      "posiciones": 245000,
+      "descartadas_sin_trayecto": 37,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 253.6
+    },
+    {
+      "dia": "2026-11-14",
+      "posiciones": 143785,
+      "descartadas_sin_trayecto": 140,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 162.5
+    },
+    {
+      "dia": "2026-11-15",
+      "posiciones": 118650,
+      "descartadas_sin_trayecto": 4,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 139.4
+    },
+    {
+      "dia": "2026-11-16",
+      "posiciones": 226635,
+      "descartadas_sin_trayecto": 243,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 231.0
+    },
+    {
+      "dia": "2026-11-17",
+      "posiciones": 221140,
+      "descartadas_sin_trayecto": 433,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 226.1
+    },
+    {
+      "dia": "2026-11-18",
+      "posiciones": 224118,
+      "descartadas_sin_trayecto": 25,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 222.5
+    },
+    {
+      "dia": "2026-11-19",
+      "posiciones": 219577,
+      "descartadas_sin_trayecto": 139,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 215.9
+    },
+    {
+      "dia": "2026-11-20",
+      "posiciones": 218923,
+      "descartadas_sin_trayecto": 37,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 216.8
+    },
+    {
+      "dia": "2026-11-21",
+      "posiciones": 142466,
+      "descartadas_sin_trayecto": 14,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 162.8
+    },
+    {
+      "dia": "2026-11-22",
+      "posiciones": 111465,
+      "descartadas_sin_trayecto": 129,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 134.9
+    },
+    {
+      "dia": "2026-11-23",
+      "posiciones": 222186,
+      "descartadas_sin_trayecto": 14,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 219.4
+    },
+    {
+      "dia": "2026-11-24",
+      "posiciones": 226523,
+      "descartadas_sin_trayecto": 270,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 227.0
+    },
+    {
+      "dia": "2026-11-25",
+      "posiciones": 223615,
+      "descartadas_sin_trayecto": 278,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 231.1
+    },
+    {
+      "dia": "2026-11-26",
+      "posiciones": 207439,
+      "descartadas_sin_trayecto": 42,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 203.2
+    },
+    {
+      "dia": "2026-11-27",
+      "posiciones": 198349,
+      "descartadas_sin_trayecto": 20,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 207.4
+    },
+    {
+      "dia": "2026-11-28",
+      "posiciones": 119957,
+      "descartadas_sin_trayecto": 12,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 133.9
+    },
+    {
+      "dia": "2026-11-29",
+      "posiciones": 102235,
+      "descartadas_sin_trayecto": 16,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 119.4
+    },
+    {
+      "dia": "2026-11-30",
+      "posiciones": 202784,
+      "descartadas_sin_trayecto": 91,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 196.4
+    },
+    {
+      "dia": "2026-12-01",
+      "posiciones": 190144,
+      "descartadas_sin_trayecto": 285,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 192.3
+    },
+    {
+      "dia": "2026-12-02",
+      "posiciones": 177555,
+      "descartadas_sin_trayecto": 13,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 190.4
+    },
+    {
+      "dia": "2026-12-03",
+      "posiciones": 153664,
+      "descartadas_sin_trayecto": 63,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 157.1
+    },
+    {
+      "dia": "2026-12-04",
+      "posiciones": 139077,
+      "descartadas_sin_trayecto": 21,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 143.4
+    },
+    {
+      "dia": "2026-12-05",
+      "posiciones": 83030,
+      "descartadas_sin_trayecto": 9,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 100.8
+    },
+    {
+      "dia": "2026-12-06",
+      "posiciones": 53790,
+      "descartadas_sin_trayecto": 2,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 77.2
+    },
+    {
+      "dia": "2026-12-07",
+      "posiciones": 122208,
+      "descartadas_sin_trayecto": 33,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 141.1
+    },
+    {
+      "dia": "2026-12-08",
+      "posiciones": 67775,
+      "descartadas_sin_trayecto": 1,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 86.2
+    },
+    {
+      "dia": "2026-12-09",
+      "posiciones": 132233,
+      "descartadas_sin_trayecto": 71,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 149.4
+    },
+    {
+      "dia": "2026-12-10",
+      "posiciones": 132613,
+      "descartadas_sin_trayecto": 2,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 140.5
+    },
+    {
+      "dia": "2026-12-11",
+      "posiciones": 124127,
+      "descartadas_sin_trayecto": 296,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 139.6
+    },
+    {
+      "dia": "2026-12-12",
+      "posiciones": 68531,
+      "descartadas_sin_trayecto": 2,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 90.1
+    },
+    {
+      "dia": "2026-12-13",
+      "posiciones": 46367,
+      "descartadas_sin_trayecto": 1,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 65.3
+    },
+    {
+      "dia": "2026-12-14",
+      "posiciones": 119731,
+      "descartadas_sin_trayecto": 13,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 132.2
+    },
+    {
+      "dia": "2026-12-15",
+      "posiciones": 117355,
+      "descartadas_sin_trayecto": 13,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 127.3
+    },
+    {
+      "dia": "2026-12-16",
+      "posiciones": 96170,
+      "descartadas_sin_trayecto": 145,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 109.5
+    },
+    {
+      "dia": "2026-12-17",
+      "posiciones": 79358,
+      "descartadas_sin_trayecto": 141,
+      "viajes": 0,
+      "viajes_por_motivo": {},
+      "pasos": 0,
+      "segundos": 79.2
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "modelo": {
     "n_arboles": 813,
-    "mlflow_run_id": "37f87968870545ca86afb16d5d72c172"
+    "mlflow_run_id": "8c550f03544946cf9e391013c0c9b7da"
   },
   "horizonte_paradas": 10,
   "remuestreo": {

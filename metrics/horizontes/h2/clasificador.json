@@ -8,7 +8,7 @@
   "modelos": {
     "clasificador": {
       "n_arboles": 483,
-      "mlflow_run_id": "4a04dde837734ddfa7026c8950687845",
+      "mlflow_run_id": "e94305bf8df5428089f7f38bc8a39d90",
       "validacion": [
         "2026-09-28",
         "2026-09-29",
@@ -21,7 +21,7 @@
     },
     "regresion": {
       "n_arboles": 2998,
-      "mlflow_run_id": "ea311295ada640fcb84211cde7ea0448",
+      "mlflow_run_id": "b6c956bfaae946fca0b71fb1476db020",
       "validacion": [
         "2026-09-28",
         "2026-09-29",

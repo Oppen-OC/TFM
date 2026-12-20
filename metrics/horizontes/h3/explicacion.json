@@ -12,7 +12,7 @@
   "modelos": {
     "regresion": {
       "unidad": "s del residuo",
-      "mlflow_run_id": "39cf2beb5b1c4f05accd81f2cf8bd341",
+      "mlflow_run_id": "f4f8506e9201411bad8238c2c7e7000b",
       "poblacion": {
         "filas": 20000,
         "sesgo": -11.1753,
@@ -96,7 +96,7 @@
     },
     "regresion_trafico": {
       "unidad": "s del residuo",
-      "mlflow_run_id": "f529e0873ba64c18b50582bef28821e6",
+      "mlflow_run_id": "b8d0d49d27ba45cc8fecd80b785df4cb",
       "poblacion": {
         "filas": 20000,
         "sesgo": -11.0764,
@@ -188,7 +188,7 @@
     },
     "clasificador": {
       "unidad": "log-odds",
-      "mlflow_run_id": "d37705971265425b8533c55337e32c06",
+      "mlflow_run_id": "92411db356bf4a7da69cb1910e041cb6",
       "poblacion": {
         "filas": 20000,
         "sesgo": -2.6932,

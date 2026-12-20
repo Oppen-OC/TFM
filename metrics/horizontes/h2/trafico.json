@@ -7,7 +7,7 @@
   "modelos": {
     "con": {
       "n_arboles": 2990,
-      "mlflow_run_id": "15339ebb75ec467e92e60f04297a60a2",
+      "mlflow_run_id": "5d58286052d446ac9927a98f7c315db5",
       "validacion": [
         "2026-09-28",
         "2026-09-29",
@@ -20,7 +20,7 @@
     },
     "sin": {
       "n_arboles": 2998,
-      "mlflow_run_id": "ea311295ada640fcb84211cde7ea0448",
+      "mlflow_run_id": "b6c956bfaae946fca0b71fb1476db020",
       "validacion": [
         "2026-09-28",
         "2026-09-29",
