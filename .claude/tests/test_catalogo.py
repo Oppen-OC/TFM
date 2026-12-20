@@ -44,3 +44,12 @@ def test_un_buscar_repetido_o_ausente_se_detecta(tmp_path):
         ("cero", 0),
         ("sin_fichero", 0),
     ]
+
+
+def test_ausentes_separa_los_mutantes_sin_fichero(tmp_path):
+    (tmp_path / "a.py").write_text("x = 1\n", encoding="utf-8")
+    cat = [
+        {"id": "1", "fichero": "a.py", "buscar": "x = 1"},
+        {"id": "2", "fichero": "b.py", "buscar": "y"},
+    ]
+    assert [m["id"] for m in mutar.ausentes(cat, tmp_path)] == ["2"]

@@ -316,6 +316,7 @@ uv run python -m project.ingest.reprocesar           # reconstruye curated/ desd
 uv run python -m project.analysis.diagnose           # GO / NO-GO de la hipótesis
 uv run python -m project.analysis.dashboard_ingesta  # foto y figuras del dashboard de la defensa
 uv run python auditoria/mutar.py                     # ¿detectan los tests? (~8 h, bitácora 067)
+uv run python auditoria/mutar.py --permitir-ausentes   # sobre el árbol recortado de main
 ```
 
 **Entorno: Windows + PowerShell.** `run.sh` es bash y no funciona aquí tal cual:
