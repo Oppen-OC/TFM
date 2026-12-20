@@ -207,7 +207,13 @@ para un lector que conoce el ML y no el proyecto. Contenido:
    192 sin aportación en la primaria prerregistrada (con su intervalo), el −5 %
    donde había congestión sobre el 3 % de las filas, la anticipación de 2 a 14
    min (3-4 %), el clasificador como descriptivo;
-3. los datos: fuentes, captura continua desde el 15/08, volumen;
+3. los datos: fuentes, captura continua desde el 15/08, volumen, con enlace a
+   `docs/01` (viabilidad) y `docs/05` (calidad medida);
+   **lo que las fuentes hacen mal**: cuatro o cinco trampas de la capa de
+   fuentes con su cifra (el `gid` que no identifica al vehículo, la convención
+   horaria que alterna, el payload de error que parecía un sondeo, el gzip
+   cortado), y enlaces a los índices de `.claude/trampas/` y `docs/bitacora/`,
+   que son la entrada para leer el resto;
 4. cómo se fabrica la etiqueta, que es el núcleo del trabajo;
 5. **cómo está comprobado**: tests sin red, flota simulada con verdad conocida,
    trampas con guardia, auditoría de mutantes (cifra del paso 3), split
