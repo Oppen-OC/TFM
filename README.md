@@ -45,13 +45,14 @@ posiciones; trampa 018), evaluada una vez con el protocolo fijado antes
 - **La capa de tráfico 192 no aporta en la primaria prerregistrada:** −0,13 s con
   *h* = 5, IC por días [−0,30, +0,01], que contiene el cero. El control sin sensor
   en el recorrido mejora lo mismo (−0,12 s). Resultado negativo, y así se informa
-  ([ADR-024](docs/07_decisiones.md), bitácora 057).
+  ([ADR-024](docs/07_decisiones.md), bitácora 057; las cifras salen de
+  `metrics/`, pero su variante sin redondear usa un medidor solo en `develop`).
 - **Donde sí se veía congestión**, el error baja un 4,95 % (12.426 de 383.836 filas,
   el 3,2 %). Es un estrato descriptivo, no una mejora de la muestra.
 - **Antelación:** a una parada no anticipa; de 2 a 14 min por delante mejora al
   listón un 5-6 % en la prueba (5,3 %, 5,6 %, 5,8 % y 6,1 % con *h* = 2, 3, 5 y 10).
   El «3-4 %» de la bitácora 047 es el de la **validación** (de 2,9 % a 4,2 %), no
-  el de la prueba.
+  el de la prueba (medidor de la 047, `analysis/antelacion`, solo en `develop`).
 - **El clasificador `retraso > 5 min` es descriptivo** (ADR-025); la API lo sirve,
   pero no es una afirmación del trabajo.
 
@@ -76,7 +77,8 @@ calidad medida sobre captura real en
 
 **Volumen:** captura continua desde el 15/08. El pipeline prepara **121 días,
 29,5 M de posiciones y 3,12 M de pasos por parada** (`metrics/prepare.json`); el
-corpus entero son unos 32 M de filas en 57 días (bitácora 056). Los datos van
+corpus entero son 31,7 M de filas en 57 días (bitácora 056; medidor solo en
+`develop`). Los datos van
 versionados con DVC, **que en `main` no tiene remoto**: se puede leer el código y
 ejecutar los tests, no `dvc repro`. En `develop`, en la copia con datos, `uv run dvc
 status` daba `Data and pipelines are up to date.` en `develop@7d3ab3b`, el
@@ -103,11 +105,12 @@ con su guardia en [`.claude/trampas/`](.claude/trampas/README.md):
   posiciones, y el día entró en la prueba.
 - **Un corte de luz deja gzip cortado** (023). El crudo es un miembro gzip por
   sondeo: un corte a mitad de escritura deja cinco ficheros cortados entre el 36 y
-  el 45 % del día, y 25 bloques a ceros que se pierden sin aviso. Se lee miembro a
+  el 45 % del día, y 25 bloques a ceros, inocuos pero cuyo sondeo se perdía sin
+  que nadie lo contase. Se lee miembro a
   miembro y se cuenta en `metrics/curar.json`.
 - **El trayecto alterna a mitad de ruta** (014). La capa publica durante 1-4
-  sondeos el trayecto contrario para un bus que sigue su marcha (el 7-9 % de los
-  pasos de la 25) y parte cada trayectoria en tres.
+  sondeos el trayecto contrario para un bus que sigue su marcha (entre el 6,9 y el 9,0 %
+  de los pasos de la 25, en agosto) y parte cada trayectoria en tres.
 
 El registro completo son 23 fichas (índice en
 [`.claude/trampas/README.md`](.claude/trampas/README.md)). Lo medido, descartado o
@@ -167,13 +170,15 @@ Cada etapa se valida contra una flota simulada con verdad conocida
 ## 6. Limitaciones conocidas
 
 - **La asignación pliega al viaje siguiente** el 3-4 % de los viajes, y el 52 % de
-  los que salen con más de 5 min de retraso (bitácora 038, issue #21). Se pierden
+  los que salen con más de 5 min de retraso (bitácora 038, issue #21; medidor solo en `develop`). Se pierden
   justo los retrasos grandes. Relacionado, el giro en cabecera (issue #20).
 - **El 10,9 % del entrenamiento** estaba etiquetado con el horario de verano en
-  días en que regía otro (bitácora 037, issue #33).
+  días en que regía otro (bitácora 037, issue #33; la consulta sobre la tabla de entrenamiento no se
+  publica).
 - **Una sola ventana de prueba, de 12 días** (issue #38): el veredicto sobre la capa
   192 cambia con el día que el criterio descarta (bitácora 057), y las versiones
-  posteriores del GTFS contradicen del 8 al 47 % de la prueba (bitácora 058).
+  posteriores del GTFS contradicen del 8 al 47 % de la prueba (bitácora 058;
+  medidor solo en `develop`).
 - **El servido en tiempo real es pendiente** (ADR-016): la API recibe el vector de
   variables ya calculado.
 
