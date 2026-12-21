@@ -187,8 +187,9 @@ su evaluación, con la diferencia por viajes y su intervalo, en
 más el sesgo del tramo (bitácora 041). La v2, residuo con pérdida absoluta
 (ADR-021), con las variables a la hora en que se sabe cada paso (ADR-022,
 trampa 017), la bate sobre las predicciones que llegan a tiempo, sin la capa
-192. A una parada no anticipa; de 2 a 14 min por delante mejora un 3-4 % al
-listón (barrido de horizontes, ADR-023, bitácora 047). **La prueba del
+192. A una parada no anticipa; de 2 a 14 min por delante mejora al listón un
+3-4 % en la validación (bitácora 047) y un 5-6 % en la prueba (barrido de
+horizontes, ADR-023). **La prueba del
 07-19/10 ya se ha evaluado** (12 días: el 13/10 cae por el criterio de día
 útil, trampa 018).
 - La capa 192 **no aporta** en la primaria prerregistrada: −0,13 s con
@@ -217,7 +218,7 @@ congela, porque ese paso casi nunca se etiqueta (issue #14). `GET
 datos u horario, 404 parada desconocida) y la página de `ui/app.py`, cuyo `REFRESCO_S` va a la par de `CICLO_S`. Elige las
 capturas con `ingest.reprocesar.elegir_capturas`. Corre en el PC con su propia
 carpeta (`DATA_ROOT`, `GTFS_DIR` y `--metricas` de la demo, nunca los del
-repo): guion en `README.md`, medidas en la bitácora 064.
+repo): guion en `docs/13_guion_demo.md`, medidas en la bitácora 064.
 
 Las reglas de este fichero son **prescriptivas**, no descriptivas: dicen cómo debe
 escribirse el código que falta. No asumas que ya está implementado — comprueba

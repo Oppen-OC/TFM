@@ -83,7 +83,11 @@ def test_las_funciones_citadas_existen(doc: Path):
     002 y tres documentos pasan a apuntar a nada sin que nadie se entere."""
     fuentes = " ".join(
         _texto(p)
-        for p in [*(RAIZ / "demo").glob("*.py"), *(RAIZ / "src").rglob("*.py")]
+        for p in [
+            *(RAIZ / "demo").glob("*.py"),
+            *(RAIZ / "scripts").glob("*.py"),
+            *(RAIZ / "src").rglob("*.py"),
+        ]
     )
     faltan = [
         f

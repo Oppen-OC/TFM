@@ -1,339 +1,259 @@
 # TFM — Daniel Alpeñes
 
-**Predicción de retrasos del transporte público urbano de València mediante fusión
-de posiciones GPS de flota y estado del tráfico en tiempo real.**
+**Fusión de posiciones GPS de flota y estado de tráfico urbano en tiempo real
+para la predicción de retrasos del transporte público: el caso de la EMT de
+València.** Trabajo de Fin de Máster, Máster en Big Data.
 
-Pipeline ML end-to-end: captura continua en tiempo real de datos abiertos municipales,
-preparación y entrenamiento reproducibles (DVC + MLflow), modelo XGBoost servido
-por FastAPI y consumido por una UI NiceGUI.
-
----
-
-## El problema
-
-Las apps de transporte estiman la llegada del autobús con reglas simples que
-fallan justo cuando importa: hora punta, lluvia, incidencias. La EMT de València
-publica la posición GPS de su flota en tiempo real, y el Ajuntament publica el
-estado de congestión de 410 tramos viarios, pero **nadie ha cruzado las dos
-fuentes**. La pregunta del trabajo es cuánto del retraso de un autobús se explica
-por la congestión medida aguas abajo de su ruta, y con cuánta antelación se puede
-anticipar.
-
-**Variable objetivo:** segundos de retraso en la siguiente parada (regresión).
-Variante de clasificación binaria (`retraso > 5 min`) para el endpoint de la API,
-que es la que asumen los contratos actuales de
-[schemas.py](src/project/api/schemas.py).
-
-**Aportación:** la etiqueta no existe en la fuente y hay que fabricarla. La capa
-de la EMT no publica identificador de vehículo ni `trip_id`, así que el ETL tiene
-que reconstruir la identidad de cada bus entre snapshots, segmentar viajes,
-proyectar posiciones sobre la traza de la ruta e interpolar el paso por parada
-contra el horario teórico del GTFS. Ese es el núcleo del trabajo.
-
-Justificación completa y comparación con las alternativas descartadas en
-[docs/](docs/).
+Este README es para quien conoce el aprendizaje automático y no el proyecto. Dice
+qué se pregunta, qué se encontró, qué hay detrás de los datos, cómo se comprobó y
+qué no funciona todavía. Cada cifra se ha leído en su fuente (`metrics/*.json` o
+una entrada de la [bitácora](docs/bitacora/README.md)) antes de escribirla.
 
 ---
 
-## Fuentes de datos
+## 1. Qué es
 
-Todas abiertas, sin clave y verificadas en vivo el 15/08/2026. Detalle en
-[docs/01_viabilidad_fuentes_valencia.md](docs/01_viabilidad_fuentes_valencia.md).
+**Pregunta de investigación:** ¿cuánto del retraso de un autobús urbano se explica
+por la congestión medida aguas abajo de su ruta, y con cuánta antelación puede
+anticiparse?
 
-| Fuente | Contenido | Cadencia | Papel |
-|---|---|---|---|
-| EMT · `Seguimiento_EMT/384` | posición GPS de la flota | refresco 29,3 s | fuente principal |
-| Tráfico · capa `192` | estado de congestión, 410 tramos | sondeo 5 min | variable explicativa |
-| Tráfico · capa `188` | intensidad medida, veh/h | sondeo 15 min | variable explicativa |
-| Renfe Cercanías · núcleo 40 | posición **+ retraso ya calculado** | 30 s | validación cruzada / plan B |
-| Valenbisi · capa `228` | disponibilidad, 273 estaciones | 10 min | demanda de movilidad |
-| GTFS estático EMT | rutas, paradas, horarios teóricos | semanal | referencia de horario |
+La EMT publica la posición GPS de su flota y el Ajuntament el estado de congestión
+de 410 tramos viarios. Nadie había cruzado las dos fuentes, y ninguna guarda
+histórico: lo que no se captura se pierde. Por eso el trabajo empieza capturando
+(desde el 15/08/2026) y sigue con un pipeline reproducible (DVC + MLflow), un
+modelo XGBoost servido por FastAPI y una UI NiceGUI.
 
-> **Metrovalencia / FGV no tiene datos en tiempo real públicos.** Solo GTFS
-> estático. Entra en el trabajo como red teórica, nunca como dato observado.
+**Objetivo:** segundos de retraso en la siguiente parada (regresión), con una
+variante binaria `retraso > 5 min` para la API. Alcance, riesgos y plan B en
+[docs/00_tema_y_alcance.md](docs/00_tema_y_alcance.md); decisiones cerradas, con
+sus consecuencias, en [docs/07_decisiones.md](docs/07_decisiones.md).
 
-**~32 M de filas en 57 días de captura, ~56 M a tres meses, 433 MB en Parquet**
-(bitácora 056). Pide formato columnar, no infraestructura distribuida: en
-Parquet particionado + DuckDB se trata en un portátil.
+**Aportación:** la etiqueta no existe y hay que fabricarla (apartado 4).
 
 ---
 
-## Arquitectura
+## 2. El resultado, en pocas líneas
 
-Dirección de dependencias — nunca al revés:
+Todo sobre la prueba: 12 días, del 07 al 19/10/2026 sin el 13/10 (3 h 45 min sin
+posiciones; trampa 018), evaluada una vez con el protocolo fijado antes
+([ADR-021](docs/07_decisiones.md), [ADR-024](docs/07_decisiones.md)).
 
-```text
-ingesta (proceso aparte) ──> data/raw/
-                                 │
-ui/  ──HTTP──>  api/  ──>  services/  ──>  predict.py / train.py / features.py  ──>  config.py
-```
+- **El modelo v2 bate a la persistencia más el sesgo del tramo** (el listón más
+  duro). Con una parada de antelación (*h* = 5 paradas): **−3,37 s** de MAE, IC del
+  95 % remuestreando días [−3,77, −2,92]; MAE 55,04 s frente a 58,41 s. La
+  mejora se mide sobre las predicciones que aún llegan a tiempo (ADR-022).
+- **La capa de tráfico 192 no aporta en la primaria prerregistrada:** −0,13 s con
+  *h* = 5, IC por días [−0,30, +0,01], que contiene el cero. El control sin sensor
+  en el recorrido mejora lo mismo (−0,12 s). Resultado negativo, y así se informa
+  ([ADR-024](docs/07_decisiones.md), bitácora 057).
+- **Donde sí se veía congestión**, el error baja un 4,95 % (12.426 de 383.836 filas,
+  el 3,2 %). Es un estrato descriptivo, no una mejora de la muestra.
+- **Antelación:** a una parada no anticipa; de 2 a 14 min por delante mejora al
+  listón un 5-6 % en la prueba (5,3 %, 5,6 %, 5,8 % y 6,1 % con *h* = 2, 3, 5 y 10).
+  El «3-4 %» de la bitácora 047 es el de la **validación** (de 2,9 % a 4,2 %), no
+  el de la prueba.
+- **El clasificador `retraso > 5 min` es descriptivo** (ADR-025); la API lo sirve,
+  pero no es una afirmación del trabajo.
 
-| Capa | Responsabilidad | Restricción |
+Todo análisis posterior sobre la prueba es exploratorio.
+
+---
+
+## 3. Los datos
+
+Todas las fuentes son abiertas y sin clave. Viabilidad de cada una en
+[docs/01_viabilidad_fuentes_valencia.md](docs/01_viabilidad_fuentes_valencia.md);
+calidad medida sobre captura real en
+[docs/05_hallazgos_primera_captura.md](docs/05_hallazgos_primera_captura.md).
+
+| Fuente | Contenido | Papel |
 |---|---|---|
-| [ui/](src/project/ui/) | NiceGUI. Formularios y visualización. | No importa `services/` ni carga el modelo. Habla con la API por HTTP (`requests`). Si necesita algo nuevo, se añade un endpoint, no un import. |
-| [api/](src/project/api/) | FastAPI. Valida entrada (Pydantic), delega, devuelve respuesta. | Sin lógica de negocio. Sin sklearn ni pandas. Endpoints nuevos en `api/routers/`, uno por dominio, montados con `include_router` en `main.py`. |
-| [services/](src/project/services/) | Única capa que carga el modelo. `model_service.py` lo mantiene en memoria: carga única al arranque, no por request. | Nunca importa nada de `api/`. |
-| `predict.py` / `train.py` / [features.py](src/project/features.py) | Lógica ML. `features.py` es **compartido entre train e inferencia**. | Duplicar la transformación en `train.py` y `predict.py` es train/serve skew. Vive en `features.py` y solo ahí. |
-| [config.py](src/project/config.py) | Pydantic Settings leyendo `.env`. | Ningún `os.getenv` fuera de este módulo. Rutas (`MODEL_PATH`, datos) siempre desde settings. |
+| EMT · `Seguimiento_EMT/384` | posición GPS de la flota, refresco ~29 s | fuente principal |
+| Tráfico · capas `192` y `188` | estado de congestión (410 tramos) e intensidad | variables explicativas |
+| Renfe Cercanías · núcleo 40 | posición y retraso ya calculado | validación cruzada |
+| Valenbisi · `228`, clima · `157` | disponibilidad, estaciones meteorológicas | contexto |
+| GTFS estático de la EMT | rutas, paradas, horarios teóricos | referencia de horario |
+
+**Volumen:** captura continua desde el 15/08. El pipeline prepara **121 días,
+29,5 M de posiciones y 3,12 M de pasos por parada** (`metrics/prepare.json`); el
+corpus entero son unos 32 M de filas en 57 días (bitácora 056). Los datos van
+versionados con DVC, **que en `main` no tiene remoto**: se puede leer el código y
+ejecutar los tests, no `dvc repro`. En `develop`, en la copia con datos, `uv run dvc
+status` daba `Data and pipelines are up to date.` en `develop@7d3ab3b`, el
+21/12/2026.
+
+### Lo que las fuentes hacen mal
+
+Es la parte menos visible del trabajo y la que más cifras cambia. Un fallo de
+estas capas no lanza excepción: da resultados plausibles. Cada uno tiene una ficha
+con su guardia en [`.claude/trampas/`](.claude/trampas/README.md):
+
+- **`gid` no identifica al vehículo** (trampa 001). La tabla de la EMT se trunca y
+  se reinserta entera en cada refresco, así que la intersección de `gid` entre dos
+  sondeos es cero. Agrupar por `gid` da 65.000 trayectorias de un punto. La
+  identidad de cada bus hay que inferirla.
+- **La convención horaria alterna** (002). El sello de tiempo de la EMT viene a
+  veces en UTC y a veces en hora local sellada como UTC, de un sondeo al
+  siguiente: 342 alternancias en las primeras 10 h 40 min de captura (1.236
+  sondeos). Corregir con un desfase fijo arregla el 79 % y deja el 21 % restante
+  desplazado 2 h.
+- **El payload de error parecía un sondeo** (018). El geoportal responde
+  `{"error": …}` y el colector, que guarda siempre el crudo antes de parsear, lo
+  escribe como uno más. Contando líneas, el 13/10 salía completo con 3 h 45 min sin
+  posiciones, y el día entró en la prueba.
+- **Un corte de luz deja gzip cortado** (023). El crudo es un miembro gzip por
+  sondeo: un corte a mitad de escritura deja cinco ficheros cortados entre el 36 y
+  el 45 % del día, y 25 bloques a ceros que se pierden sin aviso. Se lee miembro a
+  miembro y se cuenta en `metrics/curar.json`.
+- **El trayecto alterna a mitad de ruta** (014). La capa publica durante 1-4
+  sondeos el trayecto contrario para un bus que sigue su marcha (el 7-9 % de los
+  pasos de la 25) y parte cada trayectoria en tres.
+
+El registro completo son 23 fichas (índice en
+[`.claude/trampas/README.md`](.claude/trampas/README.md)). Lo medido, descartado o
+aceptado durante el desarrollo, con la cifra y el comando que la reproduce, está
+en la [bitácora](docs/bitacora/README.md) (69 entradas): es la mejor puerta de
+entrada para seguir el razonamiento.
 
 ---
 
-## Estructura
+## 4. Cómo se fabrica la etiqueta
+
+Es el núcleo del trabajo. La EMT no publica identificador de vehículo ni
+`trip_id`; el ETL reconstruye:
+
+1. **Identidad** ([`tracking.py`](src/project/tracking.py)): empareja posiciones
+   entre sondeos con un coste con predicción y una puerta física de velocidad.
+2. **Viajes y paso por parada** ([`etiquetado.py`](src/project/etiquetado.py)):
+   proyecta cada posición sobre la geometría del trazado
+   ([`mapmatching.py`](src/project/mapmatching.py)) e interpola el instante de
+   paso por cada parada. La abscisa se proyecta: el `shape_dist_traveled` del feed
+   no es distancia sino el horario reescalado (trampa 010).
+3. **Viaje programado y retraso:** se elige la versión del GTFS por fecha de
+   servicio ([`gtfs.py`](src/project/gtfs.py), [docs/09_gtfs_emt.md](docs/09_gtfs_emt.md))
+   y el retraso es el paso observado menos el programado.
+4. **El «ahora» de una fila** es cuándo se supo su retraso (`t_disp`, unos 81 s
+   después del paso, mediana), no cuándo ocurrió. Ninguna variable cuenta lo que
+   aún no había llegado (trampa 017, ADR-022).
+
+Cada etapa se valida contra una flota simulada con verdad conocida
+([`tests/conftest.py`](tests/conftest.py)): sin verdad conocida no se distingue
+«60 trayectorias» de «60 trayectorias correctas».
+
+---
+
+## 5. Cómo está comprobado
+
+- **Tests sin red** sobre payloads reales con sus rarezas dentro
+  ([`tests/fixtures.json`](tests/fixtures.json)). <!-- tarea 6: recuento de tests y xfailed de `uv run pytest` en el ensayo -->
+- **Flota simulada con verdad conocida** para el tracker y el etiquetado
+  ([`tests/test_tracking.py`](tests/test_tracking.py),
+  [`tests/test_etiquetado.py`](tests/test_etiquetado.py)).
+- **Trampas con guardia:** una ficha no pasa a `cerrada` sin un test que la guarde
+  ([`.claude/tests/test_trampas.py`](.claude/tests/test_trampas.py)).
+- **Auditoría de mutantes:** cada invariante se rompe a propósito y se comprueba
+  que algún test cae ([`auditoria/`](auditoria/README.md),
+  [docs/11_auditoria_tests.md](docs/11_auditoria_tests.md)).
+  <!-- tarea 6: cifra de `auditoria/resultados/main.json` (mutantes aplicados, detectados, supervivientes) -->
+- **Split temporal**, nunca aleatorio: con series de posiciones un reparto
+  aleatorio filtra el futuro. Baselines obligatorios: horario teórico y
+  persistencia (con y sin el sesgo del tramo).
+- **Prueba prerregistrada y usada una vez.** Una mejora es una diferencia sobre
+  los mismos viajes cuyo IC del 95 %, remuestreando viajes y días, no contiene el
+  cero.
+
+---
+
+## 6. Limitaciones conocidas
+
+- **La asignación pliega al viaje siguiente** el 3-4 % de los viajes, y el 52 % de
+  los que salen con más de 5 min de retraso (bitácora 038, issue #21). Se pierden
+  justo los retrasos grandes. Relacionado, el giro en cabecera (issue #20).
+- **El 10,9 % del entrenamiento** estaba etiquetado con el horario de verano en
+  días en que regía otro (bitácora 037, issue #33).
+- **Una sola ventana de prueba, de 12 días** (issue #38): el veredicto sobre la capa
+  192 cambia con el día que el criterio descarta (bitácora 057), y las versiones
+  posteriores del GTFS contradicen del 8 al 47 % de la prueba (bitácora 058).
+- **El servido en tiempo real es pendiente** (ADR-016): la API recibe el vector de
+  variables ya calculado.
+
+### Demo en vivo por parada
+
+Una parada, los buses que van hacia ella y su retraso predicho, con un marcador
+de lo que se acertó. **Es una demo, no un resultado del TFM:** no entra en
+ninguna cifra de arriba. [`services/vivo.py`](src/project/services/vivo.py) relee
+el crudo de hoy cada 40 s y la sirve por `GET /vivo/paradas` y
+`GET /vivo/parada/{stop_id}`; la página está en
+[`ui/app.py`](src/project/ui/app.py). Corre en el PC con su propia carpeta de datos.
+Guion de montaje: <https://github.com/Oppen-OC/TFM/blob/develop/docs/13_guion_demo.md>
+(solo en `develop`).
+
+---
+
+## 7. Repositorio y cómo ejecutarlo
 
 ```text
 .
-├── docs/
-│   ├── 00_tema_y_alcance.md # decisiones tomadas y estado del trabajo
-│   ├── 01_viabilidad_fuentes_valencia.md
-│   └── 02_exploracion_de_temas.md
 ├── src/project/
-│   ├── config.py            # Pydantic Settings (.env) — única fuente de configuración
-│   ├── ingest/              # captura y parseo — fuera del grafo de DVC
-│   │   ├── sources.py       # endpoints, parsers y corrección de zona horaria
-│   │   ├── explore.py       # sondeo one-shot: esquema, latencia, volumen
-│   │   ├── collect.py       # colector asíncrono -> NDJSON crudo + Parquet
-│   │   └── reprocesar.py    # reconstruye curated/ desde raw/
-│   ├── tracking.py          # reconstrucción de identidad de vehículo
-│   ├── analysis/diagnose.py # GO / NO-GO de la hipótesis (fuera de DVC)
-│   ├── features.py          # transformaciones compartidas train/inferencia
-│   ├── prepare.py           # tracking + etiquetado de retraso desde data/raw
-│   ├── train.py             # entrenamiento XGBoost + logging a MLflow
-│   ├── evaluate.py          # métricas sobre test → metrics/eval.json
-│   ├── predict.py           # inferencia sobre modelo entrenado
-│   ├── api/ · services/ · ui/
-├── tests/                   # fixtures.json: payloads reales del 15/08/2026
-├── scripts/                 # supervisar.ps1 — arranque/parada del colector
-├── data/                    # raw/ interim/ processed/ — versionado por DVC
-├── models/ · metrics/ · mlruns/ · notebooks/
-├── dvc.yaml · params.yaml
-├── Dockerfile · docker-compose.yml
-└── pyproject.toml · uv.lock · .env.example
+│   ├── config.py        # Pydantic Settings (.env): única fuente de configuración
+│   ├── ingest/          # captura y parseo; fuera del grafo de DVC
+│   ├── tracking.py      # identidad de vehículo
+│   ├── gtfs.py · mapmatching.py · etiquetado.py · prepare.py
+│   ├── features.py      # compartido entre entrenamiento e inferencia
+│   ├── train.py · predict.py · evaluate.py · explicar.py
+│   └── api/ · services/ · ui/
+├── tests/               # sin red; fixtures con los payloads reales
+├── auditoria/           # auditoría de mutantes
+├── docs/                # alcance, viabilidad, decisiones (ADR), bitácora
+├── metrics/ · figuras/  # cifras y SHAP versionados
+└── dvc.yaml · params.yaml
 ```
 
----
+Dirección de dependencias, nunca al revés: `ui/ ─HTTP→ api/ → services/ →
+predict / train / features → config`. `ingest/` no importa de aguas abajo (corre
+en una Raspberry sin sklearn ni FastAPI) y la UI nunca carga el modelo.
 
-## Quickstart
-
-Requisitos: Python ≥ 3.10 y [uv](https://docs.astral.sh/uv/). Entorno de
-referencia: Windows + PowerShell.
+Requisitos: Python ≥ 3.10 y [uv](https://docs.astral.sh/uv/). Referencia: Windows
++ PowerShell.
 
 ```powershell
 uv sync
-Copy-Item .env.example .env
-```
-
-**Dependencias que aún faltan** para el pipeline y el demostrador:
-
-```powershell
-uv add xgboost shap httpx scipy pyarrow duckdb
-```
-
-### 1. Comprobar que las fuentes siguen vivas
-
-```powershell
-uv run python -m project.ingest.explore
 uv run pytest
+uv run ruff format --check . ; uv run ruff check .
 ```
 
-### 2. Capturar
+La CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) ejecuta esas
+comprobaciones. Con datos (solo en `develop`, `main` no tiene remoto de DVC):
 
 ```powershell
-uv run python -m project.ingest.collect --minutes 1440
+uv run dvc repro                                         # el pipeline entero
+uv run uvicorn project.api.main:app --port 8000          # API; Swagger en /docs
+uv run python -m project.ui.app                          # UI en http://localhost:8080
 ```
 
-**Esto es lo urgente.** Los datos no tienen histórico recuperable: la tabla de la
-EMT se trunca en cada refresco, así que lo que no se capture se pierde para
-siempre. Sin captura acumulada no hay TFM.
-
-### 3. API y UI
-
-`run.sh` es bash y no funciona en PowerShell. Dos terminales:
-
-```powershell
-uv run uvicorn project.api.main:app --reload --port 8000
-uv run python -m project.ui.app
-```
-
-Docs en `http://127.0.0.1:8000/docs`, UI en `http://localhost:8080`.
-
-### 4. Demo en vivo por parada
-
-Una parada, los buses que van hacia ella y su retraso predicho, con el marcador
-de lo que se acertó (diseño en
-[`docs/superpowers/specs/2026-11-10-demo-parada-en-vivo-design.md`](docs/superpowers/specs/2026-11-10-demo-parada-en-vivo-design.md)).
-**Es una demo, no un resultado del TFM.** Corre en el PC y en una carpeta propia
-(`$demo`), para no tocar `data/`, las métricas ni nada que versione DVC. Los
-modelos sí salen de `models/`.
-
-El sesgo del tramo sale de días anteriores **con la misma versión del GTFS**: antes
-hay que traer y etiquetar días anteriores. **Tal cual, el guion trae y procesa el
-corpus entero** (unos 2,6 GB y 63 días al 10/11, ~40 MB/día entre fuentes;
-`reprocesar` y `prepare`, del orden de una hora para dos meses), como un
-`dvc repro`. Para acotarlo, ver el final del paso 2. En PowerShell:
-
-1. **Traer de la Pi a `$demo\raw`**, con WSL (Git Bash no trae `rsync`). Va
-   **antes** de arrancar el colector del PC: un `rsync` sobre ficheros que el
-   colector ya escribe los trunca (trampa 016). Con `$demo\raw` vacío copia todo lo
-   que tiene la Pi, menos el día de hoy en UTC, y con ello los zips del GTFS;
-   `--verificar` no escribe, enseña lo que difiere.
-
-   ```powershell
-   $demo = 'C:\Users\oppen\Code\demo'
-   New-Item -ItemType Directory -Force "$demo\raw", "$demo\metrics"
-   wsl env DESTINO=/mnt/c/Users/oppen/Code/demo/raw bash deploy_pi/pull_data.sh
-   wsl env DESTINO=/mnt/c/Users/oppen/Code/demo/raw bash deploy_pi/pull_data.sh --verificar
-   ```
-
-2. **Reprocesar y etiquetar**, con las variables de la demo. `--metricas` va
-   siempre dentro de `$demo`: `metrics/curar.json` y `metrics/prepare.json` del
-   repo son cifras versionadas. `prepare` escribe en `$demo\interim` y
-   `features --disponibilidad` deja ahí `disponibilidad/`. Sin DVC.
-
-   ```powershell
-   $env:DATA_ROOT = $demo
-   $env:GTFS_DIR  = "$demo\raw\source=gtfs_emt"
-   uv run python -m project.ingest.reprocesar --data $demo --metricas "$demo\metrics\curar.json"
-   uv run python -m project.prepare --metricas "$demo\metrics\prepare.json"
-   uv run python -m project.features --disponibilidad
-   ```
-
-   **Acotar a unos pocos días.** `reprocesar` no filtra días y `prepare` sin
-   `--dias` procesa todos los capturados. Solo hacen falta los días cuya versión
-   del GTFS es la vigente el día de la demo (el sesgo del tramo usa los
-   anteriores con la misma versión). Tras traer, borra de `$demo\raw\source=*\`
-   las carpetas `date=` que sobren, **menos las de `source=gtfs_emt`**, y deja
-   también el `date=` del día siguiente a cada día elegido (el crudo se parte en
-   UTC y el día de servicio no). Es la copia de la demo, nunca `data\raw`; un
-   `pull_data.sh` posterior devuelve lo borrado. Y pasa los días a `prepare`:
-
-   ```powershell
-   uv run python -m project.prepare --dias 2026-11-03 2026-11-04 2026-11-05 --metricas "$demo\metrics\prepare.json"
-   ```
-
-3. **Colector con la carpeta de la demo, al menos una hora antes** (el ciclo
-   relee el crudo de hoy). `--minutes 0` es indefinido:
-
-   ```powershell
-   uv run python -m project.ingest.collect --out $demo --minutes 0
-   uv run python -m project.ingest.collect --out $demo --status
-   ```
-
-   Si el colector muere a la fuerza (no con Ctrl-C), mueve el
-   `payloads.ndjson.gz` del día antes de relanzarlo: un miembro gzip cortado a
-   mitad de fichero hace que el ciclo lea solo hasta ahí.
-
-4. **API y UI**, en terminales separadas y con las mismas `DATA_ROOT` y
-   `GTFS_DIR` en cada una:
-
-   ```powershell
-   uv run uvicorn project.api.main:app --port 8000
-   uv run python -m project.ui.app
-   ```
-
-5. **Elegir una parada a mitad de ruta.** La 2277, la de más líneas, resultó casi
-   una cabecera (la 72 acaba allí) y apenas tenía buses «en camino». Un ciclo
-   tarda 35-42 s en hora punta (`CICLO_S = 40`, bitácora 064): es la cifra del
-   ciclo completo, que llama a `construir` una vez por cada horizonte con modelo,
-   no los 27-32 s de la medida de la tarea 1. La primera petición de una parada
-   tarda eso. La UI refresca cada `REFRESCO_S = 40`, que debe ir a la par; el
-   resultado se estampa al terminar, así que en punta el refresco efectivo es el
-   ciclo más 40 s. Endpoints: `GET /vivo/paradas` y `GET /vivo/parada/{stop_id}`
-   (503 sin datos u horario, 404 parada desconocida).
-
-### Docker
-
-```powershell
-docker compose up --build
-```
-
-Levanta `api` (8000) y `ui` (8080). La imagen copia `models/`, así que el modelo
-debe existir antes de construir.
+Variables de entorno en [`.env.example`](.env.example), la fuente de verdad. Los
+modelos (`models/*.pkl`) los versiona DVC: en `main` no están y la API arranca
+sin predecir.
 
 ---
 
-## Pipeline ML
+## 8. Ramas
 
-La ingesta **no** es un stage de DVC: capturar un stream en vivo no es
-idempotente ni reejecutable, que es justo lo que DVC asume. El colector corre
-aparte y deja el crudo en `data/raw/`; el pipeline reproducible empieza ahí.
+- **`main`** es la versión revisada: el código, las pruebas, las métricas, la
+  bitácora y las fichas de trampas, sin el material de trabajo.
+- **`develop`** es el trabajo en curso y contiene todo `main` más: los medidores
+  de análisis (`src/project/analysis/medir_*` y sus tests), los notebooks de
+  exploración, el dashboard de la ingesta, el despliegue de la Raspberry
+  (`deploy_pi/`), los planes y diseños de cada tarea y los resultados completos de
+  la auditoría.
 
-```text
-project/ingest/collect.py ──(fuera de DVC)──> data/raw/
-                                        │
-prepare   ──> data/interim/emt_tracked.parquet
-features  ──> data/processed/{train,test}.parquet
-train     ──> models/model.pkl
-evaluate  ──> metrics/eval.json
-```
-
-```powershell
-uv run dvc repro
-uv run dvc metrics show
-uv run dvc dag
-```
-
-`dvc repro` fallará hasta que exista `data/raw/` con captura real y los módulos
-de `src/project/` dejen de estar vacíos. Ese fallo es correcto.
-
-> **Bug histórico, ya resuelto (08/2026):** el bloque `stages:` vivía en
-> `params.yaml` mientras `dvc.yaml` los tenía comentados, de modo que
-> `dvc repro` no ejecutaba nada y las claves `params: [features, train]` no
-> existían en ningún sitio. Ahora los stages están en `dvc.yaml` y los
-> hiperparámetros en `params.yaml`, bajo las claves `prepare`, `features` y
-> `train`.
-
-### Experimentos (MLflow)
-
-```powershell
-uv run mlflow ui             # http://127.0.0.1:5000
-```
-
-Backend local: `mlflow.db` y `mlruns/`, ambos gitignorados. Todo run registra
-params, métricas y modelo; `train.py` no usa stdout como única salida.
-
-### Baselines obligatorios
-
-Sin batir estos dos, no hay trabajo que defender:
-
-1. **Horario teórico puro** — predecir retraso = 0.
-2. **Persistencia** — el retraso actual del vehículo se mantiene.
+**Algunas referencias de `main` apuntan a material que solo está en `develop`:**
+las entradas de la bitácora citan el medidor que produjo cada cifra, y esos
+medidores no se publican en `main`. La cifra y el comando están escritos; para
+reproducirlos hay que ir a `develop`.
 
 ---
 
-## Tests
-
-```powershell
-uv run pytest
-uv run ruff format . && uv run ruff check --fix .
-```
-
-- `tests/test_api.py` — `httpx` + `TestClient`. Mockea `services/`; no carga el
-  modelo real.
-- `tests/test_features.py` — cubre las transformaciones.
-- Endpoint nuevo ⇒ test de API nuevo.
-
-CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) ejecuta `ruff check`,
-`ruff format --check` y `pytest` en push a `main`/`develop` y en cada PR.
-
----
-
-## Variables de entorno
-
-[.env.example](.env.example) es la fuente de verdad: si añades una variable a
-`config.py`, añádela también ahí.
-
-| Variable | Por defecto | Uso |
-|---|---|---|
-| `API_URL` | `http://127.0.0.1:8000` | URL a la que se conecta la UI |
-| `MODEL_PATH` | `models/model.pkl` | Ruta del modelo serializado |
-
----
-
-## Autor y licencia
-
-**Daniel Alpeñes** — Trabajo de Fin de Máster, Máster en Big Data.
-
-Sin licencia declarada: uso académico. Los datos proceden de fuentes abiertas del
-Ajuntament de València y de Renfe; ver
-[docs/01_viabilidad_fuentes_valencia.md](docs/01_viabilidad_fuentes_valencia.md)
-para condiciones de uso y limitaciones.
+**Daniel Alpeñes.** Sin licencia declarada: uso académico. Los datos proceden de
+fuentes abiertas del Ajuntament de València y de Renfe; condiciones de uso en
+[docs/01_viabilidad_fuentes_valencia.md](docs/01_viabilidad_fuentes_valencia.md).
