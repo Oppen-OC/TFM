@@ -4,7 +4,7 @@ Guion para montar la demo en el PC, sacado del README. Queda fuera de `main`.
 
 Una parada, los buses que van hacia ella y su retraso predicho, con el marcador
 de lo que se acertó (diseño en
-[`docs/superpowers/specs/2026-11-10-demo-parada-en-vivo-design.md`](docs/superpowers/specs/2026-11-10-demo-parada-en-vivo-design.md)).
+[`docs/superpowers/specs/2026-11-10-demo-parada-en-vivo-design.md`](superpowers/specs/2026-11-10-demo-parada-en-vivo-design.md)).
 **Es una demo, no un resultado del TFM.** Corre en el PC y en una carpeta propia
 (`$demo`), para no tocar `data/`, las métricas ni nada que versione DVC. Los
 modelos sí salen de `models/`.

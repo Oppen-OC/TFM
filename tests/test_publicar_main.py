@@ -95,3 +95,53 @@ def test_huella():
     assert h == pm.huella(a[:3] + [("auditoria/resultados/main.json", "9")] + a[4:])
     assert h != pm.huella([("src/x.py", "9")] + a[1:])  # cambia un blob
     assert h != pm.huella(a[:4] + [("uv.lock", "9")])  # cambian las dependencias
+
+
+def test_rama_valida():
+    assert pm.rama_valida("main", False)
+    assert not pm.rama_valida("main", True)  # el ensayo no comprueba la huella
+    assert not pm.rama_valida("develop", True)
+    assert not pm.rama_valida("develop", False)
+    assert pm.rama_valida("humo", True)
+    assert not pm.rama_valida("humo", False)
+
+
+def test_huecos_nuevos_incluye_el_equivalente_con_detector():
+    det = {"1": ["t::a"], "2": ["t::b"], "3": ["t::c"], "4": [], "5": ["t::e"]}
+    ms = [
+        {
+            "id": "1",
+            "nombre": "a",
+            "veredicto": "equivalente",
+        },  # sondas=[]: ya nadie lo ve
+        {"id": "2", "nombre": "b", "veredicto": "detectado", "esperado_cae": True},
+        {"id": "3", "nombre": "c", "veredicto": "detectado", "esperado_cae": False},
+        {
+            "id": "4",
+            "nombre": "d",
+            "veredicto": "equivalente",
+        },  # previsto: sin detector
+        {"id": "5", "nombre": "e", "veredicto": "ausente"},
+    ]
+    assert [h["id"] for h in pm.huecos_nuevos(ms, det)] == ["1", "3"]
+
+
+def test_resumir_escribe_huecos_nuevos(tmp_path, monkeypatch):
+    (tmp_path / "auditoria").mkdir()
+    (tmp_path / "auditoria" / "catalogo.toml").write_text(
+        '[[mutante]]\nid = "1"\ndetector = ["t::a"]\n', encoding="utf-8"
+    )
+    mj = tmp_path / "m.json"
+    mj.write_text(
+        '{"completo": true, "mutantes": [{"id": "1", "nombre": "a", "veredicto": "equivalente"}]}',
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(pm, "_raiz", lambda: None)
+    monkeypatch.setattr(pm, "_txt", lambda *a, **k: "abc")
+    monkeypatch.setattr(pm, "_git", lambda *a, **k: b"")
+    monkeypatch.chdir(tmp_path)
+    pm.resumir(str(mj), "HEAD")
+    import json
+
+    out = json.loads((tmp_path / pm.HUELLA_JSON).read_text(encoding="utf-8"))
+    assert [h["id"] for h in out["huecos_nuevos"]] == ["1"]

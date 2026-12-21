@@ -39,7 +39,7 @@ posiciones; trampa 018), evaluada una vez con el protocolo fijado antes
 ([ADR-021](docs/07_decisiones.md), [ADR-024](docs/07_decisiones.md)).
 
 - **El modelo v2 bate a la persistencia más el sesgo del tramo** (el listón más
-  duro). Con una parada de antelación (*h* = 5 paradas): **−3,37 s** de MAE, IC del
+  duro). Con cinco paradas de antelación (*h* = 5, unos 7 min): **−3,37 s** de MAE, IC del
   95 % remuestreando días [−3,77, −2,92]; MAE 55,04 s frente a 58,41 s. La
   mejora se mide sobre las predicciones que aún llegan a tiempo (ADR-022).
 - **La capa de tráfico 192 no aporta en la primaria prerregistrada:** −0,13 s con

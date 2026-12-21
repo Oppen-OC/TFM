@@ -8,11 +8,11 @@ import argparse
 import fnmatch
 import hashlib
 import json
+import os
 import posixpath
 import re
 import subprocess
 import sys
-import tomllib
 from collections import defaultdict
 from collections.abc import Iterable
 from pathlib import Path
@@ -54,6 +54,7 @@ HUELLA_INCLUYE = (
     "auditoria/",
     "pyproject.toml",
     "uv.lock",
+    "params.yaml",
 )
 HUELLA_EXCLUYE = ("auditoria/resultados/",)
 
@@ -142,6 +143,7 @@ def _entradas(salida: bytes, col_blob: int) -> list[tuple[str, str]]:
 
 
 def lista(rev: str) -> int:
+    _raiz()
     rutas = rutas_z(_git("ls-tree", "-r", "-z", "--name-only", rev))
     for titulo, entra in (("ENTRAN", True), ("SALEN", False)):
         grupos = defaultdict(list)
@@ -156,6 +158,11 @@ def lista(rev: str) -> int:
     return 0
 
 
+def _raiz() -> None:
+    """Trabaja siempre desde la raíz del repo: `git rm` y las rutas son relativas a ella."""
+    os.chdir(_txt("rev-parse", "--show-toplevel"))
+
+
 def _salir(codigo: int, msg: str) -> int:
     print(msg)
     if codigo > 1:
@@ -163,11 +170,18 @@ def _salir(codigo: int, msg: str) -> int:
     return codigo
 
 
+def rama_valida(rama: str, ensayo: bool) -> bool:
+    """Publicar de verdad, solo en main; el ensayo (sin huella), en cualquiera menos main y develop."""
+    return rama != "develop" and (rama != "main") == ensayo
+
+
 def publicar(ensayo: bool, desde: str) -> int:
+    _raiz()
     rama = _txt("branch", "--show-current")
-    if rama == "develop" or (not ensayo and rama != "main"):
+    if not rama_valida(rama, ensayo):
         return _salir(
-            1, f"rama {rama!r}: hay que estar en main (o fuera de develop con --ensayo)"
+            1,
+            f"rama {rama!r}: publicar exige main; --ensayo, otra rama que no sea main ni develop",
         )
     if _txt("status", "--porcelain"):
         return _salir(1, "el árbol tiene cambios sin commitear")
@@ -184,9 +198,16 @@ def publicar(ensayo: bool, desde: str) -> int:
     corto = _txt("rev-parse", "--short", desde)
 
     r = subprocess.run(
-        ["git", "merge", "--no-ff", "--no-commit", desde], capture_output=True
+        ["git", "merge", "--no-ff", "--no-commit", "-X", "no-renames", desde],
+        capture_output=True,
     )
-    if r.returncode not in (0, 1):  # 1 = conflictos; otro = fusión rechazada
+    # 1 = conflictos; otro = fusión rechazada. Sin MERGE_HEAD no hay fusión en curso.
+    if (
+        r.returncode not in (0, 1)
+        or subprocess.run(
+            ["git", "rev-parse", "-q", "--verify", "MERGE_HEAD"], capture_output=True
+        ).returncode
+    ):
         return _salir(5, "git rechazó la fusión: " + r.stderr.decode(errors="replace"))
     try:
         return _tras_fusion(ensayo, desde, corto)
@@ -236,7 +257,28 @@ def _tras_fusion(ensayo: bool, desde: str, corto: str) -> int:
     return 0
 
 
+def huecos_nuevos(ms: list[dict], detector: dict[str, list[str]]) -> list[dict]:
+    """Detectores perdidos: con detector en el catálogo y sin caer, o sin caer el esperado.
+
+    `mutar.py` solo da `hueco` si cambian las sondas; con `sondas = []` un mutante que
+    ya nadie detecta sale `equivalente`, de modo que aquí cuentan ambos.
+    """
+    return [
+        {"id": m["id"], "nombre": m["nombre"], "detector": detector.get(m["id"], [])}
+        for m in ms
+        if m["veredicto"] != "ausente"
+        and (
+            (detector.get(m["id"]) and m["veredicto"] != "detectado")
+            or m.get("esperado_cae") is False
+            or m.get("guardia_ficha_cae") is False
+        )
+    ]
+
+
 def resumir(mutantes: str, rev: str) -> int:
+    import tomllib  # 3.11+; el resto del script corre en 3.10
+
+    _raiz()
     datos = json.loads(Path(mutantes).read_text(encoding="utf-8"))
     catalogo = tomllib.loads(
         Path("auditoria/catalogo.toml").read_text(encoding="utf-8")
@@ -251,15 +293,7 @@ def resumir(mutantes: str, rev: str) -> int:
         "huella": huella(_entradas(_git("ls-tree", "-r", "-z", rev), 2)),
         "completo": bool(datos.get("completo")) and not datos.get("solo"),
         "recuento": recuento,
-        "huecos_nuevos": [
-            {
-                "id": m["id"],
-                "nombre": m["nombre"],
-                "detector": detector.get(m["id"], []),
-            }
-            for m in ms
-            if m["veredicto"] == "hueco" and detector.get(m["id"])
-        ],
+        "huecos_nuevos": huecos_nuevos(ms, detector),
         "invalidos": ids("invalido"),
         "ausentes": ids("ausente"),
         "mutantes": ms,
