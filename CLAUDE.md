@@ -187,8 +187,9 @@ su evaluación, con la diferencia por viajes y su intervalo, en
 más el sesgo del tramo (bitácora 041). La v2, residuo con pérdida absoluta
 (ADR-021), con las variables a la hora en que se sabe cada paso (ADR-022,
 trampa 017), la bate sobre las predicciones que llegan a tiempo, sin la capa
-192. A una parada no anticipa; de 2 a 14 min por delante mejora un 3-4 % al
-listón (barrido de horizontes, ADR-023, bitácora 047). **La prueba del
+192. A una parada no anticipa; de 2 a 14 min por delante mejora al listón un
+3-4 % en la validación (bitácora 047) y un 5-6 % en la prueba (barrido de
+horizontes, ADR-023). **La prueba del
 07-19/10 ya se ha evaluado** (12 días: el 13/10 cae por el criterio de día
 útil, trampa 018).
 - La capa 192 **no aporta** en la primaria prerregistrada: −0,13 s con
@@ -217,7 +218,7 @@ congela, porque ese paso casi nunca se etiqueta (issue #14). `GET
 datos u horario, 404 parada desconocida) y la página de `ui/app.py`, cuyo `REFRESCO_S` va a la par de `CICLO_S`. Elige las
 capturas con `ingest.reprocesar.elegir_capturas`. Corre en el PC con su propia
 carpeta (`DATA_ROOT`, `GTFS_DIR` y `--metricas` de la demo, nunca los del
-repo): guion en `README.md`, medidas en la bitácora 064.
+repo): guion en `docs/13_guion_demo.md`, medidas en la bitácora 064.
 
 Las reglas de este fichero son **prescriptivas**, no descriptivas: dicen cómo debe
 escribirse el código que falta. No asumas que ya está implementado — comprueba
@@ -269,7 +270,11 @@ antes de importar.
   prueba los ayudantes puros de la página, sin red: mutantes 229, 234-236, 241
   y 245. El 232, el 238, el 239 y el 242 (trampa 023, el crudo por miembros
   gzip) son de `test_persistencia`; el 240, de `test_medir_marcador`; el 243,
-  de `test_config`. El siguiente libre es el 246.
+  de `test_config`. El siguiente libre es el 250.
+- `tests/test_publicar_main.py` guarda qué entra en `main` (`scripts/publicar_main.py`):
+  la lista de inclusión con `*` que no cruza `/` y `**` de cero o más segmentos, las
+  rutas de git leídas con `-z`, que solo haya borrados, los enlaces rotos de los
+  `.md` incluidos y la huella que invalida la prueba del README. Mutantes 246-249.
 - `tests/test_features.py` guarda la **fuga de futuro**, que es silenciosa:
   pasos sintéticos con instantes conocidos y variables que no pueden ver nada
   en `t_obs` o después, ni el propio viaje, ni los diagnósticos de la
@@ -312,6 +317,10 @@ uv run python -m project.ingest.reprocesar           # reconstruye curated/ desd
 uv run python -m project.analysis.diagnose           # GO / NO-GO de la hipótesis
 uv run python -m project.analysis.dashboard_ingesta  # foto y figuras del dashboard de la defensa
 uv run python auditoria/mutar.py                     # ¿detectan los tests? (~8 h, bitácora 067)
+uv run python auditoria/mutar.py --permitir-ausentes   # sobre el árbol recortado de main
+uv run python scripts/publicar_main.py lista                  # qué entra y qué sale de main
+uv run python scripts/publicar_main.py publicar [--ensayo]   # fusiona develop en main y recorta (no empuja)
+uv run python scripts/publicar_main.py resumir <mutantes.json>  # escribe auditoria/resultados/main.json
 ```
 
 **Entorno: Windows + PowerShell.** `run.sh` es bash y no funciona aquí tal cual:

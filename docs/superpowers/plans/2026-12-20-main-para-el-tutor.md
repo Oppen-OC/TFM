@@ -344,7 +344,7 @@ uv run python -c "import importlib.util as u,pathlib as p; s=u.spec_from_file_lo
 
 ### Tarea 6: el resultado a `develop`
 
-- [ ] **Paso 1:** copia `../tfm-ensayo/auditoria/resultados/main.json` y `mutantes_<rev>.json` a `auditoria/resultados/` de `develop`.
+- [ ] **Paso 1:** copia el `main.json` del worktree de ensayo (en `auditoria/resultados/`) y `mutantes_<rev>.json` a `auditoria/resultados/` de `develop`.
 - [ ] **Paso 2:** rellena en el README las dos marcas de la tarea 4 con el recuento de tests del ensayo y el de `main.json`: detectados sobre los mutantes en `main`, huecos previstos, huecos nuevos y ausentes, con el SHA corto de `desde`.
 - [ ] **Paso 3: commit** en `develop`, con rutas explícitas: `chore(auditoria): mutantes sobre el árbol de main; cifras en el README`. Entre `desde` y este commit no puede haber cambios en las rutas de la huella. Si los hay, la publicación se para con código 4 y la auditoría se repite.
 

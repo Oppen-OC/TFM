@@ -2990,3 +2990,43 @@ buscar = '''        return "⏳" if f["verificable"] else SIN_VERIFICAR'''
 reemplazar = '''        return "⏳"'''
 detector = ["tests/test_ui.py::test_hacia_el_final_del_viaje_no_se_espera_verificacion"]
 sondas = []
+
+[[mutante]]
+id = "246"
+nombre = "no_borrados da siempre vacío: main podría llevar ediciones sin que nadie lo vea"
+capa = "pipeline"
+fichero = "scripts/publicar_main.py"
+buscar = '''    return [linea for linea in lineas if linea and not linea.startswith("D\t")]'''
+reemplazar = '''    return []'''
+detector = ["tests/test_publicar_main.py::test_no_borrados"]
+sondas = []
+
+[[mutante]]
+id = "247"
+nombre = "`**` casa con exactamente un segmento, no con cero o más"
+capa = "pipeline"
+fichero = "scripts/publicar_main.py"
+buscar = '''        return any(_casa(patron[1:], ruta[i:]) for i in range(len(ruta) + 1))'''
+reemplazar = '''        return bool(ruta) and _casa(patron[1:], ruta[1:])'''
+detector = ["tests/test_publicar_main.py::test_incluido"]
+sondas = []
+
+[[mutante]]
+id = "248"
+nombre = "la huella ignora el blob: un cambio de contenido no la mueve"
+capa = "pipeline"
+fichero = "scripts/publicar_main.py"
+buscar = '''        f"{blob} {ruta}\n"'''
+reemplazar = '''        f"{ruta}\n"'''
+detector = ["tests/test_publicar_main.py::test_huella"]
+sondas = []
+
+[[mutante]]
+id = "249"
+nombre = "enlaces_rotos no comprueba los ficheros existentes"
+capa = "pipeline"
+fichero = "scripts/publicar_main.py"
+buscar = '''        if ruta in existentes or any(e.startswith(dentro) for e in existentes):'''
+reemplazar = '''        if True:'''
+detector = ["tests/test_publicar_main.py::test_enlaces_rotos"]
+sondas = []

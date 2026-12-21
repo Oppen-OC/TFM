@@ -2,6 +2,7 @@
 
     uv run python auditoria/mutar.py                  # catálogo entero
     uv run python auditoria/mutar.py --solo 000 001   # algunos mutantes
+    uv run python auditoria/mutar.py --permitir-ausentes   # árbol recortado de main
 
 Para cada mutante de `catalogo.toml`:
 
@@ -27,6 +28,11 @@ Si un control falla, el runner se detiene y no clasifica nada más.
 
 Antes de todo, cada `buscar` debe aparecer exactamente una vez en su fichero; si
 no, sale con código 4 sin ejecutar nada (issue #11).
+
+`--permitir-ausentes`: los mutantes cuyo fichero no existe (el árbol recortado
+de `main` no lleva todo) no paran la auditoría con código 4: salen en el
+resultado con veredicto `ausente`. Apagada por defecto, para que en `develop` un
+fichero renombrado siga parándola (issue #11).
 
 Salida: `auditoria/resultados/mutantes_<hash>.json`, con `completo: false` si la
 ejecución se cortó, y una tabla por stdout.
@@ -161,6 +167,11 @@ def invalidos(catalogo: list[dict], raiz: Path) -> list[tuple[str, int]]:
     return malos
 
 
+def ausentes(catalogo: list[dict], raiz: Path) -> list[dict]:
+    """Los mutantes cuyo `fichero` no existe bajo `raiz`."""
+    return [m for m in catalogo if not (raiz / m["fichero"]).exists()]
+
+
 def aplicar(wt: Path, m: dict) -> tuple[Path, bytes]:
     """Aplica el mutante. Devuelve (fichero, bytes originales).
 
@@ -222,7 +233,7 @@ def clasificar(
     }
 
 
-def main(solo: list[str] | None) -> int:
+def main(solo: list[str] | None, permitir_ausentes: bool = False) -> int:
     # Redirigido a fichero o tubería, stdout en Windows es cp1252 y no tiene la
     # «τ» de algunos nombres: el print abortaba a mitad (issue #3).
     sys.stdout.reconfigure(encoding="utf-8")
@@ -245,6 +256,19 @@ def main(solo: list[str] | None) -> int:
             print(f"--solo con ids que no están en el catálogo: {sorted(desconocidos)}")
             return 4
         catalogo = [m for m in catalogo if m["id"] in solo or m.get("control")]
+    resultados: list[dict] = []
+    if permitir_ausentes:
+        faltan = ausentes(catalogo, RAIZ)
+        catalogo = [m for m in catalogo if m not in faltan]
+        resultados = [
+            {
+                "id": m["id"],
+                "nombre": m["nombre"],
+                "fichero": m["fichero"],
+                "veredicto": "ausente",
+            }
+            for m in faltan
+        ]
     # Un mutante que no se aplica no mide nada: saltárselo y salir con 0 haría
     # pasar por auditada una guardia sin evidencia (issue #11).
     malos = invalidos(catalogo, RAIZ)
@@ -265,7 +289,6 @@ def main(solo: list[str] | None) -> int:
         ignore=shutil.ignore_patterns("resultados", "__pycache__"),
     )
     env = {**os.environ, "PYTHONPATH": str(wt / "src"), "PYTHONIOENCODING": "utf-8"}
-    resultados: list[dict] = []
     completo = False
     t0 = time.time()
     try:
@@ -355,4 +378,6 @@ def main(solo: list[str] | None) -> int:
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--solo", nargs="*", default=None)
-    raise SystemExit(main(p.parse_args().solo))
+    p.add_argument("--permitir-ausentes", action="store_true")
+    a = p.parse_args()
+    raise SystemExit(main(a.solo, a.permitir_ausentes))
