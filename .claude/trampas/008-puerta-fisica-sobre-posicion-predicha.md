@@ -46,6 +46,10 @@ coherencia de rumbo— vuelve a caer aquí si se evalúa sobre la matriz de cost
 `test_salto_imposible_rompe_la_cadena`. Los dos caen si la puerta vuelve a
 evaluarse solo sobre la predicha.
 
+`_suavizar_intercambios` aplica la misma puerta a los desplazamientos nuevos que
+crea. Esa la guarda aparte
+`test_el_suavizado_no_acepta_un_intercambio_fuera_de_la_puerta` (mutante 037).
+
 Hasta 09/2026 la ficha citaba `test_ningun_desplazamiento_supera_la_puerta_fisica`
 y `test_la_puerta_fisica_se_respeta_en_la_flota_simulada`, que **no guardaban**:
 sus escenarios van a velocidad constante con pasos de 30 s, predicción y posición

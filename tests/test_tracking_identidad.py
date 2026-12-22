@@ -492,6 +492,41 @@ def test_el_suavizado_mide_el_tiempo_con_el_reloj_de_sondeo():
     )
 
 
+# El intercambio más suave es aquí un salto imposible: más de 583 m en 30 s. Un
+# caso por movimiento del suavizado, porque cada uno comprueba la puerta aparte.
+_AUN_NO = (np.nan, np.nan)
+FRENA_Y_OTRO_APARECE_DELANTE = {  # cambiar las colas
+    "frena": [(0, 0), (570, 0), (1140, 0), (1540, 0), (1540, 0), (1540, 0)],
+    "aparece": [_AUN_NO, _AUN_NO, _AUN_NO, (1780, 0), (2350, 0), (2920, 0)],
+}  # fmt: skip
+CRUCE_IRREGULAR = {  # cambiar solo esas dos posiciones
+    "a": [(0, 0), (-293, 218), (-715, 421), (-1252, 636), (-1654, 851)],
+    "b": [(-360, -226), (-571, 286), (-662, 347), (-728, 761), (-766, 849)],
+}  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    "escenario",
+    [FRENA_Y_OTRO_APARECE_DELANTE, CRUCE_IRREGULAR],
+    ids=["cola", "punto"],
+)
+def test_el_suavizado_no_acepta_un_intercambio_fuera_de_la_puerta(
+    escenario, monkeypatch
+):
+    """El suavizado crea desplazamientos que el emparejamiento no comprobó.
+
+    Elige por regularidad de la velocidad, y 640 m por sondeo es muy regular. La
+    segunda mitad exige que el escenario siga ejercitando la puerta: en la flota
+    simulada nunca rechaza nada, y quitarla no se notaba (issue #39).
+    """
+    tope = VEL_MAX_KMH / 3.6 * DT
+    df = _construir(escenario)
+    assert rastrear(df)["dist_m"].max() <= tope
+
+    monkeypatch.setattr(tracking, "_dentro_de_la_puerta", lambda *_: True)
+    assert rastrear(df)["dist_m"].max() > tope, "el escenario ya no necesita la puerta"
+
+
 # --------------------------------------------------------------------------- #
 # Límite conocido
 # --------------------------------------------------------------------------- #

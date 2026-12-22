@@ -507,15 +507,16 @@ reemplazar = '''    if False:
 detector = ["tests/test_tracking_identidad.py::test_parar_o_girar_en_un_encuentro_no_intercambia_identidad"]
 sondas = ["tracking"]
 
+# Sin `trampa = "008"`: la guardia de esa ficha vigila la puerta del emparejamiento
+# (mutante 016) y no puede caer con este, que rompe la del suavizado (issue #39).
 [[mutante]]
 id = "037"
 nombre = "el suavizado acepta movimientos fuera de la puerta física"
 capa = "tracking"
-trampa = "008"
 fichero = "src/project/tracking.py"
 buscar = '''    return bool((d <= tope).all())'''
 reemplazar = '''    return True'''
-detector = []
+detector = ["tests/test_tracking_identidad.py::test_el_suavizado_no_acepta_un_intercambio_fuera_de_la_puerta"]
 sondas = ["tracking"]
 
 [[mutante]]
