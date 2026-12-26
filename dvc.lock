@@ -1,0 +1,2187 @@
+schema: '2.0'
+stages:
+  curar:
+    cmd: uv run python -m project.ingest.reprocesar
+    deps:
+    - path: data/raw/source=emt_buses
+      hash: md5
+      md5: 2367951bbd5a4405b9d60a64d2cff625.dir
+      size: 1087513296
+      nfiles: 121
+    - path: data/raw/source=renfe_cercanias
+      hash: md5
+      md5: 8b71df635d93b08906b6f696ed56f19a.dir
+      size: 2408748273
+      nfiles: 124
+    - path: data/raw/source=trafico_estado
+      hash: md5
+      md5: f92f6a6772ddb232a5ab2dbb83f43c26.dir
+      size: 619520994
+      nfiles: 121
+    - path: data/raw/source=trafico_intensidad
+      hash: md5
+      md5: 22736d411a05819ddd45c8c261e3c6b6.dir
+      size: 136971270
+      nfiles: 121
+    - path: data/raw/source=valenbisi
+      hash: md5
+      md5: a27974a90ee3f2bb192718d4cd62fdb2.dir
+      size: 631573303
+      nfiles: 121
+    - path: src/project/ingest/reprocesar.py
+      hash: md5
+      md5: b9a48a5dda314487ede69cabbd5fa238
+      size: 9775
+    - path: src/project/ingest/sources.py
+      hash: md5
+      md5: 0f0aab675e0eea5fef73befee7ad613d
+      size: 27735
+    outs:
+    - path: data/curated
+      hash: md5
+      md5: fdf30c7e639a39c9c274f6fe6fb2db50.dir
+      size: 818449513
+      nfiles: 606
+    - path: metrics/curar.json
+      hash: md5
+      md5: 2290d293f70d465a5c559a1d6ab292c0
+      size: 1369
+  prepare:
+    cmd: uv run python -m project.prepare
+    deps:
+    - path: data/curated
+      hash: md5
+      md5: fdf30c7e639a39c9c274f6fe6fb2db50.dir
+      size: 818449513
+      nfiles: 606
+    - path: data/raw/gtfs
+      hash: md5
+      md5: 58e47750a59418f7aed19ec560781cde.dir
+      size: 76792028
+      nfiles: 13
+    - path: src/project/etiquetado.py
+      hash: md5
+      md5: ca75dd95032981a411dc5310205be8ca
+      size: 23602
+    - path: src/project/gtfs.py
+      hash: md5
+      md5: 9ed94d5e6f0e372aad8ee403846005d5
+      size: 9573
+    - path: src/project/mapmatching.py
+      hash: md5
+      md5: fbbf9e17f110a61527ec486efd4141bf
+      size: 7756
+    - path: src/project/prepare.py
+      hash: md5
+      md5: 84c7b23b20a7b1b23d9eb7059d4f3bbb
+      size: 10847
+    - path: src/project/tracking.py
+      hash: md5
+      md5: 8b0347153f6317c6439b7afd80672958
+      size: 37328
+    params:
+      params.yaml:
+        prepare:
+          min_posiciones_viaje: 10
+          min_fraccion_recorrido: 0.3
+          retroceso_nuevo_viaje_m: 500
+          max_hueco_cruce_s: 120
+          margen_cruce_m: 15
+          paradas_referencia: 3
+          max_desfase_s: 1200
+          margen_min_s: 120
+          min_avance: 0.8
+          excluir_fechas:
+          - - '2026-08-31'
+            - '2026-09-11'
+    outs:
+    - path: data/interim/emt_tracked
+      hash: md5
+      md5: a62e74a2d36db873733b7b377d507fef.dir
+      size: 712768501
+      nfiles: 121
+    - path: data/interim/pasos
+      hash: md5
+      md5: a50731bb6f314977864ab8984552d36c.dir
+      size: 94667102
+      nfiles: 121
+    - path: data/interim/viajes
+      hash: md5
+      md5: 7fbdc2f2648eaf79b7fb0a721aee6168.dir
+      size: 12636651
+      nfiles: 121
+    - path: metrics/prepare.json
+      hash: md5
+      md5: 12a6c6e30c00c4f0e784395ef70dd927
+      size: 36600
+  features:
+    cmd: uv run python -m project.features
+    deps:
+    - path: data/curated
+      hash: md5
+      md5: fdf30c7e639a39c9c274f6fe6fb2db50.dir
+      size: 818449513
+      nfiles: 606
+    - path: data/interim/disponibilidad
+      hash: md5
+      md5: 6dc6d464fa68ffb18313f0cac9bea54d.dir
+      size: 6776545
+      nfiles: 1
+    - path: data/interim/pasos
+      hash: md5
+      md5: a50731bb6f314977864ab8984552d36c.dir
+      size: 94667102
+      nfiles: 121
+    - path: data/interim/tramos_ruta
+      hash: md5
+      md5: b71e2cf30e2a750d3ec6cca7762eb97b.dir
+      size: 46051
+      nfiles: 1
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/trafico.py
+      hash: md5
+      md5: b572c7fbdb1f960ac983312334832796
+      size: 7762
+    params:
+      params.yaml:
+        features:
+          objetivo: retraso_siguiente_parada_s
+          horizonte_paradas: 1
+          horizontes_barrido:
+          - 2
+          - 3
+          - 5
+          - 10
+          lags_min:
+          - 1
+          - 5
+          - 15
+          ventana_trafico_min: 10
+          incluir_flota: true
+          ventanas_flota_min:
+          - 5
+          - 15
+          soporte_min: 2
+          incluir_trafico: false
+          trafico_dist_max_m: 25
+          trafico_largo_min_m: 50
+          trafico_edad_max_s: 900
+          incluir_meteo: false
+          umbral_retraso_s: 300
+          linea_min_viajes: 100
+          linea_min_dias: 3
+          train_hasta: '2026-10-04'
+          test_desde: '2026-10-07'
+          test_hasta: '2026-10-19'
+          excluir_dias:
+          - '2026-10-13'
+    outs:
+    - path: data/processed/test.parquet
+      hash: md5
+      md5: 2a481141e0a7c198bf4ba36e05ee2811
+      size: 60152165
+    - path: data/processed/train.parquet
+      hash: md5
+      md5: 2966c219fb63af2c655dc8a13aa79a5d
+      size: 256216055
+    - path: metrics/features.json
+      hash: md5
+      md5: 71bd0a21cc5e48e7556a5a79d7a744c8
+      size: 14883
+  train:
+    cmd: uv run python -m project.train
+    deps:
+    - path: data/processed/train.parquet
+      hash: md5
+      md5: 2966c219fb63af2c655dc8a13aa79a5d
+      size: 256216055
+    - path: src/project/evaluate.py
+      hash: md5
+      md5: 30ea3afcc9a1f2ee66c6051de49f4932
+      size: 25429
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/predict.py
+      hash: md5
+      md5: 43a627293ec819b617457a2e4ffbb647
+      size: 2799
+    - path: src/project/train.py
+      hash: md5
+      md5: f41934570b6cdf4bc3a0997f902f9a18
+      size: 13099
+    params:
+      params.yaml:
+        train:
+          objective: reg:absoluteerror
+          residuo: true
+          eval_metric: mae
+          n_estimators: 3000
+          max_depth: 8
+          learning_rate: 0.05
+          subsample: 0.8
+          colsample_bytree: 0.8
+          min_child_weight: 10
+          early_stopping_rounds: 50
+          n_jobs: -1
+          random_state: 42
+          dias_validacion: 7
+    outs:
+    - path: models/model.pkl
+      hash: md5
+      md5: 810a13d6363ea8fcaff3a99df688b1d8
+      size: 41518019
+  evaluate:
+    cmd: uv run python -m project.evaluate
+    deps:
+    - path: data/processed/test.parquet
+      hash: md5
+      md5: 2a481141e0a7c198bf4ba36e05ee2811
+      size: 60152165
+    - path: data/processed/train.parquet
+      hash: md5
+      md5: 2966c219fb63af2c655dc8a13aa79a5d
+      size: 256216055
+    - path: data/raw/gtfs
+      hash: md5
+      md5: 58e47750a59418f7aed19ec560781cde.dir
+      size: 76792028
+      nfiles: 13
+    - path: models/model.pkl
+      hash: md5
+      md5: 810a13d6363ea8fcaff3a99df688b1d8
+      size: 41518019
+    - path: src/project/evaluate.py
+      hash: md5
+      md5: 30ea3afcc9a1f2ee66c6051de49f4932
+      size: 25429
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/gtfs.py
+      hash: md5
+      md5: 9ed94d5e6f0e372aad8ee403846005d5
+      size: 9573
+    - path: src/project/predict.py
+      hash: md5
+      md5: 43a627293ec819b617457a2e4ffbb647
+      size: 2799
+    params:
+      params.yaml:
+        features.linea_min_dias: 3
+        features.linea_min_viajes: 100
+        features.objetivo: retraso_siguiente_parada_s
+    outs:
+    - path: metrics/eval.json
+      hash: md5
+      md5: 8efdedf9aff3d69e53c16f832910d24e
+      size: 37187
+  disponibilidad:
+    cmd: uv run python -m project.features --disponibilidad
+    deps:
+    - path: data/curated
+      hash: md5
+      md5: fdf30c7e639a39c9c274f6fe6fb2db50.dir
+      size: 818449513
+      nfiles: 606
+    - path: data/interim/emt_tracked
+      hash: md5
+      md5: a62e74a2d36db873733b7b377d507fef.dir
+      size: 712768501
+      nfiles: 121
+    - path: data/interim/pasos
+      hash: md5
+      md5: a50731bb6f314977864ab8984552d36c.dir
+      size: 94667102
+      nfiles: 121
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    params:
+      params.yaml:
+        prepare.max_hueco_cruce_s: 120
+        prepare.paradas_referencia: 3
+    outs:
+    - path: data/interim/disponibilidad
+      hash: md5
+      md5: 6dc6d464fa68ffb18313f0cac9bea54d.dir
+      size: 6776545
+      nfiles: 1
+  features_h@2:
+    cmd: uv run python -m project.features --horizonte 2
+    deps:
+    - path: data/curated
+      hash: md5
+      md5: fdf30c7e639a39c9c274f6fe6fb2db50.dir
+      size: 818449513
+      nfiles: 606
+    - path: data/interim/disponibilidad
+      hash: md5
+      md5: 6dc6d464fa68ffb18313f0cac9bea54d.dir
+      size: 6776545
+      nfiles: 1
+    - path: data/interim/pasos
+      hash: md5
+      md5: a50731bb6f314977864ab8984552d36c.dir
+      size: 94667102
+      nfiles: 121
+    - path: data/interim/tramos_ruta
+      hash: md5
+      md5: b71e2cf30e2a750d3ec6cca7762eb97b.dir
+      size: 46051
+      nfiles: 1
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/trafico.py
+      hash: md5
+      md5: b572c7fbdb1f960ac983312334832796
+      size: 7762
+    params:
+      params.yaml:
+        features:
+          objetivo: retraso_siguiente_parada_s
+          horizonte_paradas: 1
+          horizontes_barrido:
+          - 2
+          - 3
+          - 5
+          - 10
+          lags_min:
+          - 1
+          - 5
+          - 15
+          ventana_trafico_min: 10
+          incluir_flota: true
+          ventanas_flota_min:
+          - 5
+          - 15
+          soporte_min: 2
+          incluir_trafico: false
+          trafico_dist_max_m: 25
+          trafico_largo_min_m: 50
+          trafico_edad_max_s: 900
+          incluir_meteo: false
+          umbral_retraso_s: 300
+          linea_min_viajes: 100
+          linea_min_dias: 3
+          train_hasta: '2026-10-04'
+          test_desde: '2026-10-07'
+          test_hasta: '2026-10-19'
+          excluir_dias:
+          - '2026-10-13'
+    outs:
+    - path: data/processed/h2
+      hash: md5
+      md5: 17445a41ea42792612efa3023e7b6f9a.dir
+      size: 298439610
+      nfiles: 2
+    - path: metrics/horizontes/h2/features.json
+      hash: md5
+      md5: ffe428ca9e2397327dce09361dc153ca
+      size: 14886
+  features_h@3:
+    cmd: uv run python -m project.features --horizonte 3
+    deps:
+    - path: data/curated
+      hash: md5
+      md5: fdf30c7e639a39c9c274f6fe6fb2db50.dir
+      size: 818449513
+      nfiles: 606
+    - path: data/interim/disponibilidad
+      hash: md5
+      md5: 6dc6d464fa68ffb18313f0cac9bea54d.dir
+      size: 6776545
+      nfiles: 1
+    - path: data/interim/pasos
+      hash: md5
+      md5: a50731bb6f314977864ab8984552d36c.dir
+      size: 94667102
+      nfiles: 121
+    - path: data/interim/tramos_ruta
+      hash: md5
+      md5: b71e2cf30e2a750d3ec6cca7762eb97b.dir
+      size: 46051
+      nfiles: 1
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/trafico.py
+      hash: md5
+      md5: b572c7fbdb1f960ac983312334832796
+      size: 7762
+    params:
+      params.yaml:
+        features:
+          objetivo: retraso_siguiente_parada_s
+          horizonte_paradas: 1
+          horizontes_barrido:
+          - 2
+          - 3
+          - 5
+          - 10
+          lags_min:
+          - 1
+          - 5
+          - 15
+          ventana_trafico_min: 10
+          incluir_flota: true
+          ventanas_flota_min:
+          - 5
+          - 15
+          soporte_min: 2
+          incluir_trafico: false
+          trafico_dist_max_m: 25
+          trafico_largo_min_m: 50
+          trafico_edad_max_s: 900
+          incluir_meteo: false
+          umbral_retraso_s: 300
+          linea_min_viajes: 100
+          linea_min_dias: 3
+          train_hasta: '2026-10-04'
+          test_desde: '2026-10-07'
+          test_hasta: '2026-10-19'
+          excluir_dias:
+          - '2026-10-13'
+    outs:
+    - path: data/processed/h3
+      hash: md5
+      md5: 9c5c4ddd320cc17187d6a48e8ef4e9c5.dir
+      size: 280092825
+      nfiles: 2
+    - path: metrics/horizontes/h3/features.json
+      hash: md5
+      md5: 632c47e18df858257f5ed210c7e098e7
+      size: 14896
+  features_h@5:
+    cmd: uv run python -m project.features --horizonte 5
+    deps:
+    - path: data/curated
+      hash: md5
+      md5: fdf30c7e639a39c9c274f6fe6fb2db50.dir
+      size: 818449513
+      nfiles: 606
+    - path: data/interim/disponibilidad
+      hash: md5
+      md5: 6dc6d464fa68ffb18313f0cac9bea54d.dir
+      size: 6776545
+      nfiles: 1
+    - path: data/interim/pasos
+      hash: md5
+      md5: a50731bb6f314977864ab8984552d36c.dir
+      size: 94667102
+      nfiles: 121
+    - path: data/interim/tramos_ruta
+      hash: md5
+      md5: b71e2cf30e2a750d3ec6cca7762eb97b.dir
+      size: 46051
+      nfiles: 1
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/trafico.py
+      hash: md5
+      md5: b572c7fbdb1f960ac983312334832796
+      size: 7762
+    params:
+      params.yaml:
+        features:
+          objetivo: retraso_siguiente_parada_s
+          horizonte_paradas: 1
+          horizontes_barrido:
+          - 2
+          - 3
+          - 5
+          - 10
+          lags_min:
+          - 1
+          - 5
+          - 15
+          ventana_trafico_min: 10
+          incluir_flota: true
+          ventanas_flota_min:
+          - 5
+          - 15
+          soporte_min: 2
+          incluir_trafico: false
+          trafico_dist_max_m: 25
+          trafico_largo_min_m: 50
+          trafico_edad_max_s: 900
+          incluir_meteo: false
+          umbral_retraso_s: 300
+          linea_min_viajes: 100
+          linea_min_dias: 3
+          train_hasta: '2026-10-04'
+          test_desde: '2026-10-07'
+          test_hasta: '2026-10-19'
+          excluir_dias:
+          - '2026-10-13'
+    outs:
+    - path: data/processed/h5
+      hash: md5
+      md5: cf7b1513d4bf8e9a59603c39c897657b.dir
+      size: 249896402
+      nfiles: 2
+    - path: metrics/horizontes/h5/features.json
+      hash: md5
+      md5: dd9ae79ad0bb0d78be38ffd8d04d0d5c
+      size: 14923
+  features_h@10:
+    cmd: uv run python -m project.features --horizonte 10
+    deps:
+    - path: data/curated
+      hash: md5
+      md5: fdf30c7e639a39c9c274f6fe6fb2db50.dir
+      size: 818449513
+      nfiles: 606
+    - path: data/interim/disponibilidad
+      hash: md5
+      md5: 6dc6d464fa68ffb18313f0cac9bea54d.dir
+      size: 6776545
+      nfiles: 1
+    - path: data/interim/pasos
+      hash: md5
+      md5: a50731bb6f314977864ab8984552d36c.dir
+      size: 94667102
+      nfiles: 121
+    - path: data/interim/tramos_ruta
+      hash: md5
+      md5: b71e2cf30e2a750d3ec6cca7762eb97b.dir
+      size: 46051
+      nfiles: 1
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/trafico.py
+      hash: md5
+      md5: b572c7fbdb1f960ac983312334832796
+      size: 7762
+    params:
+      params.yaml:
+        features:
+          objetivo: retraso_siguiente_parada_s
+          horizonte_paradas: 1
+          horizontes_barrido:
+          - 2
+          - 3
+          - 5
+          - 10
+          lags_min:
+          - 1
+          - 5
+          - 15
+          ventana_trafico_min: 10
+          incluir_flota: true
+          ventanas_flota_min:
+          - 5
+          - 15
+          soporte_min: 2
+          incluir_trafico: false
+          trafico_dist_max_m: 25
+          trafico_largo_min_m: 50
+          trafico_edad_max_s: 900
+          incluir_meteo: false
+          umbral_retraso_s: 300
+          linea_min_viajes: 100
+          linea_min_dias: 3
+          train_hasta: '2026-10-04'
+          test_desde: '2026-10-07'
+          test_hasta: '2026-10-19'
+          excluir_dias:
+          - '2026-10-13'
+    outs:
+    - path: data/processed/h10
+      hash: md5
+      md5: 8459a259dbff7faaef458d92f2199471.dir
+      size: 182692591
+      nfiles: 2
+    - path: metrics/horizontes/h10/features.json
+      hash: md5
+      md5: 40ef2f0fd1552f418951c4a8ae6aea62
+      size: 14990
+  train_h@2:
+    cmd: uv run python -m project.train --horizonte 2
+    deps:
+    - path: data/processed/h2
+      hash: md5
+      md5: 17445a41ea42792612efa3023e7b6f9a.dir
+      size: 298439610
+      nfiles: 2
+    - path: src/project/evaluate.py
+      hash: md5
+      md5: 30ea3afcc9a1f2ee66c6051de49f4932
+      size: 25429
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/predict.py
+      hash: md5
+      md5: 43a627293ec819b617457a2e4ffbb647
+      size: 2799
+    - path: src/project/train.py
+      hash: md5
+      md5: f41934570b6cdf4bc3a0997f902f9a18
+      size: 13099
+    params:
+      params.yaml:
+        train:
+          objective: reg:absoluteerror
+          residuo: true
+          eval_metric: mae
+          n_estimators: 3000
+          max_depth: 8
+          learning_rate: 0.05
+          subsample: 0.8
+          colsample_bytree: 0.8
+          min_child_weight: 10
+          early_stopping_rounds: 50
+          n_jobs: -1
+          random_state: 42
+          dias_validacion: 7
+    outs:
+    - path: models/h2/model.pkl
+      hash: md5
+      md5: 0ba1e57ec8728bd2d3e8b5bb106b0618
+      size: 45735676
+  train_h@3:
+    cmd: uv run python -m project.train --horizonte 3
+    deps:
+    - path: data/processed/h3
+      hash: md5
+      md5: 9c5c4ddd320cc17187d6a48e8ef4e9c5.dir
+      size: 280092825
+      nfiles: 2
+    - path: src/project/evaluate.py
+      hash: md5
+      md5: 30ea3afcc9a1f2ee66c6051de49f4932
+      size: 25429
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/predict.py
+      hash: md5
+      md5: 43a627293ec819b617457a2e4ffbb647
+      size: 2799
+    - path: src/project/train.py
+      hash: md5
+      md5: f41934570b6cdf4bc3a0997f902f9a18
+      size: 13099
+    params:
+      params.yaml:
+        train:
+          objective: reg:absoluteerror
+          residuo: true
+          eval_metric: mae
+          n_estimators: 3000
+          max_depth: 8
+          learning_rate: 0.05
+          subsample: 0.8
+          colsample_bytree: 0.8
+          min_child_weight: 10
+          early_stopping_rounds: 50
+          n_jobs: -1
+          random_state: 42
+          dias_validacion: 7
+    outs:
+    - path: models/h3/model.pkl
+      hash: md5
+      md5: 3090432e5c52b4c1229d264fd32b28fa
+      size: 30010833
+  train_h@5:
+    cmd: uv run python -m project.train --horizonte 5
+    deps:
+    - path: data/processed/h5
+      hash: md5
+      md5: cf7b1513d4bf8e9a59603c39c897657b.dir
+      size: 249896402
+      nfiles: 2
+    - path: src/project/evaluate.py
+      hash: md5
+      md5: 30ea3afcc9a1f2ee66c6051de49f4932
+      size: 25429
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/predict.py
+      hash: md5
+      md5: 43a627293ec819b617457a2e4ffbb647
+      size: 2799
+    - path: src/project/train.py
+      hash: md5
+      md5: f41934570b6cdf4bc3a0997f902f9a18
+      size: 13099
+    params:
+      params.yaml:
+        train:
+          objective: reg:absoluteerror
+          residuo: true
+          eval_metric: mae
+          n_estimators: 3000
+          max_depth: 8
+          learning_rate: 0.05
+          subsample: 0.8
+          colsample_bytree: 0.8
+          min_child_weight: 10
+          early_stopping_rounds: 50
+          n_jobs: -1
+          random_state: 42
+          dias_validacion: 7
+    outs:
+    - path: models/h5/model.pkl
+      hash: md5
+      md5: 5e9f1014d7859055d775f6d1d2228f2d
+      size: 21829446
+  train_h@10:
+    cmd: uv run python -m project.train --horizonte 10
+    deps:
+    - path: data/processed/h10
+      hash: md5
+      md5: 8459a259dbff7faaef458d92f2199471.dir
+      size: 182692591
+      nfiles: 2
+    - path: src/project/evaluate.py
+      hash: md5
+      md5: 30ea3afcc9a1f2ee66c6051de49f4932
+      size: 25429
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/predict.py
+      hash: md5
+      md5: 43a627293ec819b617457a2e4ffbb647
+      size: 2799
+    - path: src/project/train.py
+      hash: md5
+      md5: f41934570b6cdf4bc3a0997f902f9a18
+      size: 13099
+    params:
+      params.yaml:
+        train:
+          objective: reg:absoluteerror
+          residuo: true
+          eval_metric: mae
+          n_estimators: 3000
+          max_depth: 8
+          learning_rate: 0.05
+          subsample: 0.8
+          colsample_bytree: 0.8
+          min_child_weight: 10
+          early_stopping_rounds: 50
+          n_jobs: -1
+          random_state: 42
+          dias_validacion: 7
+    outs:
+    - path: models/h10/model.pkl
+      hash: md5
+      md5: ac6b08db36a84dd2ecded4a952e407d9
+      size: 13731199
+  evaluate_h@2:
+    cmd: uv run python -m project.evaluate --horizonte 2
+    deps:
+    - path: data/processed/h2
+      hash: md5
+      md5: 17445a41ea42792612efa3023e7b6f9a.dir
+      size: 298439610
+      nfiles: 2
+    - path: data/raw/gtfs
+      hash: md5
+      md5: 58e47750a59418f7aed19ec560781cde.dir
+      size: 76792028
+      nfiles: 13
+    - path: models/h2/model.pkl
+      hash: md5
+      md5: 0ba1e57ec8728bd2d3e8b5bb106b0618
+      size: 45735676
+    - path: src/project/evaluate.py
+      hash: md5
+      md5: 30ea3afcc9a1f2ee66c6051de49f4932
+      size: 25429
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/gtfs.py
+      hash: md5
+      md5: 9ed94d5e6f0e372aad8ee403846005d5
+      size: 9573
+    - path: src/project/predict.py
+      hash: md5
+      md5: 43a627293ec819b617457a2e4ffbb647
+      size: 2799
+    params:
+      params.yaml:
+        features.linea_min_dias: 3
+        features.linea_min_viajes: 100
+        features.objetivo: retraso_siguiente_parada_s
+    outs:
+    - path: metrics/horizontes/h2/eval.json
+      hash: md5
+      md5: 7f63249fe5109867572fd51ec5ec9e4b
+      size: 38802
+  evaluate_h@3:
+    cmd: uv run python -m project.evaluate --horizonte 3
+    deps:
+    - path: data/processed/h3
+      hash: md5
+      md5: 9c5c4ddd320cc17187d6a48e8ef4e9c5.dir
+      size: 280092825
+      nfiles: 2
+    - path: data/raw/gtfs
+      hash: md5
+      md5: 58e47750a59418f7aed19ec560781cde.dir
+      size: 76792028
+      nfiles: 13
+    - path: models/h3/model.pkl
+      hash: md5
+      md5: 3090432e5c52b4c1229d264fd32b28fa
+      size: 30010833
+    - path: src/project/evaluate.py
+      hash: md5
+      md5: 30ea3afcc9a1f2ee66c6051de49f4932
+      size: 25429
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/gtfs.py
+      hash: md5
+      md5: 9ed94d5e6f0e372aad8ee403846005d5
+      size: 9573
+    - path: src/project/predict.py
+      hash: md5
+      md5: 43a627293ec819b617457a2e4ffbb647
+      size: 2799
+    params:
+      params.yaml:
+        features.linea_min_dias: 3
+        features.linea_min_viajes: 100
+        features.objetivo: retraso_siguiente_parada_s
+    outs:
+    - path: metrics/horizontes/h3/eval.json
+      hash: md5
+      md5: 46328094cdd29edec85fe868f84332bf
+      size: 40340
+  evaluate_h@5:
+    cmd: uv run python -m project.evaluate --horizonte 5
+    deps:
+    - path: data/processed/h5
+      hash: md5
+      md5: cf7b1513d4bf8e9a59603c39c897657b.dir
+      size: 249896402
+      nfiles: 2
+    - path: data/raw/gtfs
+      hash: md5
+      md5: 58e47750a59418f7aed19ec560781cde.dir
+      size: 76792028
+      nfiles: 13
+    - path: models/h5/model.pkl
+      hash: md5
+      md5: 5e9f1014d7859055d775f6d1d2228f2d
+      size: 21829446
+    - path: src/project/evaluate.py
+      hash: md5
+      md5: 30ea3afcc9a1f2ee66c6051de49f4932
+      size: 25429
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/gtfs.py
+      hash: md5
+      md5: 9ed94d5e6f0e372aad8ee403846005d5
+      size: 9573
+    - path: src/project/predict.py
+      hash: md5
+      md5: 43a627293ec819b617457a2e4ffbb647
+      size: 2799
+    params:
+      params.yaml:
+        features.linea_min_dias: 3
+        features.linea_min_viajes: 100
+        features.objetivo: retraso_siguiente_parada_s
+    outs:
+    - path: metrics/horizontes/h5/eval.json
+      hash: md5
+      md5: 328abfe4eeca51901e7bec5e41ae69c2
+      size: 37348
+  evaluate_h@10:
+    cmd: uv run python -m project.evaluate --horizonte 10
+    deps:
+    - path: data/processed/h10
+      hash: md5
+      md5: 8459a259dbff7faaef458d92f2199471.dir
+      size: 182692591
+      nfiles: 2
+    - path: data/raw/gtfs
+      hash: md5
+      md5: 58e47750a59418f7aed19ec560781cde.dir
+      size: 76792028
+      nfiles: 13
+    - path: models/h10/model.pkl
+      hash: md5
+      md5: ac6b08db36a84dd2ecded4a952e407d9
+      size: 13731199
+    - path: src/project/evaluate.py
+      hash: md5
+      md5: 30ea3afcc9a1f2ee66c6051de49f4932
+      size: 25429
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/gtfs.py
+      hash: md5
+      md5: 9ed94d5e6f0e372aad8ee403846005d5
+      size: 9573
+    - path: src/project/predict.py
+      hash: md5
+      md5: 43a627293ec819b617457a2e4ffbb647
+      size: 2799
+    params:
+      params.yaml:
+        features.linea_min_dias: 3
+        features.linea_min_viajes: 100
+        features.objetivo: retraso_siguiente_parada_s
+    outs:
+    - path: metrics/horizontes/h10/eval.json
+      hash: md5
+      md5: e2f6c396387a8293a0fcace54bdd5870
+      size: 34388
+  tramos_ruta:
+    cmd: uv run python -m project.trafico
+    deps:
+    - path: data/raw/gtfs
+      hash: md5
+      md5: 58e47750a59418f7aed19ec560781cde.dir
+      size: 76792028
+      nfiles: 13
+    - path: data/reference/trafico_estado_geometria.parquet
+      hash: md5
+      md5: c96203a0fb9cb789af2d55aa46630867
+      size: 50284
+    - path: src/project/gtfs.py
+      hash: md5
+      md5: 9ed94d5e6f0e372aad8ee403846005d5
+      size: 9573
+    - path: src/project/mapmatching.py
+      hash: md5
+      md5: fbbf9e17f110a61527ec486efd4141bf
+      size: 7756
+    - path: src/project/trafico.py
+      hash: md5
+      md5: b572c7fbdb1f960ac983312334832796
+      size: 7762
+    params:
+      params.yaml:
+        features.trafico_dist_max_m: 25
+        features.trafico_largo_min_m: 50
+    outs:
+    - path: data/interim/tramos_ruta
+      hash: md5
+      md5: b71e2cf30e2a750d3ec6cca7762eb97b.dir
+      size: 46051
+      nfiles: 1
+  train_trafico:
+    cmd: uv run python -m project.train --trafico
+    deps:
+    - path: data/processed/train.parquet
+      hash: md5
+      md5: 2966c219fb63af2c655dc8a13aa79a5d
+      size: 256216055
+    - path: src/project/evaluate.py
+      hash: md5
+      md5: 30ea3afcc9a1f2ee66c6051de49f4932
+      size: 25429
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/predict.py
+      hash: md5
+      md5: 43a627293ec819b617457a2e4ffbb647
+      size: 2799
+    - path: src/project/train.py
+      hash: md5
+      md5: f41934570b6cdf4bc3a0997f902f9a18
+      size: 13099
+    params:
+      params.yaml:
+        train:
+          objective: reg:absoluteerror
+          residuo: true
+          eval_metric: mae
+          n_estimators: 3000
+          max_depth: 8
+          learning_rate: 0.05
+          subsample: 0.8
+          colsample_bytree: 0.8
+          min_child_weight: 10
+          early_stopping_rounds: 50
+          n_jobs: -1
+          random_state: 42
+          dias_validacion: 7
+    outs:
+    - path: models/model_trafico.pkl
+      hash: md5
+      md5: 3f9074fb2cee50cc23df6f950b3770f6
+      size: 36054675
+  train_trafico_h@2:
+    cmd: uv run python -m project.train --horizonte 2 --trafico
+    deps:
+    - path: data/processed/h2
+      hash: md5
+      md5: 17445a41ea42792612efa3023e7b6f9a.dir
+      size: 298439610
+      nfiles: 2
+    - path: src/project/evaluate.py
+      hash: md5
+      md5: 30ea3afcc9a1f2ee66c6051de49f4932
+      size: 25429
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/predict.py
+      hash: md5
+      md5: 43a627293ec819b617457a2e4ffbb647
+      size: 2799
+    - path: src/project/train.py
+      hash: md5
+      md5: f41934570b6cdf4bc3a0997f902f9a18
+      size: 13099
+    params:
+      params.yaml:
+        train:
+          objective: reg:absoluteerror
+          residuo: true
+          eval_metric: mae
+          n_estimators: 3000
+          max_depth: 8
+          learning_rate: 0.05
+          subsample: 0.8
+          colsample_bytree: 0.8
+          min_child_weight: 10
+          early_stopping_rounds: 50
+          n_jobs: -1
+          random_state: 42
+          dias_validacion: 7
+    outs:
+    - path: models/h2/model_trafico.pkl
+      hash: md5
+      md5: b003c61414c08cb88724a669648fe484
+      size: 45756133
+  train_trafico_h@3:
+    cmd: uv run python -m project.train --horizonte 3 --trafico
+    deps:
+    - path: data/processed/h3
+      hash: md5
+      md5: 9c5c4ddd320cc17187d6a48e8ef4e9c5.dir
+      size: 280092825
+      nfiles: 2
+    - path: src/project/evaluate.py
+      hash: md5
+      md5: 30ea3afcc9a1f2ee66c6051de49f4932
+      size: 25429
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/predict.py
+      hash: md5
+      md5: 43a627293ec819b617457a2e4ffbb647
+      size: 2799
+    - path: src/project/train.py
+      hash: md5
+      md5: f41934570b6cdf4bc3a0997f902f9a18
+      size: 13099
+    params:
+      params.yaml:
+        train:
+          objective: reg:absoluteerror
+          residuo: true
+          eval_metric: mae
+          n_estimators: 3000
+          max_depth: 8
+          learning_rate: 0.05
+          subsample: 0.8
+          colsample_bytree: 0.8
+          min_child_weight: 10
+          early_stopping_rounds: 50
+          n_jobs: -1
+          random_state: 42
+          dias_validacion: 7
+    outs:
+    - path: models/h3/model_trafico.pkl
+      hash: md5
+      md5: 562edb7b8771987d418121823b9113ef
+      size: 35177368
+  train_trafico_h@5:
+    cmd: uv run python -m project.train --horizonte 5 --trafico
+    deps:
+    - path: data/processed/h5
+      hash: md5
+      md5: cf7b1513d4bf8e9a59603c39c897657b.dir
+      size: 249896402
+      nfiles: 2
+    - path: src/project/evaluate.py
+      hash: md5
+      md5: 30ea3afcc9a1f2ee66c6051de49f4932
+      size: 25429
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/predict.py
+      hash: md5
+      md5: 43a627293ec819b617457a2e4ffbb647
+      size: 2799
+    - path: src/project/train.py
+      hash: md5
+      md5: f41934570b6cdf4bc3a0997f902f9a18
+      size: 13099
+    params:
+      params.yaml:
+        train:
+          objective: reg:absoluteerror
+          residuo: true
+          eval_metric: mae
+          n_estimators: 3000
+          max_depth: 8
+          learning_rate: 0.05
+          subsample: 0.8
+          colsample_bytree: 0.8
+          min_child_weight: 10
+          early_stopping_rounds: 50
+          n_jobs: -1
+          random_state: 42
+          dias_validacion: 7
+    outs:
+    - path: models/h5/model_trafico.pkl
+      hash: md5
+      md5: 34f13433b0dcacbb8fe2f2b53e27367a
+      size: 23103363
+  train_trafico_h@10:
+    cmd: uv run python -m project.train --horizonte 10 --trafico
+    deps:
+    - path: data/processed/h10
+      hash: md5
+      md5: 8459a259dbff7faaef458d92f2199471.dir
+      size: 182692591
+      nfiles: 2
+    - path: src/project/evaluate.py
+      hash: md5
+      md5: 30ea3afcc9a1f2ee66c6051de49f4932
+      size: 25429
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/predict.py
+      hash: md5
+      md5: 43a627293ec819b617457a2e4ffbb647
+      size: 2799
+    - path: src/project/train.py
+      hash: md5
+      md5: f41934570b6cdf4bc3a0997f902f9a18
+      size: 13099
+    params:
+      params.yaml:
+        train:
+          objective: reg:absoluteerror
+          residuo: true
+          eval_metric: mae
+          n_estimators: 3000
+          max_depth: 8
+          learning_rate: 0.05
+          subsample: 0.8
+          colsample_bytree: 0.8
+          min_child_weight: 10
+          early_stopping_rounds: 50
+          n_jobs: -1
+          random_state: 42
+          dias_validacion: 7
+    outs:
+    - path: models/h10/model_trafico.pkl
+      hash: md5
+      md5: 9e733b7689eab78111c3b9059ce603da
+      size: 15342337
+  train_clasificador:
+    cmd: uv run python -m project.train --clasificador
+    deps:
+    - path: data/processed/train.parquet
+      hash: md5
+      md5: 2966c219fb63af2c655dc8a13aa79a5d
+      size: 256216055
+    - path: src/project/evaluate.py
+      hash: md5
+      md5: 30ea3afcc9a1f2ee66c6051de49f4932
+      size: 25429
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/predict.py
+      hash: md5
+      md5: 43a627293ec819b617457a2e4ffbb647
+      size: 2799
+    - path: src/project/train.py
+      hash: md5
+      md5: f41934570b6cdf4bc3a0997f902f9a18
+      size: 13099
+    params:
+      params.yaml:
+        features.umbral_retraso_s: 300
+        train:
+          objective: reg:absoluteerror
+          residuo: true
+          eval_metric: mae
+          n_estimators: 3000
+          max_depth: 8
+          learning_rate: 0.05
+          subsample: 0.8
+          colsample_bytree: 0.8
+          min_child_weight: 10
+          early_stopping_rounds: 50
+          n_jobs: -1
+          random_state: 42
+          dias_validacion: 7
+    outs:
+    - path: models/model_clasificador.pkl
+      hash: md5
+      md5: f31a68ed1d77a38acea86070cfaa5a9b
+      size: 3227133
+  train_clasificador_h@2:
+    cmd: uv run python -m project.train --horizonte 2 --clasificador
+    deps:
+    - path: data/processed/h2
+      hash: md5
+      md5: 17445a41ea42792612efa3023e7b6f9a.dir
+      size: 298439610
+      nfiles: 2
+    - path: src/project/evaluate.py
+      hash: md5
+      md5: 30ea3afcc9a1f2ee66c6051de49f4932
+      size: 25429
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/predict.py
+      hash: md5
+      md5: 43a627293ec819b617457a2e4ffbb647
+      size: 2799
+    - path: src/project/train.py
+      hash: md5
+      md5: f41934570b6cdf4bc3a0997f902f9a18
+      size: 13099
+    params:
+      params.yaml:
+        features.umbral_retraso_s: 300
+        train:
+          objective: reg:absoluteerror
+          residuo: true
+          eval_metric: mae
+          n_estimators: 3000
+          max_depth: 8
+          learning_rate: 0.05
+          subsample: 0.8
+          colsample_bytree: 0.8
+          min_child_weight: 10
+          early_stopping_rounds: 50
+          n_jobs: -1
+          random_state: 42
+          dias_validacion: 7
+    outs:
+    - path: models/h2/model_clasificador.pkl
+      hash: md5
+      md5: fa6550d78515b3193350504e45c763e9
+      size: 4608259
+  train_clasificador_h@3:
+    cmd: uv run python -m project.train --horizonte 3 --clasificador
+    deps:
+    - path: data/processed/h3
+      hash: md5
+      md5: 9c5c4ddd320cc17187d6a48e8ef4e9c5.dir
+      size: 280092825
+      nfiles: 2
+    - path: src/project/evaluate.py
+      hash: md5
+      md5: 30ea3afcc9a1f2ee66c6051de49f4932
+      size: 25429
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/predict.py
+      hash: md5
+      md5: 43a627293ec819b617457a2e4ffbb647
+      size: 2799
+    - path: src/project/train.py
+      hash: md5
+      md5: f41934570b6cdf4bc3a0997f902f9a18
+      size: 13099
+    params:
+      params.yaml:
+        features.umbral_retraso_s: 300
+        train:
+          objective: reg:absoluteerror
+          residuo: true
+          eval_metric: mae
+          n_estimators: 3000
+          max_depth: 8
+          learning_rate: 0.05
+          subsample: 0.8
+          colsample_bytree: 0.8
+          min_child_weight: 10
+          early_stopping_rounds: 50
+          n_jobs: -1
+          random_state: 42
+          dias_validacion: 7
+    outs:
+    - path: models/h3/model_clasificador.pkl
+      hash: md5
+      md5: bbe082e407c96b3b1dadf7749bd22597
+      size: 3641681
+  train_clasificador_h@5:
+    cmd: uv run python -m project.train --horizonte 5 --clasificador
+    deps:
+    - path: data/processed/h5
+      hash: md5
+      md5: cf7b1513d4bf8e9a59603c39c897657b.dir
+      size: 249896402
+      nfiles: 2
+    - path: src/project/evaluate.py
+      hash: md5
+      md5: 30ea3afcc9a1f2ee66c6051de49f4932
+      size: 25429
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/predict.py
+      hash: md5
+      md5: 43a627293ec819b617457a2e4ffbb647
+      size: 2799
+    - path: src/project/train.py
+      hash: md5
+      md5: f41934570b6cdf4bc3a0997f902f9a18
+      size: 13099
+    params:
+      params.yaml:
+        features.umbral_retraso_s: 300
+        train:
+          objective: reg:absoluteerror
+          residuo: true
+          eval_metric: mae
+          n_estimators: 3000
+          max_depth: 8
+          learning_rate: 0.05
+          subsample: 0.8
+          colsample_bytree: 0.8
+          min_child_weight: 10
+          early_stopping_rounds: 50
+          n_jobs: -1
+          random_state: 42
+          dias_validacion: 7
+    outs:
+    - path: models/h5/model_clasificador.pkl
+      hash: md5
+      md5: 79d647e571dbb9dff954bebb7107f7c3
+      size: 4872245
+  train_clasificador_h@10:
+    cmd: uv run python -m project.train --horizonte 10 --clasificador
+    deps:
+    - path: data/processed/h10
+      hash: md5
+      md5: 8459a259dbff7faaef458d92f2199471.dir
+      size: 182692591
+      nfiles: 2
+    - path: src/project/evaluate.py
+      hash: md5
+      md5: 30ea3afcc9a1f2ee66c6051de49f4932
+      size: 25429
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/predict.py
+      hash: md5
+      md5: 43a627293ec819b617457a2e4ffbb647
+      size: 2799
+    - path: src/project/train.py
+      hash: md5
+      md5: f41934570b6cdf4bc3a0997f902f9a18
+      size: 13099
+    params:
+      params.yaml:
+        features.umbral_retraso_s: 300
+        train:
+          objective: reg:absoluteerror
+          residuo: true
+          eval_metric: mae
+          n_estimators: 3000
+          max_depth: 8
+          learning_rate: 0.05
+          subsample: 0.8
+          colsample_bytree: 0.8
+          min_child_weight: 10
+          early_stopping_rounds: 50
+          n_jobs: -1
+          random_state: 42
+          dias_validacion: 7
+    outs:
+    - path: models/h10/model_clasificador.pkl
+      hash: md5
+      md5: d3d074132b977c9a56279e34b551fa8b
+      size: 3900724
+  evaluate_trafico:
+    cmd: uv run python -m project.evaluate --trafico
+    deps:
+    - path: data/processed/test.parquet
+      hash: md5
+      md5: 2a481141e0a7c198bf4ba36e05ee2811
+      size: 60152165
+    - path: models/model.pkl
+      hash: md5
+      md5: 810a13d6363ea8fcaff3a99df688b1d8
+      size: 41518019
+    - path: models/model_trafico.pkl
+      hash: md5
+      md5: 3f9074fb2cee50cc23df6f950b3770f6
+      size: 36054675
+    - path: src/project/evaluate.py
+      hash: md5
+      md5: 30ea3afcc9a1f2ee66c6051de49f4932
+      size: 25429
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/predict.py
+      hash: md5
+      md5: 43a627293ec819b617457a2e4ffbb647
+      size: 2799
+    params:
+      params.yaml:
+        features.objetivo: retraso_siguiente_parada_s
+        features.test_desde: '2026-10-07'
+        features.test_hasta: '2026-10-19'
+    outs:
+    - path: metrics/trafico.json
+      hash: md5
+      md5: 67ff87ceba853fc7ffa8cdf4acd65157
+      size: 4210
+  evaluate_trafico_h@2:
+    cmd: uv run python -m project.evaluate --horizonte 2 --trafico
+    deps:
+    - path: data/processed/h2
+      hash: md5
+      md5: 17445a41ea42792612efa3023e7b6f9a.dir
+      size: 298439610
+      nfiles: 2
+    - path: models/h2/model.pkl
+      hash: md5
+      md5: 0ba1e57ec8728bd2d3e8b5bb106b0618
+      size: 45735676
+    - path: models/h2/model_trafico.pkl
+      hash: md5
+      md5: b003c61414c08cb88724a669648fe484
+      size: 45756133
+    - path: src/project/evaluate.py
+      hash: md5
+      md5: 30ea3afcc9a1f2ee66c6051de49f4932
+      size: 25429
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/predict.py
+      hash: md5
+      md5: 43a627293ec819b617457a2e4ffbb647
+      size: 2799
+    params:
+      params.yaml:
+        features.objetivo: retraso_siguiente_parada_s
+        features.test_desde: '2026-10-07'
+        features.test_hasta: '2026-10-19'
+    outs:
+    - path: metrics/horizontes/h2/trafico.json
+      hash: md5
+      md5: b53d42a2b347030bbea97a3b6523f767
+      size: 4209
+  evaluate_trafico_h@3:
+    cmd: uv run python -m project.evaluate --horizonte 3 --trafico
+    deps:
+    - path: data/processed/h3
+      hash: md5
+      md5: 9c5c4ddd320cc17187d6a48e8ef4e9c5.dir
+      size: 280092825
+      nfiles: 2
+    - path: models/h3/model.pkl
+      hash: md5
+      md5: 3090432e5c52b4c1229d264fd32b28fa
+      size: 30010833
+    - path: models/h3/model_trafico.pkl
+      hash: md5
+      md5: 562edb7b8771987d418121823b9113ef
+      size: 35177368
+    - path: src/project/evaluate.py
+      hash: md5
+      md5: 30ea3afcc9a1f2ee66c6051de49f4932
+      size: 25429
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/predict.py
+      hash: md5
+      md5: 43a627293ec819b617457a2e4ffbb647
+      size: 2799
+    params:
+      params.yaml:
+        features.objetivo: retraso_siguiente_parada_s
+        features.test_desde: '2026-10-07'
+        features.test_hasta: '2026-10-19'
+    outs:
+    - path: metrics/horizontes/h3/trafico.json
+      hash: md5
+      md5: bbb7e97ba943a0428db509e1ceb95268
+      size: 4220
+  evaluate_trafico_h@5:
+    cmd: uv run python -m project.evaluate --horizonte 5 --trafico
+    deps:
+    - path: data/processed/h5
+      hash: md5
+      md5: cf7b1513d4bf8e9a59603c39c897657b.dir
+      size: 249896402
+      nfiles: 2
+    - path: models/h5/model.pkl
+      hash: md5
+      md5: 5e9f1014d7859055d775f6d1d2228f2d
+      size: 21829446
+    - path: models/h5/model_trafico.pkl
+      hash: md5
+      md5: 34f13433b0dcacbb8fe2f2b53e27367a
+      size: 23103363
+    - path: src/project/evaluate.py
+      hash: md5
+      md5: 30ea3afcc9a1f2ee66c6051de49f4932
+      size: 25429
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/predict.py
+      hash: md5
+      md5: 43a627293ec819b617457a2e4ffbb647
+      size: 2799
+    params:
+      params.yaml:
+        features.objetivo: retraso_siguiente_parada_s
+        features.test_desde: '2026-10-07'
+        features.test_hasta: '2026-10-19'
+    outs:
+    - path: metrics/horizontes/h5/trafico.json
+      hash: md5
+      md5: 664f3f452da54d00a5de73d3de3225ef
+      size: 4203
+  evaluate_trafico_h@10:
+    cmd: uv run python -m project.evaluate --horizonte 10 --trafico
+    deps:
+    - path: data/processed/h10
+      hash: md5
+      md5: 8459a259dbff7faaef458d92f2199471.dir
+      size: 182692591
+      nfiles: 2
+    - path: models/h10/model.pkl
+      hash: md5
+      md5: ac6b08db36a84dd2ecded4a952e407d9
+      size: 13731199
+    - path: models/h10/model_trafico.pkl
+      hash: md5
+      md5: 9e733b7689eab78111c3b9059ce603da
+      size: 15342337
+    - path: src/project/evaluate.py
+      hash: md5
+      md5: 30ea3afcc9a1f2ee66c6051de49f4932
+      size: 25429
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/predict.py
+      hash: md5
+      md5: 43a627293ec819b617457a2e4ffbb647
+      size: 2799
+    params:
+      params.yaml:
+        features.objetivo: retraso_siguiente_parada_s
+        features.test_desde: '2026-10-07'
+        features.test_hasta: '2026-10-19'
+    outs:
+    - path: metrics/horizontes/h10/trafico.json
+      hash: md5
+      md5: c0e2c2adde53da14b244030f1d5a7a60
+      size: 4203
+  evaluate_clasificador:
+    cmd: uv run python -m project.evaluate --clasificador
+    deps:
+    - path: data/processed/test.parquet
+      hash: md5
+      md5: 2a481141e0a7c198bf4ba36e05ee2811
+      size: 60152165
+    - path: data/raw/gtfs
+      hash: md5
+      md5: 58e47750a59418f7aed19ec560781cde.dir
+      size: 76792028
+      nfiles: 13
+    - path: models/model.pkl
+      hash: md5
+      md5: 810a13d6363ea8fcaff3a99df688b1d8
+      size: 41518019
+    - path: models/model_clasificador.pkl
+      hash: md5
+      md5: f31a68ed1d77a38acea86070cfaa5a9b
+      size: 3227133
+    - path: src/project/evaluate.py
+      hash: md5
+      md5: 30ea3afcc9a1f2ee66c6051de49f4932
+      size: 25429
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/gtfs.py
+      hash: md5
+      md5: 9ed94d5e6f0e372aad8ee403846005d5
+      size: 9573
+    - path: src/project/predict.py
+      hash: md5
+      md5: 43a627293ec819b617457a2e4ffbb647
+      size: 2799
+    params:
+      params.yaml:
+        features.objetivo: retraso_siguiente_parada_s
+        features.test_desde: '2026-10-07'
+        features.test_hasta: '2026-10-19'
+        features.umbral_retraso_s: 300
+    outs:
+    - path: metrics/clasificador.json
+      hash: md5
+      md5: 18366d0da49a67f2f0b4d398a5d95fae
+      size: 16550
+  evaluate_clasificador_h@2:
+    cmd: uv run python -m project.evaluate --horizonte 2 --clasificador
+    deps:
+    - path: data/processed/h2
+      hash: md5
+      md5: 17445a41ea42792612efa3023e7b6f9a.dir
+      size: 298439610
+      nfiles: 2
+    - path: data/raw/gtfs
+      hash: md5
+      md5: 58e47750a59418f7aed19ec560781cde.dir
+      size: 76792028
+      nfiles: 13
+    - path: models/h2/model.pkl
+      hash: md5
+      md5: 0ba1e57ec8728bd2d3e8b5bb106b0618
+      size: 45735676
+    - path: models/h2/model_clasificador.pkl
+      hash: md5
+      md5: fa6550d78515b3193350504e45c763e9
+      size: 4608259
+    - path: src/project/evaluate.py
+      hash: md5
+      md5: 30ea3afcc9a1f2ee66c6051de49f4932
+      size: 25429
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/gtfs.py
+      hash: md5
+      md5: 9ed94d5e6f0e372aad8ee403846005d5
+      size: 9573
+    - path: src/project/predict.py
+      hash: md5
+      md5: 43a627293ec819b617457a2e4ffbb647
+      size: 2799
+    params:
+      params.yaml:
+        features.objetivo: retraso_siguiente_parada_s
+        features.test_desde: '2026-10-07'
+        features.test_hasta: '2026-10-19'
+        features.umbral_retraso_s: 300
+    outs:
+    - path: metrics/horizontes/h2/clasificador.json
+      hash: md5
+      md5: ebe93543e7596cc728b0eff28718eccd
+      size: 16530
+  evaluate_clasificador_h@3:
+    cmd: uv run python -m project.evaluate --horizonte 3 --clasificador
+    deps:
+    - path: data/processed/h3
+      hash: md5
+      md5: 9c5c4ddd320cc17187d6a48e8ef4e9c5.dir
+      size: 280092825
+      nfiles: 2
+    - path: data/raw/gtfs
+      hash: md5
+      md5: 58e47750a59418f7aed19ec560781cde.dir
+      size: 76792028
+      nfiles: 13
+    - path: models/h3/model.pkl
+      hash: md5
+      md5: 3090432e5c52b4c1229d264fd32b28fa
+      size: 30010833
+    - path: models/h3/model_clasificador.pkl
+      hash: md5
+      md5: bbe082e407c96b3b1dadf7749bd22597
+      size: 3641681
+    - path: src/project/evaluate.py
+      hash: md5
+      md5: 30ea3afcc9a1f2ee66c6051de49f4932
+      size: 25429
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/gtfs.py
+      hash: md5
+      md5: 9ed94d5e6f0e372aad8ee403846005d5
+      size: 9573
+    - path: src/project/predict.py
+      hash: md5
+      md5: 43a627293ec819b617457a2e4ffbb647
+      size: 2799
+    params:
+      params.yaml:
+        features.objetivo: retraso_siguiente_parada_s
+        features.test_desde: '2026-10-07'
+        features.test_hasta: '2026-10-19'
+        features.umbral_retraso_s: 300
+    outs:
+    - path: metrics/horizontes/h3/clasificador.json
+      hash: md5
+      md5: 037bba7af281d39dd4e80f15f758e4ec
+      size: 16529
+  evaluate_clasificador_h@5:
+    cmd: uv run python -m project.evaluate --horizonte 5 --clasificador
+    deps:
+    - path: data/processed/h5
+      hash: md5
+      md5: cf7b1513d4bf8e9a59603c39c897657b.dir
+      size: 249896402
+      nfiles: 2
+    - path: data/raw/gtfs
+      hash: md5
+      md5: 58e47750a59418f7aed19ec560781cde.dir
+      size: 76792028
+      nfiles: 13
+    - path: models/h5/model.pkl
+      hash: md5
+      md5: 5e9f1014d7859055d775f6d1d2228f2d
+      size: 21829446
+    - path: models/h5/model_clasificador.pkl
+      hash: md5
+      md5: 79d647e571dbb9dff954bebb7107f7c3
+      size: 4872245
+    - path: src/project/evaluate.py
+      hash: md5
+      md5: 30ea3afcc9a1f2ee66c6051de49f4932
+      size: 25429
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/gtfs.py
+      hash: md5
+      md5: 9ed94d5e6f0e372aad8ee403846005d5
+      size: 9573
+    - path: src/project/predict.py
+      hash: md5
+      md5: 43a627293ec819b617457a2e4ffbb647
+      size: 2799
+    params:
+      params.yaml:
+        features.objetivo: retraso_siguiente_parada_s
+        features.test_desde: '2026-10-07'
+        features.test_hasta: '2026-10-19'
+        features.umbral_retraso_s: 300
+    outs:
+    - path: metrics/horizontes/h5/clasificador.json
+      hash: md5
+      md5: 55c1f9cf29d920754a628335ffbba449
+      size: 16525
+  evaluate_clasificador_h@10:
+    cmd: uv run python -m project.evaluate --horizonte 10 --clasificador
+    deps:
+    - path: data/processed/h10
+      hash: md5
+      md5: 8459a259dbff7faaef458d92f2199471.dir
+      size: 182692591
+      nfiles: 2
+    - path: data/raw/gtfs
+      hash: md5
+      md5: 58e47750a59418f7aed19ec560781cde.dir
+      size: 76792028
+      nfiles: 13
+    - path: models/h10/model.pkl
+      hash: md5
+      md5: ac6b08db36a84dd2ecded4a952e407d9
+      size: 13731199
+    - path: models/h10/model_clasificador.pkl
+      hash: md5
+      md5: d3d074132b977c9a56279e34b551fa8b
+      size: 3900724
+    - path: src/project/evaluate.py
+      hash: md5
+      md5: 30ea3afcc9a1f2ee66c6051de49f4932
+      size: 25429
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/gtfs.py
+      hash: md5
+      md5: 9ed94d5e6f0e372aad8ee403846005d5
+      size: 9573
+    - path: src/project/predict.py
+      hash: md5
+      md5: 43a627293ec819b617457a2e4ffbb647
+      size: 2799
+    params:
+      params.yaml:
+        features.objetivo: retraso_siguiente_parada_s
+        features.test_desde: '2026-10-07'
+        features.test_hasta: '2026-10-19'
+        features.umbral_retraso_s: 300
+    outs:
+    - path: metrics/horizontes/h10/clasificador.json
+      hash: md5
+      md5: 96f4dae85de1a30819d6efa051ac6226
+      size: 16504
+  explicar:
+    cmd: uv run python -m project.explicar
+    deps:
+    - path: data/processed/test.parquet
+      hash: md5
+      md5: 2a481141e0a7c198bf4ba36e05ee2811
+      size: 60152165
+    - path: metrics/clasificador.json
+      hash: md5
+      md5: 18366d0da49a67f2f0b4d398a5d95fae
+      size: 16550
+    - path: metrics/eval.json
+      hash: md5
+      md5: 8efdedf9aff3d69e53c16f832910d24e
+      size: 37187
+    - path: metrics/trafico.json
+      hash: md5
+      md5: 67ff87ceba853fc7ffa8cdf4acd65157
+      size: 4210
+    - path: models/model.pkl
+      hash: md5
+      md5: 810a13d6363ea8fcaff3a99df688b1d8
+      size: 41518019
+    - path: models/model_clasificador.pkl
+      hash: md5
+      md5: f31a68ed1d77a38acea86070cfaa5a9b
+      size: 3227133
+    - path: models/model_trafico.pkl
+      hash: md5
+      md5: 3f9074fb2cee50cc23df6f950b3770f6
+      size: 36054675
+    - path: src/project/evaluate.py
+      hash: md5
+      md5: 30ea3afcc9a1f2ee66c6051de49f4932
+      size: 25429
+    - path: src/project/explicar.py
+      hash: md5
+      md5: 831b5bf5a129550edba1f9a8e62d6ae2
+      size: 8335
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/predict.py
+      hash: md5
+      md5: 43a627293ec819b617457a2e4ffbb647
+      size: 2799
+    params:
+      params.yaml:
+        features.test_desde: '2026-10-07'
+        features.test_hasta: '2026-10-19'
+    outs:
+    - path: figuras/shap/h1
+      hash: md5
+      md5: 734fa4ea3bf5ff0917a801eef01079e8.dir
+      size: 766150
+      nfiles: 10
+    - path: metrics/explicacion.json
+      hash: md5
+      md5: 5e4ace49d1e2da4665003f6903af2585
+      size: 9100
+  explicar_h@2:
+    cmd: uv run python -m project.explicar --horizonte 2
+    deps:
+    - path: data/processed/h2
+      hash: md5
+      md5: 17445a41ea42792612efa3023e7b6f9a.dir
+      size: 298439610
+      nfiles: 2
+    - path: metrics/horizontes/h2/clasificador.json
+      hash: md5
+      md5: ebe93543e7596cc728b0eff28718eccd
+      size: 16530
+    - path: metrics/horizontes/h2/eval.json
+      hash: md5
+      md5: 7f63249fe5109867572fd51ec5ec9e4b
+      size: 38802
+    - path: metrics/horizontes/h2/trafico.json
+      hash: md5
+      md5: b53d42a2b347030bbea97a3b6523f767
+      size: 4209
+    - path: models/h2/model.pkl
+      hash: md5
+      md5: 0ba1e57ec8728bd2d3e8b5bb106b0618
+      size: 45735676
+    - path: models/h2/model_clasificador.pkl
+      hash: md5
+      md5: fa6550d78515b3193350504e45c763e9
+      size: 4608259
+    - path: models/h2/model_trafico.pkl
+      hash: md5
+      md5: b003c61414c08cb88724a669648fe484
+      size: 45756133
+    - path: src/project/evaluate.py
+      hash: md5
+      md5: 30ea3afcc9a1f2ee66c6051de49f4932
+      size: 25429
+    - path: src/project/explicar.py
+      hash: md5
+      md5: 831b5bf5a129550edba1f9a8e62d6ae2
+      size: 8335
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/predict.py
+      hash: md5
+      md5: 43a627293ec819b617457a2e4ffbb647
+      size: 2799
+    params:
+      params.yaml:
+        features.test_desde: '2026-10-07'
+        features.test_hasta: '2026-10-19'
+    outs:
+    - path: figuras/shap/h2
+      hash: md5
+      md5: b1115a8b4fe3b1c311ed045f0856a276.dir
+      size: 769288
+      nfiles: 10
+    - path: metrics/horizontes/h2/explicacion.json
+      hash: md5
+      md5: fff5e96033c4a065e9c760e780fcebe8
+      size: 9081
+  explicar_h@3:
+    cmd: uv run python -m project.explicar --horizonte 3
+    deps:
+    - path: data/processed/h3
+      hash: md5
+      md5: 9c5c4ddd320cc17187d6a48e8ef4e9c5.dir
+      size: 280092825
+      nfiles: 2
+    - path: metrics/horizontes/h3/clasificador.json
+      hash: md5
+      md5: 037bba7af281d39dd4e80f15f758e4ec
+      size: 16529
+    - path: metrics/horizontes/h3/eval.json
+      hash: md5
+      md5: 46328094cdd29edec85fe868f84332bf
+      size: 40340
+    - path: metrics/horizontes/h3/trafico.json
+      hash: md5
+      md5: bbb7e97ba943a0428db509e1ceb95268
+      size: 4220
+    - path: models/h3/model.pkl
+      hash: md5
+      md5: 3090432e5c52b4c1229d264fd32b28fa
+      size: 30010833
+    - path: models/h3/model_clasificador.pkl
+      hash: md5
+      md5: bbe082e407c96b3b1dadf7749bd22597
+      size: 3641681
+    - path: models/h3/model_trafico.pkl
+      hash: md5
+      md5: 562edb7b8771987d418121823b9113ef
+      size: 35177368
+    - path: src/project/evaluate.py
+      hash: md5
+      md5: 30ea3afcc9a1f2ee66c6051de49f4932
+      size: 25429
+    - path: src/project/explicar.py
+      hash: md5
+      md5: 831b5bf5a129550edba1f9a8e62d6ae2
+      size: 8335
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/predict.py
+      hash: md5
+      md5: 43a627293ec819b617457a2e4ffbb647
+      size: 2799
+    params:
+      params.yaml:
+        features.test_desde: '2026-10-07'
+        features.test_hasta: '2026-10-19'
+    outs:
+    - path: figuras/shap/h3
+      hash: md5
+      md5: fecdf040f36da2b0a115e163ac791a64.dir
+      size: 792409
+      nfiles: 10
+    - path: metrics/horizontes/h3/explicacion.json
+      hash: md5
+      md5: 14c45f349746c25658d7386ba406e5c1
+      size: 9084
+  explicar_h@5:
+    cmd: uv run python -m project.explicar --horizonte 5
+    deps:
+    - path: data/processed/h5
+      hash: md5
+      md5: cf7b1513d4bf8e9a59603c39c897657b.dir
+      size: 249896402
+      nfiles: 2
+    - path: metrics/horizontes/h5/clasificador.json
+      hash: md5
+      md5: 55c1f9cf29d920754a628335ffbba449
+      size: 16525
+    - path: metrics/horizontes/h5/eval.json
+      hash: md5
+      md5: 328abfe4eeca51901e7bec5e41ae69c2
+      size: 37348
+    - path: metrics/horizontes/h5/trafico.json
+      hash: md5
+      md5: 664f3f452da54d00a5de73d3de3225ef
+      size: 4203
+    - path: models/h5/model.pkl
+      hash: md5
+      md5: 5e9f1014d7859055d775f6d1d2228f2d
+      size: 21829446
+    - path: models/h5/model_clasificador.pkl
+      hash: md5
+      md5: 79d647e571dbb9dff954bebb7107f7c3
+      size: 4872245
+    - path: models/h5/model_trafico.pkl
+      hash: md5
+      md5: 34f13433b0dcacbb8fe2f2b53e27367a
+      size: 23103363
+    - path: src/project/evaluate.py
+      hash: md5
+      md5: 30ea3afcc9a1f2ee66c6051de49f4932
+      size: 25429
+    - path: src/project/explicar.py
+      hash: md5
+      md5: 831b5bf5a129550edba1f9a8e62d6ae2
+      size: 8335
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/predict.py
+      hash: md5
+      md5: 43a627293ec819b617457a2e4ffbb647
+      size: 2799
+    params:
+      params.yaml:
+        features.test_desde: '2026-10-07'
+        features.test_hasta: '2026-10-19'
+    outs:
+    - path: figuras/shap/h5
+      hash: md5
+      md5: e393ebd4ec684c101f436ef086366501.dir
+      size: 785072
+      nfiles: 10
+    - path: metrics/horizontes/h5/explicacion.json
+      hash: md5
+      md5: de448ec0dbd1f6f47b68565a7c3ab018
+      size: 9109
+  explicar_h@10:
+    cmd: uv run python -m project.explicar --horizonte 10
+    deps:
+    - path: data/processed/h10
+      hash: md5
+      md5: 8459a259dbff7faaef458d92f2199471.dir
+      size: 182692591
+      nfiles: 2
+    - path: metrics/horizontes/h10/clasificador.json
+      hash: md5
+      md5: 96f4dae85de1a30819d6efa051ac6226
+      size: 16504
+    - path: metrics/horizontes/h10/eval.json
+      hash: md5
+      md5: e2f6c396387a8293a0fcace54bdd5870
+      size: 34388
+    - path: metrics/horizontes/h10/trafico.json
+      hash: md5
+      md5: c0e2c2adde53da14b244030f1d5a7a60
+      size: 4203
+    - path: models/h10/model.pkl
+      hash: md5
+      md5: ac6b08db36a84dd2ecded4a952e407d9
+      size: 13731199
+    - path: models/h10/model_clasificador.pkl
+      hash: md5
+      md5: d3d074132b977c9a56279e34b551fa8b
+      size: 3900724
+    - path: models/h10/model_trafico.pkl
+      hash: md5
+      md5: 9e733b7689eab78111c3b9059ce603da
+      size: 15342337
+    - path: src/project/evaluate.py
+      hash: md5
+      md5: 30ea3afcc9a1f2ee66c6051de49f4932
+      size: 25429
+    - path: src/project/explicar.py
+      hash: md5
+      md5: 831b5bf5a129550edba1f9a8e62d6ae2
+      size: 8335
+    - path: src/project/features.py
+      hash: md5
+      md5: bfa49b9ea41343ef3c701ec6be026c40
+      size: 32243
+    - path: src/project/predict.py
+      hash: md5
+      md5: 43a627293ec819b617457a2e4ffbb647
+      size: 2799
+    params:
+      params.yaml:
+        features.test_desde: '2026-10-07'
+        features.test_hasta: '2026-10-19'
+    outs:
+    - path: figuras/shap/h10
+      hash: md5
+      md5: a19aa6bb0da2739141ec08203f2aeaeb.dir
+      size: 837528
+      nfiles: 10
+    - path: metrics/horizontes/h10/explicacion.json
+      hash: md5
+      md5: e7165d4c5dc5f49bacd63625ce8df6a7
+      size: 9125

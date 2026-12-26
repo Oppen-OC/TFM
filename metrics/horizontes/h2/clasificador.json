@@ -1,0 +1,751 @@
+{
+  "horizonte_paradas": 2,
+  "prueba": [
+    "2026-10-07",
+    "2026-10-19"
+  ],
+  "umbral_retraso_s": 300,
+  "modelos": {
+    "clasificador": {
+      "n_arboles": 483,
+      "mlflow_run_id": "e94305bf8df5428089f7f38bc8a39d90",
+      "validacion": [
+        "2026-09-28",
+        "2026-09-29",
+        "2026-09-30",
+        "2026-10-01",
+        "2026-10-02",
+        "2026-10-03",
+        "2026-10-04"
+      ]
+    },
+    "regresion": {
+      "n_arboles": 2998,
+      "mlflow_run_id": "b6c956bfaae946fca0b71fb1476db020",
+      "validacion": [
+        "2026-09-28",
+        "2026-09-29",
+        "2026-09-30",
+        "2026-10-01",
+        "2026-10-02",
+        "2026-10-03",
+        "2026-10-04"
+      ]
+    }
+  },
+  "remuestreo": {
+    "unidad": "viaje y día",
+    "replicas": 1000,
+    "semilla": 0
+  },
+  "dias": 12,
+  "umbral_decision": 0.4453,
+  "titular": {
+    "filas": 144867,
+    "viajes": 8446,
+    "dias": 12,
+    "tasa_base": 0.0907,
+    "brier_clasificador": 0.0145,
+    "metricas": {
+      "clasificador": {
+        "precision": 0.8949,
+        "sensibilidad": 0.8822,
+        "f1": 0.8885,
+        "pr_auc": 0.9607
+      },
+      "persistencia": {
+        "precision": 0.868,
+        "sensibilidad": 0.8208,
+        "f1": 0.8438,
+        "pr_auc": 0.9283
+      },
+      "persistencia_tramo": {
+        "precision": 0.9265,
+        "sensibilidad": 0.8441,
+        "f1": 0.8834,
+        "pr_auc": 0.9577
+      },
+      "regresion": {
+        "precision": 0.9136,
+        "sensibilidad": 0.8701,
+        "f1": 0.8913,
+        "pr_auc": 0.9603
+      },
+      "horario": {
+        "precision": null,
+        "sensibilidad": 0.0,
+        "f1": 0.0
+      }
+    },
+    "clasificador_menos": {
+      "persistencia": {
+        "viajes": {
+          "f1": 0.0447,
+          "f1_ic95": [
+            0.04,
+            0.0496
+          ]
+        },
+        "dias": {
+          "f1": 0.0447,
+          "f1_ic95": [
+            0.0395,
+            0.0509
+          ]
+        }
+      },
+      "persistencia_tramo": {
+        "viajes": {
+          "f1": 0.0051,
+          "f1_ic95": [
+            0.0023,
+            0.0081
+          ]
+        },
+        "dias": {
+          "f1": 0.0051,
+          "f1_ic95": [
+            0.0031,
+            0.0075
+          ]
+        }
+      },
+      "regresion": {
+        "viajes": {
+          "f1": -0.0028,
+          "f1_ic95": [
+            -0.005,
+            -0.0006
+          ]
+        },
+        "dias": {
+          "f1": -0.0028,
+          "f1_ic95": [
+            -0.0054,
+            -0.0004
+          ]
+        }
+      }
+    }
+  },
+  "conjunto": {
+    "filas": 456106,
+    "viajes": 25094,
+    "dias": 12,
+    "tasa_base": 0.0892,
+    "brier_clasificador": 0.0168,
+    "metricas": {
+      "clasificador": {
+        "precision": 0.8894,
+        "sensibilidad": 0.8503,
+        "f1": 0.8694,
+        "pr_auc": 0.9474
+      },
+      "persistencia": {
+        "precision": 0.8634,
+        "sensibilidad": 0.7861,
+        "f1": 0.823,
+        "pr_auc": 0.9095
+      },
+      "persistencia_tramo": {
+        "precision": 0.9244,
+        "sensibilidad": 0.8065,
+        "f1": 0.8615,
+        "pr_auc": 0.941
+      },
+      "regresion": {
+        "precision": 0.9123,
+        "sensibilidad": 0.8314,
+        "f1": 0.8699,
+        "pr_auc": 0.9448
+      },
+      "horario": {
+        "precision": null,
+        "sensibilidad": 0.0,
+        "f1": 0.0
+      }
+    },
+    "clasificador_menos": {
+      "persistencia": {
+        "viajes": {
+          "f1": 0.0464,
+          "f1_ic95": [
+            0.0438,
+            0.0492
+          ]
+        },
+        "dias": {
+          "f1": 0.0464,
+          "f1_ic95": [
+            0.0424,
+            0.0504
+          ]
+        }
+      },
+      "persistencia_tramo": {
+        "viajes": {
+          "f1": 0.0079,
+          "f1_ic95": [
+            0.006,
+            0.0095
+          ]
+        },
+        "dias": {
+          "f1": 0.0079,
+          "f1_ic95": [
+            0.0064,
+            0.0093
+          ]
+        }
+      },
+      "regresion": {
+        "viajes": {
+          "f1": -0.0005,
+          "f1_ic95": [
+            -0.0019,
+            0.0008
+          ]
+        },
+        "dias": {
+          "f1": -0.0005,
+          "f1_ic95": [
+            -0.0022,
+            0.0006
+          ]
+        }
+      }
+    }
+  },
+  "por_banda": {
+    "15-30 min": {
+      "filas": 106002,
+      "viajes": 6261,
+      "dias": 12,
+      "tasa_base": 0.0871,
+      "brier_clasificador": 0.0149,
+      "metricas": {
+        "clasificador": {
+          "precision": 0.8883,
+          "sensibilidad": 0.8736,
+          "f1": 0.8809,
+          "pr_auc": 0.9563
+        },
+        "persistencia": {
+          "precision": 0.865,
+          "sensibilidad": 0.807,
+          "f1": 0.835,
+          "pr_auc": 0.9223
+        },
+        "persistencia_tramo": {
+          "precision": 0.9239,
+          "sensibilidad": 0.8315,
+          "f1": 0.8753,
+          "pr_auc": 0.954
+        },
+        "regresion": {
+          "precision": 0.9095,
+          "sensibilidad": 0.8592,
+          "f1": 0.8837,
+          "pr_auc": 0.9564
+        },
+        "horario": {
+          "precision": null,
+          "sensibilidad": 0.0,
+          "f1": 0.0
+        }
+      },
+      "clasificador_menos": {
+        "persistencia": {
+          "viajes": {
+            "f1": 0.0459,
+            "f1_ic95": [
+              0.0404,
+              0.0515
+            ]
+          },
+          "dias": {
+            "f1": 0.0459,
+            "f1_ic95": [
+              0.0386,
+              0.0547
+            ]
+          }
+        },
+        "persistencia_tramo": {
+          "viajes": {
+            "f1": 0.0056,
+            "f1_ic95": [
+              0.0022,
+              0.0094
+            ]
+          },
+          "dias": {
+            "f1": 0.0056,
+            "f1_ic95": [
+              0.0027,
+              0.0086
+            ]
+          }
+        },
+        "regresion": {
+          "viajes": {
+            "f1": -0.0027,
+            "f1_ic95": [
+              -0.0053,
+              -0.0002
+            ]
+          },
+          "dias": {
+            "f1": -0.0027,
+            "f1_ic95": [
+              -0.005,
+              -0.0003
+            ]
+          }
+        }
+      }
+    },
+    "8-15 min": {
+      "filas": 231403,
+      "viajes": 12697,
+      "dias": 12,
+      "tasa_base": 0.0888,
+      "brier_clasificador": 0.0177,
+      "metricas": {
+        "clasificador": {
+          "precision": 0.8847,
+          "sensibilidad": 0.8385,
+          "f1": 0.861,
+          "pr_auc": 0.9419
+        },
+        "persistencia": {
+          "precision": 0.8554,
+          "sensibilidad": 0.7736,
+          "f1": 0.8124,
+          "pr_auc": 0.9007
+        },
+        "persistencia_tramo": {
+          "precision": 0.9206,
+          "sensibilidad": 0.7936,
+          "f1": 0.8524,
+          "pr_auc": 0.9349
+        },
+        "regresion": {
+          "precision": 0.9085,
+          "sensibilidad": 0.8172,
+          "f1": 0.8604,
+          "pr_auc": 0.9387
+        },
+        "horario": {
+          "precision": null,
+          "sensibilidad": 0.0,
+          "f1": 0.0
+        }
+      },
+      "clasificador_menos": {
+        "persistencia": {
+          "viajes": {
+            "f1": 0.0486,
+            "f1_ic95": [
+              0.0447,
+              0.0525
+            ]
+          },
+          "dias": {
+            "f1": 0.0486,
+            "f1_ic95": [
+              0.0431,
+              0.0536
+            ]
+          }
+        },
+        "persistencia_tramo": {
+          "viajes": {
+            "f1": 0.0086,
+            "f1_ic95": [
+              0.0059,
+              0.011
+            ]
+          },
+          "dias": {
+            "f1": 0.0086,
+            "f1_ic95": [
+              0.0066,
+              0.0106
+            ]
+          }
+        },
+        "regresion": {
+          "viajes": {
+            "f1": 0.0005,
+            "f1_ic95": [
+              -0.0016,
+              0.0024
+            ]
+          },
+          "dias": {
+            "f1": 0.0005,
+            "f1_ic95": [
+              -0.0014,
+              0.0023
+            ]
+          }
+        }
+      }
+    },
+    "<= 8 min": {
+      "filas": 79836,
+      "viajes": 3951,
+      "dias": 8,
+      "tasa_base": 0.0878,
+      "brier_clasificador": 0.018,
+      "metricas": {
+        "clasificador": {
+          "precision": 0.8927,
+          "sensibilidad": 0.825,
+          "f1": 0.8575,
+          "pr_auc": 0.9365
+        },
+        "persistencia": {
+          "precision": 0.8786,
+          "sensibilidad": 0.7581,
+          "f1": 0.8139,
+          "pr_auc": 0.8992
+        },
+        "persistencia_tramo": {
+          "precision": 0.9318,
+          "sensibilidad": 0.774,
+          "f1": 0.8456,
+          "pr_auc": 0.9275
+        },
+        "regresion": {
+          "precision": 0.9207,
+          "sensibilidad": 0.8004,
+          "f1": 0.8564,
+          "pr_auc": 0.9334
+        },
+        "horario": {
+          "precision": null,
+          "sensibilidad": 0.0,
+          "f1": 0.0
+        }
+      },
+      "clasificador_menos": {
+        "persistencia": {
+          "viajes": {
+            "f1": 0.0436,
+            "f1_ic95": [
+              0.0371,
+              0.0511
+            ]
+          },
+          "dias": {
+            "f1": 0.0436,
+            "f1_ic95": [
+              0.035,
+              0.0525
+            ]
+          }
+        },
+        "persistencia_tramo": {
+          "viajes": {
+            "f1": 0.0119,
+            "f1_ic95": [
+              0.0073,
+              0.0165
+            ]
+          },
+          "dias": {
+            "f1": 0.0119,
+            "f1_ic95": [
+              0.0084,
+              0.0151
+            ]
+          }
+        },
+        "regresion": {
+          "viajes": {
+            "f1": 0.0011,
+            "f1_ic95": [
+              -0.0022,
+              0.0046
+            ]
+          },
+          "dias": {
+            "f1": 0.0011,
+            "f1_ic95": [
+              -0.0025,
+              0.0044
+            ]
+          }
+        }
+      }
+    },
+    "> 30 min": {
+      "filas": 38865,
+      "viajes": 2185,
+      "dias": 12,
+      "tasa_base": 0.1006,
+      "brier_clasificador": 0.0137,
+      "metricas": {
+        "clasificador": {
+          "precision": 0.9102,
+          "sensibilidad": 0.9025,
+          "f1": 0.9063,
+          "pr_auc": 0.97
+        },
+        "persistencia": {
+          "precision": 0.8749,
+          "sensibilidad": 0.8534,
+          "f1": 0.864,
+          "pr_auc": 0.942
+        },
+        "persistencia_tramo": {
+          "precision": 0.9323,
+          "sensibilidad": 0.8738,
+          "f1": 0.9021,
+          "pr_auc": 0.9661
+        },
+        "regresion": {
+          "precision": 0.923,
+          "sensibilidad": 0.8959,
+          "f1": 0.9092,
+          "pr_auc": 0.9691
+        },
+        "horario": {
+          "precision": null,
+          "sensibilidad": 0.0,
+          "f1": 0.0
+        }
+      },
+      "clasificador_menos": {
+        "persistencia": {
+          "viajes": {
+            "f1": 0.0423,
+            "f1_ic95": [
+              0.0341,
+              0.0505
+            ]
+          },
+          "dias": {
+            "f1": 0.0423,
+            "f1_ic95": [
+              0.0341,
+              0.053
+            ]
+          }
+        },
+        "persistencia_tramo": {
+          "viajes": {
+            "f1": 0.0042,
+            "f1_ic95": [
+              -0.0008,
+              0.0089
+            ]
+          },
+          "dias": {
+            "f1": 0.0042,
+            "f1_ic95": [
+              0.0,
+              0.0089
+            ]
+          }
+        },
+        "regresion": {
+          "viajes": {
+            "f1": -0.0029,
+            "f1_ic95": [
+              -0.007,
+              0.0008
+            ]
+          },
+          "dias": {
+            "f1": -0.0029,
+            "f1_ic95": [
+              -0.0079,
+              0.0008
+            ]
+          }
+        }
+      }
+    }
+  },
+  "por_estado_actual": {
+    "aún no": {
+      "filas": 419045,
+      "viajes": 24693,
+      "dias": 12,
+      "tasa_base": 0.0208,
+      "brier_clasificador": 0.0129,
+      "metricas": {
+        "clasificador": {
+          "precision": 0.6447,
+          "sensibilidad": 0.399,
+          "f1": 0.4929,
+          "pr_auc": 0.5558
+        },
+        "persistencia": {
+          "precision": null,
+          "sensibilidad": 0.0,
+          "f1": 0.0,
+          "pr_auc": 0.2854
+        },
+        "persistencia_tramo": {
+          "precision": 0.7171,
+          "sensibilidad": 0.272,
+          "f1": 0.3944,
+          "pr_auc": 0.5244
+        },
+        "regresion": {
+          "precision": 0.7005,
+          "sensibilidad": 0.3426,
+          "f1": 0.4601,
+          "pr_auc": 0.5521
+        },
+        "horario": {
+          "precision": null,
+          "sensibilidad": 0.0,
+          "f1": 0.0
+        }
+      },
+      "clasificador_menos": {
+        "persistencia": {
+          "viajes": {
+            "f1": 0.4929,
+            "f1_ic95": [
+              0.482,
+              0.5034
+            ]
+          },
+          "dias": {
+            "f1": 0.4929,
+            "f1_ic95": [
+              0.4757,
+              0.5092
+            ]
+          }
+        },
+        "persistencia_tramo": {
+          "viajes": {
+            "f1": 0.0985,
+            "f1_ic95": [
+              0.0898,
+              0.1071
+            ]
+          },
+          "dias": {
+            "f1": 0.0985,
+            "f1_ic95": [
+              0.086,
+              0.1071
+            ]
+          }
+        },
+        "regresion": {
+          "viajes": {
+            "f1": 0.0328,
+            "f1_ic95": [
+              0.0258,
+              0.0392
+            ]
+          },
+          "dias": {
+            "f1": 0.0328,
+            "f1_ic95": [
+              0.0248,
+              0.0383
+            ]
+          }
+        }
+      }
+    },
+    "ya tarde": {
+      "filas": 37061,
+      "viajes": 4402,
+      "dias": 12,
+      "tasa_base": 0.8634,
+      "brier_clasificador": 0.0606,
+      "metricas": {
+        "clasificador": {
+          "precision": 0.9287,
+          "sensibilidad": 0.9731,
+          "f1": 0.9504,
+          "pr_auc": 0.9916
+        },
+        "persistencia": {
+          "precision": 0.8634,
+          "sensibilidad": 1.0,
+          "f1": 0.9267,
+          "pr_auc": 0.98
+        },
+        "persistencia_tramo": {
+          "precision": 0.9457,
+          "sensibilidad": 0.9519,
+          "f1": 0.9488,
+          "pr_auc": 0.9912
+        },
+        "regresion": {
+          "precision": 0.9397,
+          "sensibilidad": 0.9644,
+          "f1": 0.9519,
+          "pr_auc": 0.992
+        },
+        "horario": {
+          "precision": null,
+          "sensibilidad": 0.0,
+          "f1": 0.0
+        }
+      },
+      "clasificador_menos": {
+        "persistencia": {
+          "viajes": {
+            "f1": 0.0237,
+            "f1_ic95": [
+              0.0219,
+              0.0257
+            ]
+          },
+          "dias": {
+            "f1": 0.0237,
+            "f1_ic95": [
+              0.0209,
+              0.0273
+            ]
+          }
+        },
+        "persistencia_tramo": {
+          "viajes": {
+            "f1": 0.0016,
+            "f1_ic95": [
+              0.0003,
+              0.0028
+            ]
+          },
+          "dias": {
+            "f1": 0.0016,
+            "f1_ic95": [
+              0.0009,
+              0.0023
+            ]
+          }
+        },
+        "regresion": {
+          "viajes": {
+            "f1": -0.0015,
+            "f1_ic95": [
+              -0.0025,
+              -0.0005
+            ]
+          },
+          "dias": {
+            "f1": -0.0015,
+            "f1_ic95": [
+              -0.0024,
+              -0.0008
+            ]
+          }
+        }
+      }
+    }
+  }
+}

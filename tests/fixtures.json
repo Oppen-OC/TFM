@@ -1,0 +1,78 @@
+{
+  "_nota": "Payloads con la forma EXACTA observada en vivo el 15/08/2026 ~21:10 CEST. Recortados a unas pocas filas; los esquemas son reales.",
+  "emt_buses": {
+    "spatialReference": {"wkid": 4326},
+    "features": [
+      {"attributes": {"gid": 1659987635, "linea": "70", "trayecto": "Alboraia - La Fontsanta", "fecha": 1786827994000},
+       "geometry": {"x": -0.354420851, "y": 39.495978568}},
+      {"attributes": {"gid": 1659987637, "linea": "70", "trayecto": "La Fontsanta - Alboraia", "fecha": 1786828006000},
+       "geometry": {"x": -0.409985936, "y": 39.465699553}},
+      {"attributes": {"gid": 1659987639, "linea": "12", "trayecto": "C.Art.Faller - Pl. America", "fecha": 1786828012000},
+       "geometry": {"x": -0.381234500, "y": 39.470112000}},
+      {"attributes": {"gid": 1659987641, "linea": "C3", "trayecto": "Natzaret - Pl.Ajuntament", "fecha": 1786828132000},
+       "geometry": {"x": -0.343210000, "y": 39.451230000}}
+    ]
+  },
+  "trafico_estado": {
+    "features": [
+      {"attributes": {"gid": 1859, "denominacion": "MAURO GUILLEN", "estado": 0, "idtramo": 383, "fiwareid": "EstadoTrafico_383"},
+       "geometry": {"paths": [[[-0.3712, 39.4681], [-0.3705, 39.4688]]]}},
+      {"attributes": {"gid": 1860, "denominacion": "RUSSAFA", "estado": 3, "idtramo": 158, "fiwareid": "EstadoTrafico_158"},
+       "geometry": {"paths": [[[-0.3742, 39.4601], [-0.3730, 39.4612]]]}},
+      {"attributes": {"gid": 1861, "denominacion": "BLASCO IBAÑEZ", "estado": null, "idtramo": 201, "fiwareid": "EstadoTrafico_201"},
+       "geometry": {"paths": [[[-0.3550, 39.4770], [-0.3520, 39.4775]]]}}
+    ]
+  },
+  "trafico_intensidad": {
+    "features": [
+      {"attributes": {"gid": 793, "idtramo": "B47", "lectura": -1, "des_tramo": "FUERTEVENTURA", "estado": "0", "observaciones": null, "imv": null, "tipo_vehiculo": null, "fiwareid": "IntensidadTrafico_B47"},
+       "geometry": {"paths": [[[-0.3812, 39.4901], [-0.3805, 39.4910]]]}},
+      {"attributes": {"gid": 794, "idtramo": "B48", "lectura": 555, "des_tramo": "PERIODISTA AZZATI", "estado": "1099", "observaciones": null, "imv": null, "tipo_vehiculo": null, "fiwareid": "IntensidadTrafico_B48"},
+       "geometry": {"paths": [[[-0.3776, 39.4712], [-0.3760, 39.4720]]]}},
+      {"attributes": {"gid": 795, "idtramo": "B49", "lectura": 6012, "des_tramo": "PISTA DE SILLA", "estado": "6519", "observaciones": null, "imv": null, "tipo_vehiculo": null, "fiwareid": "IntensidadTrafico_B49"},
+       "geometry": {"paths": [[[-0.3760, 39.4400], [-0.3750, 39.4380]]]}}
+    ]
+  },
+  "valenbisi": {
+    "features": [
+      {"attributes": {"gid": 902133, "name": "001_GUILLEN_DE_CASTRO", "number": 1, "address": "C/GUILLEM DE CASTRO esquina con C/NA JORDANA", "open": "T", "available": 5, "free": 20, "total": 25, "ticket": "F", "updated_at": "15/08/2026 21:10:55", "update_jcd": 1786820686000},
+       "geometry": {"x": -0.3841, "y": 39.4752}},
+      {"attributes": {"gid": 902134, "name": "002_CALLE_SALVADOR_GINER_CALLE_MUSEO", "number": 2, "address": "Salvador Giner - C. Museo", "open": "T", "available": 7, "free": 7, "total": 15, "ticket": "F", "updated_at": "15/08/2026 21:10:55", "update_jcd": 1786820767000},
+       "geometry": {"x": -0.3812, "y": 39.4791}},
+      {"attributes": {"gid": 902135, "name": "003_PLAZA_MUSICO_LOPEZ_CHAVARRI", "number": 3, "address": "Plaza del Musico Lopez Chavarri", "open": "F", "available": 3, "free": 16, "total": 20, "ticket": "F", "updated_at": "15/08/2026 21:10:55", "update_jcd": 1786820625000},
+       "geometry": {"x": -0.3795, "y": 39.4780}}
+    ]
+  },
+  "renfe_cercanias": {
+    "fechaActualizacion": "2026-08-15T21:11:56",
+    "trenes": [
+      {"tripId": "3025S23661C4", "codTren": "23661", "codLinea": "C4", "retrasoMin": "6", "codEstAct": "51009", "codEstSig": "51010", "horaLlegadaSigEst": "2026-08-15T21:14:12", "codEstDest": "51100", "codEstOrig": "00000", "porAvanc": "A", "latitud": 37.370792, "longitud": -5.939321, "nucleo": "30", "accesible": false, "via": "", "nextVia": "2"},
+      {"tripId": "4025S24266C1", "codTren": "24266", "codLinea": "C1", "retrasoMin": "0", "codEstAct": "69110", "codEstSig": "69107", "horaLlegadaSigEst": "2026-08-15T21:19:00", "codEstDest": "65000", "codEstOrig": "69110", "porAvanc": "A", "latitud": 39.02619, "longitud": -0.21494265, "nucleo": "40", "accesible": false, "via": "1", "nextVia": ""},
+      {"tripId": "4025S24363C6", "codTren": "24363", "codLinea": "C6", "retrasoMin": "7", "codEstAct": "62103", "codEstSig": "62104", "horaLlegadaSigEst": "2026-08-15T21:22:00", "codEstDest": "62200", "codEstOrig": "65000", "porAvanc": "67.0", "latitud": 39.954987, "longitud": -0.07685744, "nucleo": "40", "accesible": false, "via": "", "nextVia": "1"}
+    ]
+  },
+  "meteo_estaciones": {
+    "displayFieldName": "nombre",
+    "fieldAliases": {"objectid": "objectid", "nombre": "Nom / Nombre", "fecha_carg": "Data càrrega / Fecha Carga", "direccion": "Adreça / Dirección", "viento_dir": "Direcció Vent / Dirección Viento", "viento_vel": "Velocitat Vent / Velocidat Viento", "temperatur": "Temperatura", "humedad_re": "Humitat Relativa / Humedad Relativa", "presion_ba": "Pressió Bar / Presión Bar", "precipitac": "Precipitacions / Precipitaciones", "fiwareid": "fiwareid"},
+    "geometryType": "esriGeometryPoint",
+    "spatialReference": {"wkid": 4326, "latestWkid": 4326},
+    "fields": [{"name": "objectid", "type": "esriFieldTypeOID", "alias": "objectid"}, {"name": "nombre", "type": "esriFieldTypeString", "alias": "Nom / Nombre", "length": 254}, {"name": "fecha_carg", "type": "esriFieldTypeDate", "alias": "Data càrrega / Fecha Carga", "length": 8}, {"name": "direccion", "type": "esriFieldTypeString", "alias": "Adreça / Dirección", "length": 254}, {"name": "viento_dir", "type": "esriFieldTypeDouble", "alias": "Direcció Vent / Dirección Viento"}, {"name": "viento_vel", "type": "esriFieldTypeDouble", "alias": "Velocitat Vent / Velocidat Viento"}, {"name": "temperatur", "type": "esriFieldTypeDouble", "alias": "Temperatura"}, {"name": "humedad_re", "type": "esriFieldTypeDouble", "alias": "Humitat Relativa / Humedad Relativa"}, {"name": "presion_ba", "type": "esriFieldTypeDouble", "alias": "Pressió Bar / Presión Bar"}, {"name": "precipitac", "type": "esriFieldTypeDouble", "alias": "Precipitacions / Precipitaciones"}, {"name": "fiwareid", "type": "esriFieldTypeString", "alias": "fiwareid", "length": 50}],
+    "features": [
+      {"attributes": {"objectid": 13, "nombre": "ESTACIÓN AEROPUERTO", "fecha_carg": 1793979000000, "direccion": null, "viento_dir": 90.0, "viento_vel": 3.6, "temperatur": 20.5, "humedad_re": 47.0, "presion_ba": 1012.9, "precipitac": 0.0, "fiwareid": "W03_VALENCIAAEROPUERTO_10m"},
+       "geometry": {"x": -0.4699999998718748, "y": 39.489999999779805}},
+      {"attributes": {"objectid": 14, "nombre": "ESTACIÓN JARDINES DE VIVEROS", "fecha_carg": 1793980200000, "direccion": null, "viento_dir": 83.0, "viento_vel": 1.3, "temperatur": 19.4, "humedad_re": 60.0, "presion_ba": 1019.0, "precipitac": 0.0, "fiwareid": "W04_VALENCIADT_10m"},
+       "geometry": {"x": -0.36999999999057726, "y": 39.479999999578624}},
+      {"attributes": {"objectid": 16, "nombre": "ESTACIÓN ALBUFERA", "fecha_carg": 1793980200000, "direccion": null, "viento_dir": 88.0, "viento_vel": 3.4, "temperatur": 18.9, "humedad_re": 68.0, "presion_ba": 1020.2, "precipitac": 0.0, "fiwareid": "W06_VALENCIA_ALBUFERA_10m"},
+       "geometry": {"x": -0.3559376302717656, "y": 39.31187930404019}},
+      {"attributes": {"objectid": 11, "nombre": "ESTACIÓN AVD. FRANCIA", "fecha_carg": 1793986200000, "direccion": "Avda. de Francia, 60", "viento_dir": 85.0, "viento_vel": 0.1, "temperatur": 16.8, "humedad_re": 71.0, "presion_ba": 1020.0, "precipitac": 0.0, "fiwareid": "W01_AVFRANCIA_10m"},
+       "geometry": {"x": -0.34266599991045765, "y": 39.457525999921394}},
+      {"attributes": {"objectid": 12, "nombre": "ESTACIÓN NAZARET", "fecha_carg": 1793986200000, "direccion": "Nazaret", "viento_dir": 70.0, "viento_vel": 0.4, "temperatur": 19.3, "humedad_re": 73.0, "presion_ba": 1016.0, "precipitac": 0.0, "fiwareid": "W02_NAZARET_10m"},
+       "geometry": {"x": -0.3332980005434063, "y": 39.4485309997218}}
+    ]
+  },
+  "bloques_gid": {
+    "_nota": "Rangos gid observados en dos sondeos separados 35 s. Disjuntos y contiguos.",
+    "t0": [1659987635, 1659987700, 1659987800],
+    "t1": [1659987801, 1659987900, 1659987967]
+  }
+}

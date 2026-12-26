@@ -4,7 +4,7 @@ titulo: Sort inestable reordena filas dentro del snapshot y falsea la métrica d
 estado: cerrada
 capa: tracking
 detectada: 2026-08-19
-test: demo/selftest.py::"tracker predictivo: identidad correcta >= 99 %"
+test: tests/test_tracking_identidad.py::test_rastrear_no_reordena_filas_dentro_del_sondeo
 ---
 
 ## Síntoma
@@ -19,7 +19,7 @@ filas que comparten `snapshot_id` se reordenan silenciosamente aunque la entrada
 ya viniera bien ordenada.
 
 El emparejamiento húngaro en sí es por índice y no se ve afectado. El daño estaba
-en el arnés: `demo/selftest.py` reengancha las etiquetas de verdad-terreno **por
+en el arnés: reengancha las etiquetas de verdad-terreno **por
 posición de fila** después de llamar a `rastrear()`. Con el orden barajado, cada
 verdad se pegaba a la fila equivocada.
 
@@ -41,6 +41,15 @@ hacerlo, `kind="stable"` explícito y una clave de desempate en el sort.
 
 ## Guardia
 
-`demo/selftest.py`, checks *"tracker predictivo: identidad correcta >= 99 %"* y
-*"tracker predictivo mejora al ingenuo"*. Ambos vuelven a caer si el orden se
-corrompe.
+`tests/test_tracking_identidad.py::test_rastrear_no_reordena_filas_dentro_del_sondeo`:
+entrada desordenada entre sondeos, y el orden de llegada dentro de cada sondeo
+tiene que sobrevivir a `rastrear()`.
+
+Hasta 09/2026 la guardia era `test_tracker_predictivo_identidad_correcta`, y
+**había dejado de guardar sin que nada cambiase en el código ni en el test**.
+Solo caía si quicksort permutaba una entrada ya ordenada: numpy 2.2.6 lo hace,
+numpy 2.4.6 en la CPU de desarrollo no. Al actualizar `uv.lock`, quitar
+`kind="stable"` dejó de alterar un solo byte de salida
+(`docs/bitacora/012-tres-guardias-de-trampas-cerradas-no-guardan.md`). La
+guardia nueva ordena una entrada desordenada, donde cualquier orden no estable
+permuta.

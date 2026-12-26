@@ -7,31 +7,83 @@
 # Este archivo NO contiene definiciones de stages. Eso vive en dvc.yaml.
 
 prepare:
-  # Reconstrucción de identidad de vehículo. La capa de la EMT no publica id de
-  # vehículo: `gid` es un autoincrement que se reinicia en cada refresco.
-  # Ver demo/track.py y docs/01_viabilidad_fuentes_valencia.md.
-  vel_max_kmh: 70            # por encima de esto el emparejamiento es un error
-  salto_max_m: 800           # techo duro de desplazamiento entre snapshots
-  predictivo: true           # extrapolar con velocidad constante antes de asignar
-  min_posiciones_viaje: 10   # trayectorias más cortas se descartan
-  gtfs_zip: data/raw/gtfs/emt_google_transit.zip
-  tz_origen: Europe/Madrid   # el campo `fecha` viene en hora local naive
+  # Umbrales del etiquetado (`etiquetado.Parametros`, qué hace cada uno en su
+  # docstring). Las constantes del tracker (velocidad máxima, salto máximo,
+  # hueco tolerado) viven en `tracking.py`: hasta 09/2026 había aquí copias que
+  # ningún código leía.
+  min_posiciones_viaje: 10       # posiciones fiables para que un tramo sea viaje
+  min_fraccion_recorrido: 0.3    # y que recorra al menos esta parte del trazado
+  retroceso_nuevo_viaje_m: 500   # la abscisa cae esto: el bus volvió a cabecera
+  max_hueco_cruce_s: 120         # no se interpola un paso a través de más
+  margen_cruce_m: 15             # un bus parado no «sale» de la parada por ruido
+  paradas_referencia: 3          # primeras paradas que deciden el viaje programado
+  max_desfase_s: 1200            # más lejos de todo viaje: refuerzo, no se asigna
+  margen_min_s: 120              # ventaja mínima sobre el segundo viaje candidato
+  min_avance: 0.8                # un trazado es candidato si el tramo avanza sobre él
+  # Días de servicio que no se etiquetan: ningún horario que tengamos describe
+  # lo que circuló (bitácora 024). El servicio de septiembre empezó el 31/08 y la
+  # EMT no lo publicó, con calendario desde el 08/09, hasta el 10/09. Del 08 al
+  # 11/09 ese horario existe pero solo en Transitland de pago: sin él se
+  # etiquetaba con el de verano (ADR-014).
+  excluir_fechas:
+    - ["2026-08-31", "2026-09-11"]
 
 features:
   objetivo: retraso_siguiente_parada_s
   horizonte_paradas: 1
+  # Barrido de horizontes (ADR-023): un modelo y una evaluación por cada uno,
+  # con la configuración del ADR-021. Con 84 s de horario mediano por parada,
+  # de ~1,4 a ~14 min. El 1 es el de arriba, en las rutas de siempre.
+  horizontes_barrido: [2, 3, 5, 10]
   lags_min: [1, 5, 15]
   ventana_trafico_min: 10
-  incluir_trafico: true
-  incluir_meteo: true
+  # La flota como sensor (bitácora 032): mediana del retraso ganado en el tramo
+  # aguas abajo por otros buses que lo acabaron en los últimos N minutos.
+  incluir_flota: true
+  ventanas_flota_min: [5, 15]
+  soporte_min: 2            # por debajo, no estimable (nulo), no cero
+  incluir_trafico: false    # la capa 192 va después de la flota
+  # Un tramo de la 192 cubre un trozo de recorrido si va a esta distancia o
+  # menos durante al menos esta longitud de recorrido (ADR-024).
+  trafico_dist_max_m: 25
+  trafico_largo_min_m: 50
+  # Sin sondeo de la 192 más reciente que esto, el tráfico no se observa: la
+  # captura tiene huecos de horas (22-24/09, 18/08, 21/08).
+  trafico_edad_max_s: 900
+  # La capa 157 (estaciones atmosféricas) se captura desde el 09/11 (bitácora
+  # 063), pero features.py aún no construye variables con ella.
+  incluir_meteo: false
   umbral_retraso_s: 300      # para la variante de clasificación binaria
+  # Soporte para informar una línea con cifra propia: viajes y días de servicio
+  # en la prueba, y los mismos viajes en entrenamiento. Por debajo se informa
+  # agrupada, no se tira (ADR-018).
+  linea_min_viajes: 100
+  linea_min_dias: 3
   # Split TEMPORAL, nunca aleatorio: con series de posiciones, un split
   # aleatorio filtra el futuro en el entrenamiento y te da métricas falsas.
-  test_desde: "2026-12-01"
+  # Tres cortes, días de servicio inclusivos (ADR-024, nota del 11/10). El
+  # entrenamiento es todo hasta el 04/10, y su última semana (28/09-04/10) es
+  # la validación (`train.dias_validacion`). Quedan fuera de toda tabla:
+  #   - el 05/10, sin captura (bitácora 044);
+  #   - el 06/10, parcial: la captura volvió a las 15:56 locales, sin la punta
+  #     de mañana, y en el entrenamiento movería la validación al 30/09-06/10;
+  #   - lo posterior al 19/10, último día del horario 19-09-2026, que
+  #     `pull_data.sh` trae igual.
+  # La prueba, del 07 al 19/10, no la ha visto nadie.
+  train_hasta: "2026-10-04"
+  test_desde: "2026-10-07"
+  test_hasta: "2026-10-19"
+  # Días que el criterio de día útil descarta (ADR-024): un hueco de la EMT de
+  # más de 1 h en su día de servicio. El 13/10, 447 payloads de error seguidos,
+  # de 11:54 a 15:39 UTC (corrección del 22/10).
+  excluir_dias: ["2026-10-13"]
 
 train:
-  objective: reg:squarederror
-  n_estimators: 800
+  # Brazo elegido por analysis/elegir_brazo.py en la validación (ADR-021).
+  objective: reg:absoluteerror
+  residuo: true             # aprender objetivo − retraso_s y sumarlo en predict
+  eval_metric: mae          # la parada mira la métrica titular, no el RMSE
+  n_estimators: 3000        # tope: el brazo elegido paró en 1.517 (elegir_brazo_v2.json)
   max_depth: 8
   learning_rate: 0.05
   subsample: 0.8
@@ -40,3 +92,7 @@ train:
   early_stopping_rounds: 50
   n_jobs: -1
   random_state: 42
+  # La parada temprana se mide en los últimos días del ENTRENAMIENTO, nunca en
+  # la prueba: la semana del 28/09-04/10, de lunes a domingo como la prueba
+  # (ADR-021, ADR-024). Con el número de árboles que sale, se reajusta con todo.
+  dias_validacion: 7

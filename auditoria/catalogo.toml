@@ -1,0 +1,3041 @@
+# Catálogo de mutantes dirigidos de la auditoría de tests.
+#
+# Cada mutante rompe a propósito UN invariante documentado: una trampa del
+# registro, una regla de la documentación o una función sin cubrir. `mutar.py`
+# lo aplica sobre un worktree desechable, corre la suite y clasifica:
+#
+#   detectado    algún test que pasaba deja de pasar
+#   hueco        ningún test cae, pero una sonda de `sondas.py` ve salida distinta
+#   equivalente  ningún test cae y ninguna sonda ve diferencia
+#   invalido     `buscar` no aparece exactamente una vez: el mutante no se aplicó
+#
+# Campos:
+#   id, nombre      identificador y lo que rompe, en una frase
+#   capa            fuentes | tracking | persistencia | control
+#   trampa          id de ficha en .claude/trampas/ (opcional). El runner lee su
+#                   `test:` y comprueba que la guardia citada es de las que caen
+#   fichero         ruta relativa a la raíz del repo
+#   buscar          texto exacto, con saltos de línea LF; debe aparecer una vez
+#   reemplazar      texto mutado
+#   detector        tests que se ESPERA que lo detecten (sin parámetros). Vacío
+#                   significa que no se espera ninguno: es un hueco previsto
+#   sondas          sondas de `sondas.py` que ejercitan el código mutado
+#   control         "nulo" o "positivo" en los dos controles del runner
+#
+# Añadir un mutante: que rompa algo que importe si se rompe de verdad, no un
+# `<` por `<=` en un mensaje de log. Si nadie lo haría, no ayuda a nada.
+
+# --------------------------------------------------------------------------- #
+# Controles del runner
+# --------------------------------------------------------------------------- #
+[[mutante]]
+id = "000"
+nombre = "mutante nulo: no cambia nada"
+capa = "control"
+control = "nulo"
+fichero = "src/project/ingest/sources.py"
+buscar = '''def now_utc() -> pd.Timestamp:'''
+reemplazar = '''def now_utc() -> pd.Timestamp:'''
+detector = []
+sondas = ["parsers"]
+
+[[mutante]]
+id = "001"
+nombre = "bug histórico d92a9af: sort_values sin kind estable"
+capa = "tracking"
+trampa = "004"
+# Era el control positivo y resultó equivalente: el quicksort de numpy 2.4.6 no
+# permuta una entrada ya ordenada en esta CPU, el de 2.2.6 sí. Se queda como
+# mutante para registrar que la guardia de la trampa 004 depende de la versión
+# de numpy.
+# El detector es la guardia de la ficha 004, que no depende de la versión de numpy.
+fichero = "src/project/tracking.py"
+buscar = '''df.sort_values(["snapshot_id"], kind="stable")'''
+reemplazar = '''df.sort_values(["snapshot_id"])'''
+detector = ["tests/test_tracking_identidad.py::test_rastrear_no_reordena_filas_dentro_del_sondeo"]
+sondas = ["tracking"]
+
+# --------------------------------------------------------------------------- #
+# Fuentes
+# --------------------------------------------------------------------------- #
+[[mutante]]
+id = "002"
+nombre = "snapshot_id toma el gid máximo del bloque"
+capa = "fuentes"
+control = "positivo"
+trampa = "001"
+fichero = "src/project/ingest/sources.py"
+buscar = '''df["snapshot_id"] = int(df["gid"].min())'''
+reemplazar = '''df["snapshot_id"] = int(df["gid"].max())'''
+detector = ["tests/test_ingest.py::test_emt_snapshot_id_es_el_gid_minimo_del_bloque"]
+sondas = ["parsers"]
+
+[[mutante]]
+id = "003"
+nombre = "resolver_convencion asume siempre hora local naive"
+capa = "fuentes"
+trampa = "002"
+fichero = "src/project/ingest/sources.py"
+buscar = '''    ok_utc = LAT_MIN_S <= med_utc <= lat_max'''
+reemplazar = '''    return local, "LOCAL_NAIVE"
+    ok_utc = LAT_MIN_S <= med_utc <= lat_max'''
+detector = [
+    "tests/test_ingest.py::test_serie_con_convenciones_alternas_ninguna_fila_desplazada",
+    "tests/test_ingest.py::test_detecta_la_convencion_horaria",
+]
+sondas = ["parsers", "tiempo"]
+
+[[mutante]]
+id = "004"
+nombre = "horquilla de latencia admite el desfase de 2 h"
+capa = "fuentes"
+# Sin `trampa = "002"`: con dato fresco las dos lecturas caben y el desempate acierta
+# igual, así que su guardia no puede caer. Lo que se pierde es rechazar el dato rancio.
+fichero = "src/project/ingest/sources.py"
+buscar = '''LAT_MIN_S, LAT_MAX_S = -180.0, 900.0'''
+reemplazar = '''LAT_MIN_S, LAT_MAX_S = -180.0, 7300.0'''
+detector = ["tests/test_ingest.py::test_dato_rancio_se_marca_dudosa_en_vez_de_adivinar"]
+sondas = ["parsers", "tiempo"]
+
+[[mutante]]
+id = "005"
+nombre = "desempate UTC/local invertido"
+capa = "fuentes"
+# Equivalente: la rama exige que las dos latencias quepan en la horquilla. UTC y hora
+# local distan 3.600 s o más todo el año y la horquilla más ancha mide 2.580 s
+# (de -180 a 2.400), así que no se alcanza. Por eso no lleva detector ni trampa.
+fichero = "src/project/ingest/sources.py"
+buscar = '''            if abs(med_utc) <= abs(med_loc)'''
+reemplazar = '''            if abs(med_utc) > abs(med_loc)'''
+detector = []
+sondas = ["parsers", "tiempo"]
+
+[[mutante]]
+id = "006"
+nombre = "epoch local naive se devuelve sin reinterpretar"
+capa = "fuentes"
+fichero = "src/project/ingest/sources.py"
+buscar = '''    wall = datetime.fromtimestamp(epoch_ms / 1000, tz=timezone.utc).replace(tzinfo=None)'''
+reemplazar = '''    return pd.Timestamp(datetime.fromtimestamp(epoch_ms / 1000, tz=timezone.utc))'''
+detector = [
+    "tests/test_ingest.py::test_epoch_local_naive_a_utc_en_verano",
+    "tests/test_ingest.py::test_epoch_local_naive_a_utc_en_invierno",
+]
+sondas = ["tiempo"]
+
+[[mutante]]
+id = "007"
+nombre = "Renfe sin filtro de núcleo: flota nacional"
+capa = "fuentes"
+trampa = "003"
+fichero = "src/project/ingest/sources.py"
+buscar = '''        df = df[df["nucleo"] == nucleo].copy()'''
+reemplazar = '''        df = df.copy()'''
+detector = ["tests/test_ingest.py::test_renfe_filtra_solo_nucleo_40"]
+sondas = ["parsers"]
+
+[[mutante]]
+id = "008"
+nombre = "ts_utc de Renfe es el instante de captura, no fechaActualizacion"
+capa = "fuentes"
+fichero = "src/project/ingest/sources.py"
+buscar = '''        local_naive_iso_to_utc(payload.get("fechaActualizacion"))
+        if isinstance(payload, dict)'''
+reemplazar = '''        ts_ingest
+        if isinstance(payload, dict)'''
+detector = []
+sondas = ["parsers"]
+
+[[mutante]]
+id = "009"
+nombre = "estado de tráfico no descarta las filas hueco sin idtramo"
+capa = "fuentes"
+trampa = "005"
+fichero = "src/project/ingest/sources.py"
+buscar = '''    df = df[df["idtramo"].notna()]
+    # Tras el primer sondeo'''
+reemplazar = '''    # Tras el primer sondeo'''
+detector = []
+sondas = ["parsers"]
+
+[[mutante]]
+id = "010"
+nombre = "intensidad de tráfico no descarta las filas hueco"
+capa = "fuentes"
+trampa = "005"
+fichero = "src/project/ingest/sources.py"
+buscar = '''    df = df[df["idtramo"].notna()]  # filas hueco, ver capa 192'''
+reemplazar = '''    pass  # filas hueco, ver capa 192'''
+detector = []
+sondas = ["parsers"]
+
+[[mutante]]
+id = "011"
+nombre = "centinela -1 de intensidad se trata como lectura"
+capa = "fuentes"
+fichero = "src/project/ingest/sources.py"
+buscar = '''    df.loc[df["lectura"] < 0, "lectura"] = pd.NA  # -1 = sin dato'''
+reemplazar = '''    pass  # -1 = sin dato'''
+detector = ["tests/test_ingest.py::test_trafico_intensidad_lectura_menos_uno_es_nulo"]
+sondas = ["parsers"]
+
+[[mutante]]
+id = "012"
+nombre = "Valenbisi con la horquilla de latencia de la EMT (900 s)"
+capa = "fuentes"
+fichero = "src/project/ingest/sources.py"
+buscar = '''resolver_convencion(df["update_jcd"], ts_ingest, lat_max=2400)'''
+reemplazar = '''resolver_convencion(df["update_jcd"], ts_ingest, lat_max=900)'''
+detector = []
+sondas = ["parsers"]
+
+[[mutante]]
+id = "013"
+nombre = "latencia_s con el signo invertido"
+capa = "fuentes"
+fichero = "src/project/ingest/sources.py"
+# La línea de snapshot_id la ata al parser de la EMT: la capa 157 calcula la
+# latencia con la misma expresión (issue #11).
+buscar = '''    df["snapshot_id"] = int(df["gid"].min())
+    df["latencia_s"] = (df["ts_ingest_utc"] - df["ts_utc"]).dt.total_seconds()'''
+reemplazar = '''    df["snapshot_id"] = int(df["gid"].min())
+    df["latencia_s"] = (df["ts_utc"] - df["ts_ingest_utc"]).dt.total_seconds()'''
+detector = ["tests/test_ingest.py::test_detecta_la_convencion_horaria"]
+sondas = ["parsers"]
+
+[[mutante]]
+id = "014"
+nombre = "haversine usa longitudes donde van latitudes"
+capa = "fuentes"
+fichero = "src/project/ingest/sources.py"
+buscar = '''    p1, p2 = np.radians(lat1), np.radians(lat2)'''
+reemplazar = '''    p1, p2 = np.radians(lon1), np.radians(lon2)'''
+detector = ["tests/test_ingest.py::test_haversine_da_distancias_conocidas"]
+sondas = ["haversine", "tracking"]
+
+# --------------------------------------------------------------------------- #
+# Tracking
+# --------------------------------------------------------------------------- #
+[[mutante]]
+id = "015"
+nombre = "sin siembra por centroide en el arranque en frío"
+capa = "tracking"
+trampa = "007"
+fichero = "src/project/tracking.py"
+buscar = '''    if a.empty or len(a) != len(b):
+        return a'''
+reemplazar = '''    if True:
+        return a'''
+detector = ["tests/test_tracking_identidad.py::test_convoy_en_fila_india_no_intercambia_identidad"]
+sondas = ["tracking"]
+
+[[mutante]]
+id = "016"
+nombre = "puerta física evaluada solo sobre la posición predicha"
+capa = "tracking"
+trampa = "008"
+# El detector anterior va a velocidad constante y no puede caer (bitácora 012).
+fichero = "src/project/tracking.py"
+buscar = '''(d <= t) & (d_real <= t)'''
+reemplazar = '''(d <= t)'''
+detector = ["tests/test_tracking_identidad.py::test_la_puerta_fisica_se_respeta_tras_sondeos_perdidos"]
+sondas = ["tracking"]
+
+[[mutante]]
+id = "017"
+nombre = "extrapolación en pasos de sondeo, no en segundos"
+capa = "tracking"
+trampa = "009"
+fichero = "src/project/tracking.py"
+buscar = '''f = prev.loc[tiene, "_dt"] / prev.loc[tiene, "_pdt"]'''
+reemplazar = '''f = 1.0'''
+detector = ["tests/test_tracking.py::test_un_sondeo_que_falta_no_rompe_la_identidad"]
+sondas = ["tracking"]
+
+[[mutante]]
+id = "018"
+nombre = "predicción por velocidad desactivada aunque predictivo=True"
+capa = "tracking"
+# No el que discrimina del ingenuo: su convoy de 4 a 60 m lo salva la siembra por
+# centroide aunque no haya predicción.
+fichero = "src/project/tracking.py"
+buscar = '''        if predictivo:
+            # Modelo de velocidad constante'''
+reemplazar = '''        if False:
+            # Modelo de velocidad constante'''
+detector = ["tests/test_tracking_identidad.py::test_convoy_en_fila_india_no_intercambia_identidad"]
+sondas = ["tracking"]
+
+[[mutante]]
+id = "019"
+nombre = "candidatos filtrados solo por línea: se mezclan los dos sentidos"
+capa = "tracking"
+fichero = "src/project/tracking.py"
+buscar = '''ga = prev[(prev["linea"] == clave[0]) & (prev["trayecto"] == clave[1])]'''
+reemplazar = '''ga = prev[prev["linea"] == clave[0]]'''
+detector = ["tests/test_tracking_identidad.py::test_sentidos_opuestos_no_se_mezclan"]
+sondas = ["tracking"]
+
+[[mutante]]
+id = "020"
+nombre = "puente de huecos sin tope en segundos"
+capa = "tracking"
+fichero = "src/project/tracking.py"
+buscar = '''HUECO_MAX_S = 120.0'''
+reemplazar = '''HUECO_MAX_S = float("inf")'''
+detector = ["tests/test_tracking_fragmentacion.py::test_el_puente_se_acota_en_segundos_y_no_en_sondeos"]
+sondas = ["tracking"]
+
+[[mutante]]
+id = "021"
+nombre = "tolerar_hueco ignorado: solo compite el sondeo anterior"
+capa = "tracking"
+fichero = "src/project/tracking.py"
+buscar = '''k - kk <= 1 + tolerar_hueco'''
+reemplazar = '''k - kk <= 1 + 0'''
+detector = ["tests/test_tracking_fragmentacion.py::test_snapshot_parcial_no_parte_la_trayectoria"]
+sondas = ["tracking"]
+
+[[mutante]]
+id = "022"
+nombre = "velocidad máxima de 200 km/h"
+capa = "tracking"
+fichero = "src/project/tracking.py"
+buscar = '''VEL_MAX_KMH = 70.0'''
+reemplazar = '''VEL_MAX_KMH = 200.0'''
+detector = ["tests/test_tracking_identidad.py::test_salto_imposible_rompe_la_cadena"]
+sondas = ["tracking"]
+
+[[mutante]]
+id = "023"
+nombre = "un candidato emparejado sigue vivo y puede emparejar otra vez"
+capa = "tracking"
+fichero = "src/project/tracking.py"
+buscar = '''                vivos.pop(ia, None)
+'''
+reemplazar = ''''''
+detector = ["tests/test_tracking_identidad.py::test_un_vehicle_id_no_se_repite_dentro_de_un_snapshot"]
+sondas = ["tracking"]
+
+[[mutante]]
+id = "024"
+nombre = "dist_m medido desde la posición predicha y no la real"
+capa = "tracking"
+fichero = "src/project/tracking.py"
+buscar = '''                        df.at[ia, "lat"],
+                        df.at[ia, "lon"],
+                        df.at[ib, "lat"],'''
+reemplazar = '''                        prev.at[ia, "lat_pred"],
+                        prev.at[ia, "lon_pred"],
+                        df.at[ib, "lat"],'''
+detector = []
+sondas = ["tracking"]
+
+[[mutante]]
+id = "025"
+nombre = "sondeos con el mismo instante se tratan como paso de 1 s"
+capa = "tracking"
+fichero = "src/project/tracking.py"
+buscar = '''total_seconds() or 30.0'''
+reemplazar = '''total_seconds() or 1.0'''
+detector = []
+sondas = ["tracking"]
+
+[[mutante]]
+id = "026"
+nombre = "vehículo que entra en servicio hereda el último id emitido"
+capa = "tracking"
+fichero = "src/project/tracking.py"
+buscar = '''            if ib not in emparejados_b:
+                df.at[ib, "vehicle_id"] = f"v{siguiente_id:05d}"'''
+reemplazar = '''            if ib not in emparejados_b:
+                df.at[ib, "vehicle_id"] = f"v{max(siguiente_id - 1, 0):05d}"'''
+detector = ["tests/test_tracking_identidad.py::test_bus_que_entra_en_servicio_recibe_id_nuevo"]
+sondas = ["tracking"]
+
+# --------------------------------------------------------------------------- #
+# Persistencia
+# --------------------------------------------------------------------------- #
+[[mutante]]
+id = "027"
+nombre = "el colector parsea antes de guardar el crudo"
+capa = "persistencia"
+fichero = "src/project/ingest/collect.py"
+buscar = '''            append_raw(root, key, payload, ts)
+            # La fuente contestó y el crudo está en disco: lo que falle desde
+            # aquí (el parser, el volcado) no es una fuente caída (issue #5).
+            contesto = True
+
+            df = parse(key, payload, ts)'''
+reemplazar = '''            df = parse(key, payload, ts)
+            append_raw(root, key, payload, ts)
+            contesto = True'''
+detector = ["tests/test_persistencia.py::test_el_crudo_se_guarda_aunque_el_parser_falle"]
+sondas = ["persistencia"]
+
+[[mutante]]
+id = "028"
+nombre = "append_raw sobrescribe en vez de añadir"
+capa = "persistencia"
+fichero = "src/project/ingest/sources.py"
+buscar = '''gzip.open(path, "at", encoding="utf-8")'''
+reemplazar = '''gzip.open(path, "wt", encoding="utf-8")'''
+detector = []
+sondas = ["persistencia"]
+
+[[mutante]]
+id = "029"
+nombre = "partición del crudo por reloj de pared, no por instante de captura"
+capa = "persistencia"
+fichero = "src/project/ingest/sources.py"
+buscar = '''    day = ts_ingest.strftime("%Y-%m-%d")'''
+reemplazar = '''    day = now_utc().strftime("%Y-%m-%d")'''
+detector = []
+sondas = ["persistencia"]
+
+[[mutante]]
+id = "030"
+nombre = "deduplicador desactivado: todo snapshot es nuevo"
+capa = "persistencia"
+fichero = "src/project/ingest/collect.py"
+buscar = '''    if sid in s:
+        return False'''
+reemplazar = '''    if False:
+        return False'''
+detector = [
+    "tests/test_persistencia.py::test_recordar_descarta_el_snapshot_repetido",
+    "tests/test_persistencia.py::test_reprocesar_reconstruye_lo_mismo_que_el_colector",
+]
+sondas = ["persistencia"]
+
+[[mutante]]
+id = "031"
+nombre = "deduplicador no olvida al desalojar: recuerda para siempre"
+capa = "persistencia"
+fichero = "src/project/ingest/collect.py"
+buscar = '''        s.discard(d[0])'''
+reemplazar = '''        pass'''
+detector = []
+sondas = ["persistencia"]
+
+[[mutante]]
+id = "032"
+nombre = "flush escribe la geometría de referencia con tramos repetidos"
+capa = "persistencia"
+fichero = "src/project/ingest/collect.py"
+buscar = '''geo = df[cols].drop_duplicates(subset=["idtramo"])'''
+reemplazar = '''geo = df[cols]'''
+detector = []
+sondas = ["persistencia"]
+
+[[mutante]]
+id = "033"
+nombre = "reprocesar solo lee el primer día de crudo"
+capa = "persistencia"
+fichero = "src/project/ingest/reprocesar.py"
+buscar = '''elegir_capturas(sorted(dir_raw.rglob("*.ndjson.gz")), source)'''
+reemplazar = '''elegir_capturas(sorted(dir_raw.rglob("*.ndjson.gz"))[:1], source)'''
+detector = ["tests/test_persistencia.py::test_reprocesar_reconstruye_todos_los_dias"]
+sondas = ["persistencia"]
+
+[[mutante]]
+id = "034"
+nombre = "reprocesar no cuenta los payloads que no parsean"
+capa = "persistencia"
+fichero = "src/project/ingest/reprocesar.py"
+buscar = '''                errores += 1'''
+reemplazar = '''                errores += 0'''
+detector = []
+sondas = ["persistencia"]
+
+[[mutante]]
+id = "035"
+nombre = "read_raw descarta el último payload"
+capa = "persistencia"
+fichero = "src/project/ingest/sources.py"
+buscar = '''    for tipo, valor, al_final in miembros_gzip(path.read_bytes()):'''
+reemplazar = '''    for tipo, valor, al_final in list(miembros_gzip(path.read_bytes()))[:-1]:'''
+detector = []
+sondas = ["persistencia"]
+
+[[mutante]]
+id = "053"
+nombre = "reprocesar no deduplica los sondeos que el colector descarta"
+capa = "persistencia"
+# El bug de la bitácora 019: el curated reconstruido del 27/08 daba 11.730
+# trayectorias frente a las 7.658 del colector.
+fichero = "src/project/ingest/reprocesar.py"
+buscar = '''            clave = clave_sondeo(df, ts_ingest)'''
+reemplazar = '''            clave = (clave_sondeo(df, ts_ingest), ts_ingest)'''
+detector = ["tests/test_persistencia.py::test_reprocesar_reconstruye_lo_mismo_que_el_colector"]
+sondas = ["persistencia"]
+
+[[mutante]]
+id = "054"
+nombre = "la clave de sondeo es el instante de captura: nadie deduplica"
+capa = "persistencia"
+# Colector y reprocesar comparten `clave_sondeo`, así que se rompen a la vez y
+# siguen siendo equivalentes entre sí. Lo detecta la cuenta de sondeos del test,
+# no la comparación de los dos curated.
+fichero = "src/project/ingest/sources.py"
+buscar = '''    if "snapshot_id" in df.columns:
+        return int(df["snapshot_id"].iloc[0])'''
+reemplazar = '''    return str(ts_ingest)
+    if "snapshot_id" in df.columns:
+        return int(df["snapshot_id"].iloc[0])'''
+detector = ["tests/test_persistencia.py::test_reprocesar_reconstruye_lo_mismo_que_el_colector"]
+sondas = ["persistencia"]
+
+[[mutante]]
+id = "055"
+nombre = "reprocesar se queda la primera captura del sondeo aunque venga a medias"
+capa = "persistencia"
+trampa = "011"
+# Es el criterio del colector. Descarta el bloque entero que llega en la captura
+# siguiente: 1.200 sondeos y 109.063 filas del 15/08 al 18/09.
+fichero = "src/project/ingest/reprocesar.py"
+buscar = '''                if len(df) > len(previo[1]):'''
+reemplazar = '''                if False:'''
+detector = ["tests/test_persistencia.py::test_reprocesar_completa_el_sondeo_que_llego_a_medias"]
+sondas = ["persistencia"]
+
+# --------------------------------------------------------------------------- #
+# Suavizado de intercambios
+# --------------------------------------------------------------------------- #
+[[mutante]]
+id = "036"
+nombre = "suavizado de intercambios desactivado"
+capa = "tracking"
+fichero = "src/project/tracking.py"
+buscar = '''    if predictivo:
+        df = _suavizar_intercambios(df)'''
+reemplazar = '''    if False:
+        df = _suavizar_intercambios(df)'''
+detector = ["tests/test_tracking_identidad.py::test_parar_o_girar_en_un_encuentro_no_intercambia_identidad"]
+sondas = ["tracking"]
+
+# Sin `trampa = "008"`: la guardia de esa ficha vigila la puerta del emparejamiento
+# (mutante 016) y no puede caer con este, que rompe la del suavizado (issue #39).
+[[mutante]]
+id = "037"
+nombre = "el suavizado acepta movimientos fuera de la puerta física"
+capa = "tracking"
+fichero = "src/project/tracking.py"
+buscar = '''    return bool((d <= tope).all())'''
+reemplazar = '''    return True'''
+detector = ["tests/test_tracking_identidad.py::test_el_suavizado_no_acepta_un_intercambio_fuera_de_la_puerta"]
+sondas = ["tracking"]
+
+[[mutante]]
+id = "038"
+nombre = "el suavizado mide el tiempo por fila y no por sondeo"
+capa = "tracking"
+trampa = "009"
+fichero = "src/project/tracking.py"
+buscar = '''    reloj = df.groupby("snapshot_id")["ts_utc"].transform("max")
+    ts = (reloj - reloj.min()).dt.total_seconds().to_numpy()'''
+reemplazar = '''    ts = (df["ts_utc"] - df["ts_utc"].min()).dt.total_seconds().to_numpy()'''
+detector = ["tests/test_tracking_identidad.py::test_el_suavizado_mide_el_tiempo_con_el_reloj_de_sondeo"]
+sondas = ["tracking"]
+
+[[mutante]]
+id = "039"
+nombre = "el suavizado solo prueba el intercambio de un sondeo, nunca el de colas"
+capa = "tracking"
+fichero = "src/project/tracking.py"
+buscar = '''                elif _dentro_de_la_puerta('''
+reemplazar = '''                elif False and _dentro_de_la_puerta('''
+detector = []
+sondas = ["tracking"]
+
+[[mutante]]
+id = "040"
+nombre = "el suavizado acepta mejoras del orden del ruido de posición"
+capa = "tracking"
+fichero = "src/project/tracking.py"
+buscar = '''MEJORA_MIN_M = 10.0'''
+reemplazar = '''MEJORA_MIN_M = 0.0'''
+detector = []
+sondas = ["tracking"]
+
+# --------------------------------------------------------------------------- #
+# Map-matching contra el GTFS
+# --------------------------------------------------------------------------- #
+[[mutante]]
+id = "041"
+nombre = "shape_pt_sequence se ordena como texto"
+capa = "etiquetado"
+fichero = "src/project/gtfs.py"
+buscar = """        secuencia=pd.to_numeric(shapes["shape_pt_sequence"]),"""
+reemplazar = """        secuencia=shapes["shape_pt_sequence"],"""
+detector = ["tests/test_mapmatching.py::test_la_secuencia_del_trazado_se_ordena_como_numero"]
+sondas = ["mapmatching"]
+
+[[mutante]]
+id = "042"
+nombre = "la abscisa usa shape_dist_traveled en vez de la geometria"
+capa = "etiquetado"
+trampa = "010"
+fichero = "src/project/gtfs.py"
+buscar = """        acum = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(x), np.diff(y)))])"""
+reemplazar = """        acum = pd.to_numeric(g["shape_dist_traveled"]).to_numpy(dtype=float)"""
+detector = ["tests/test_mapmatching.py::test_la_abscisa_es_geometria_y_no_shape_dist_traveled"]
+sondas = ["mapmatching"]
+
+[[mutante]]
+id = "043"
+nombre = "el sentido no cuenta: se elige solo por distancia"
+capa = "etiquetado"
+fichero = "src/project/mapmatching.py"
+buscar = """        contrario = not np.isnan(c["avanza"]) and c["avanza"] < 0.5"""
+reemplazar = """        contrario = False"""
+detector = ["tests/test_mapmatching.py::test_el_sentido_lo_decide_el_movimiento_y_no_la_distancia"]
+sondas = ["mapmatching"]
+
+[[mutante]]
+id = "044"
+nombre = "las posiciones en cochera cuentan para elegir el trazado"
+capa = "etiquetado"
+fichero = "src/project/mapmatching.py"
+buscar = """        cerca = p["dist_m"] <= FUERA_DE_RUTA_M"""
+reemplazar = """        cerca = p["dist_m"] >= 0"""
+detector = ["tests/test_mapmatching.py::test_los_buses_fuera_de_la_ruta_no_deciden_el_trazado"]
+sondas = ["mapmatching"]
+
+[[mutante]]
+id = "045"
+nombre = "fuera de ruta por caja geografica ademas de por distancia"
+capa = "etiquetado"
+trampa = "006"
+fichero = "src/project/mapmatching.py"
+buscar = """        out.loc[g.index, "fuera_de_ruta"] = p["dist_m"] > FUERA_DE_RUTA_M"""
+reemplazar = """        out.loc[g.index, "fuera_de_ruta"] = (p["dist_m"] > FUERA_DE_RUTA_M) | (g["lat"].to_numpy() < 39.36)"""
+detector = ["tests/test_mapmatching.py::test_lejos_del_centro_pero_sobre_la_ruta_no_se_descarta"]
+sondas = ["mapmatching"]
+
+[[mutante]]
+id = "046"
+nombre = "ninguna proyeccion se marca ambigua"
+capa = "etiquetado"
+fichero = "src/project/mapmatching.py"
+buscar = """        ambigua[i : i + _LOTE] = otra - d1 < AMBIGUEDAD_M"""
+reemplazar = """        ambigua[i : i + _LOTE] = False"""
+detector = ["tests/test_mapmatching.py::test_el_cierre_de_una_circular_es_ambiguo"]
+sondas = ["mapmatching"]
+
+[[mutante]]
+id = "047"
+nombre = "las posiciones sin trayecto no se marcan"
+capa = "etiquetado"
+fichero = "src/project/mapmatching.py"
+buscar = """    out.loc[out["trayecto"].isna(), "motivo"] = "sin_trayecto""""
+reemplazar = """    pass"""
+detector = ["tests/test_mapmatching.py::test_posicion_sin_trayecto_queda_marcada"]
+sondas = ["mapmatching"]
+
+# --------------------------------------------------------------------------- #
+# Identidad sobre el recorrido (abscisa)
+# --------------------------------------------------------------------------- #
+[[mutante]]
+id = "048"
+nombre = "el coste ignora la abscisa y vuelve al plano"
+capa = "tracking"
+# Sin guardia unitaria: lo que lo destapa es el banco sobre trazados reales
+# (181 saltos frente a 191, 20 semillas de desarrollo). Los escenarios a mano
+# que se probaron los resuelve igual la corrección de adelantamientos, que
+# también usa la abscisa. Anotado en docs/bitacora/017.
+fichero = "src/project/tracking.py"
+buscar = """        plano = np.where(sobre_ruta, np.minimum(sigue, parado), d)"""
+reemplazar = """        plano = d"""
+detector = []
+sondas = ["tracking"]
+
+[[mutante]]
+id = "049"
+nombre = "sin hipotesis de parada sobre el recorrido"
+capa = "tracking"
+# Tampoco tiene guardia unitaria. En el banco QUITARLA mejora un poco (178
+# frente a 181 saltos), pero pierde el adelantamiento de un bus detenido, que
+# es un caso real; se conserva por eso. Medido en docs/bitacora/017.
+fichero = "src/project/tracking.py"
+buscar = """        parado = np.abs(s_b - s_ahora) + PENALIZACION_PARADA_M"""
+reemplazar = """        parado = np.full(sigue.shape, 1e9)"""
+detector = []
+sondas = ["tracking"]
+
+[[mutante]]
+id = "050"
+nombre = "los adelantamientos salen gratis"
+capa = "tracking"
+fichero = "src/project/tracking.py"
+buscar = """PENALIZACION_CRUCE_M = 100.0"""
+reemplazar = """PENALIZACION_CRUCE_M = 0.0"""
+detector = ["tests/test_tracking_abscisa.py::test_un_bus_que_arranca_no_se_intercambia_con_el_que_lo_sigue"]
+sondas = ["tracking"]
+
+[[mutante]]
+id = "051"
+nombre = "la penalizacion de cruce se come los adelantamientos reales"
+capa = "tracking"
+fichero = "src/project/tracking.py"
+buscar = """PENALIZACION_CRUCE_M = 100.0"""
+reemplazar = """PENALIZACION_CRUCE_M = 500.0"""
+detector = ["tests/test_tracking_abscisa.py::test_el_adelantamiento_de_verdad_se_sigue_reconociendo"]
+sondas = ["tracking"]
+
+[[mutante]]
+id = "052"
+nombre = "el suavizado ignora la abscisa y mide en el plano"
+capa = "tracking"
+fichero = "src/project/tracking.py"
+buscar = """        if s is not None:
+            sobre_ruta = [f for f in filas if not np.isnan(s[f])]"""
+reemplazar = """        if False:
+            sobre_ruta = [f for f in filas if not np.isnan(s[f])]"""
+detector = []
+sondas = ["tracking"]
+
+# --------------------------------------------------------------------------- #
+# Cascada del etiquetado (bitácora 024)
+# --------------------------------------------------------------------------- #
+[[mutante]]
+id = "056"
+nombre = "el paso por parada se toma a la llegada, no a la salida"
+capa = "etiquetado"
+# Con la llegada, los diez minutos de espera en cabecera salen como adelanto.
+fichero = "src/project/etiquetado.py"
+buscar = '''        k1 = int(np.searchsorted(acc, sp + margen_m, side="right"))'''
+reemplazar = '''        k1 = int(np.searchsorted(acc, sp - margen_m, side="right"))'''
+detector = ["tests/test_etiquetado.py::test_la_regulacion_en_cabecera_no_es_retraso", "tests/test_etiquetado.py::test_el_cruce_se_toma_a_la_salida_de_la_parada"]
+sondas = []
+
+[[mutante]]
+id = "057"
+nombre = "el cruce se busca sobre la abscisa cruda, sin máximo acumulado"
+capa = "etiquetado"
+# EQUIVALENTE con la flota sintética (ead89e9): la abscisa nunca retrocede más
+# que `margen_cruce_m`, y la búsqueda binaria sale igual. Un retroceso mayor que
+# el margen es un salto de proyección, y con él el paso sale mal con o sin máximo
+# acumulado: no hay test que distinga las dos versiones sin inventar la verdad.
+fichero = "src/project/etiquetado.py"
+buscar = '''    acc = np.maximum.accumulate(s)'''
+reemplazar = '''    acc = s'''
+detector = []
+sondas = []
+
+[[mutante]]
+id = "058"
+nombre = "se interpola el paso a través de un hueco de sondeos"
+capa = "etiquetado"
+# Un paso inventado entre dos posiciones a cinco minutos, con aspecto de medido.
+fichero = "src/project/etiquetado.py"
+buscar = '''        k0 = k1 - 1
+        dt = t[k1] - t[k0]
+        if dt > max_hueco_s or dt <= 0:
+            continue'''
+reemplazar = '''        k0 = k1 - 1
+        dt = t[k1] - t[k0]
+        if dt <= 0:
+            continue'''
+detector = ["tests/test_etiquetado.py::test_un_hueco_de_sondeos_no_se_interpola", "tests/test_etiquetado.py::test_un_desvio_deja_sin_cruce_las_paradas_que_se_salta"]
+sondas = []
+
+[[mutante]]
+id = "059"
+nombre = "las paradas se proyectan al punto más cercano, sin orden"
+capa = "etiquetado"
+# En un bucle, la última parada cae junto a la salida.
+fichero = "src/project/etiquetado.py"
+buscar = '''        d = np.where(s >= previa - tolerancia_m, d, np.inf)'''
+reemplazar = '''        d = d'''
+detector = ["tests/test_etiquetado.py::test_las_paradas_de_un_bucle_se_proyectan_en_orden"]
+sondas = []
+
+[[mutante]]
+id = "060"
+nombre = "se asigna el viaje aunque el segundo candidato esté igual de cerca"
+capa = "etiquetado"
+# En punta, un bus a medio intervalo se etiqueta contra un viaje al azar.
+fichero = "src/project/etiquetado.py"
+buscar = '''    if margen < p.margen_min_s:'''
+reemplazar = '''    if False:'''
+detector = ["tests/test_etiquetado.py::test_en_punta_el_viaje_dudoso_no_se_etiqueta"]
+sondas = []
+
+[[mutante]]
+id = "061"
+nombre = "un viaje programado puede quedarse con dos tramos observados"
+capa = "etiquetado"
+fichero = "src/project/etiquetado.py"
+buscar = '''        repetido = asig.duplicated(["fecha_servicio", "trip_id"], keep="first")'''
+reemplazar = '''        repetido = asig.duplicated(["viaje_id"], keep="first")'''
+detector = ["tests/test_etiquetado.py::test_un_viaje_programado_se_asigna_a_un_solo_bus"]
+sondas = []
+
+[[mutante]]
+id = "062"
+nombre = "la variante se decide por grupo y no por viaje"
+capa = "etiquetado"
+# El bus de V2 se evalúa contra V1, el trazado del grupo, y se asigna a un viaje de V1.
+fichero = "src/project/etiquetado.py"
+buscar = '''    for c in aptos:'''
+reemplazar = '''    for c in [c for c in aptos if c["trazado"].shape_id == g["shape_id"].iloc[0]]:'''
+detector = ["tests/test_etiquetado.py::test_la_variante_se_decide_por_viaje"]
+sondas = []
+
+[[mutante]]
+id = "063"
+nombre = "la madrugada pertenece al mismo día de servicio"
+capa = "etiquetado"
+# El 25:10 del miércoles se busca en el jueves.
+fichero = "src/project/etiquetado.py"
+buscar = '''HORA_CORTE = 4'''
+reemplazar = '''HORA_CORTE = 0'''
+detector = ["tests/test_etiquetado.py::test_el_nocturno_pertenece_al_dia_de_servicio_anterior"]
+sondas = []
+
+[[mutante]]
+id = "064"
+nombre = "con dos versiones vigentes manda la más antigua"
+capa = "etiquetado"
+# Del 12 al 30/09 conviven las versiones 01-09-2026 y 19-09-2026.
+fichero = "src/project/gtfs.py"
+buscar = '''        return max(vigentes, key=lambda h: (h.vigencia[0], h.vigencia[1])), True'''
+reemplazar = '''        return min(vigentes, key=lambda h: (h.vigencia[0], h.vigencia[1])), True'''
+detector = ["tests/test_etiquetado.py::test_el_feed_se_elige_por_fecha_de_servicio"]
+sondas = []
+
+[[mutante]]
+id = "065"
+nombre = "calendar_dates no suprime servicios"
+capa = "etiquetado"
+# Un festivo etiquetado con el horario de laborable.
+fichero = "src/project/gtfs.py"
+buscar = '''        activos -= set(exc[exc["exception_type"] == "2"]["service_id"])'''
+reemplazar = '''        pass'''
+detector = ["tests/test_etiquetado.py::test_un_dia_suprimido_en_calendar_dates_no_tiene_viajes"]
+sondas = []
+
+[[mutante]]
+id = "066"
+nombre = "las posiciones sin trayecto entran en el tracker"
+capa = "etiquetado"
+# Cada una sale como trayectoria de un punto (bitácora 018).
+fichero = "src/project/prepare.py"
+buscar = '''    pos = rastrear(df.loc[~sin_trayecto])'''
+reemplazar = '''    pos = rastrear(df)'''
+detector = ["tests/test_etiquetado.py::test_las_posiciones_sin_trayecto_se_descartan_y_se_cuentan"]
+sondas = []
+
+[[mutante]]
+id = "067"
+nombre = "la parada terminal se trata como las demás y nunca se cruza"
+capa = "etiquetado"
+# La abscisa no pasa de la longitud del trazado: la llegada a la terminal se pierde.
+fichero = "src/project/etiquetado.py"
+buscar = '''        if sp + margen_m >= s_fin:'''
+reemplazar = '''        if False:'''
+detector = ["tests/test_etiquetado.py::test_el_retraso_de_salida_se_recupera_en_cada_parada", "tests/test_etiquetado.py::test_la_variante_se_decide_por_viaje"]
+sondas = []
+
+[[mutante]]
+id = "068"
+nombre = "no hay tope de desfase: el refuerzo se asigna al viaje más cercano"
+capa = "etiquetado"
+fichero = "src/project/etiquetado.py"
+buscar = '''    if coste > p.max_desfase_s:'''
+reemplazar = '''    if False:'''
+detector = ["tests/test_etiquetado.py::test_un_refuerzo_fuera_de_horario_no_se_asigna"]
+sondas = []
+
+[[mutante]]
+id = "069"
+nombre = "columnas de la entrada pegadas por posición a la salida de rastrear"
+capa = "etiquetado"
+trampa = "012"
+# El error de la bitácora 017. Con la entrada ordenada no cambia nada; con la
+# entrada desordenada cada fila recibe la posición de otra.
+fichero = "src/project/prepare.py"
+buscar = '''    pos = rastrear(df.loc[~sin_trayecto])'''
+reemplazar = '''    pos = rastrear(df.loc[~sin_trayecto])
+    pos = pos.assign(
+        lat=df.loc[~sin_trayecto, "lat"].to_numpy(),
+        lon=df.loc[~sin_trayecto, "lon"].to_numpy(),
+    )'''
+detector = ["tests/test_etiquetado.py::test_el_orden_de_las_filas_de_entrada_no_cambia_la_etiqueta"]
+sondas = []
+
+[[mutante]]
+id = "070"
+nombre = "los días sin horario que los describa se etiquetan igual"
+capa = "etiquetado"
+# Del 31/08 al 07/09 el único horario publicado es el de verano (bitácora 024).
+fichero = "src/project/etiquetado.py"
+buscar = '''        if p.excluido(dia):'''
+reemplazar = '''        if False:'''
+detector = ["tests/test_etiquetado.py::test_un_dia_excluido_no_se_etiqueta_y_se_cuenta"]
+sondas = []
+
+
+# --------------------------------------------------------------------------- #
+# Auditoría de la cadena API -> línea -> trazado -> viaje (2026-09-23).
+# Huecos previstos: ningún test los guarda todavía (bitácoras 026 y 027).
+# --------------------------------------------------------------------------- #
+[[mutante]]
+id = "071"
+nombre = "el parser normaliza la línea: C1, C2 y C3 dejan de casar con el GTFS"
+capa = "fuentes"
+# La línea no se infiere: sale literal del payload y se une por texto con
+# `route_short_name`. Nada comprueba que llegue intacta al trazado.
+fichero = "src/project/ingest/sources.py"
+buscar = '''    df["ts_utc"], convencion = resolver_convencion(df["fecha"], ts_ingest)
+    df["tz_convencion"] = convencion
+    df["ts_ingest_utc"] = ts_ingest
+    # gid NO'''
+reemplazar = '''    df["linea"] = df["linea"].astype(str).str.lower()
+    df["ts_utc"], convencion = resolver_convencion(df["fecha"], ts_ingest)
+    df["tz_convencion"] = convencion
+    df["ts_ingest_utc"] = ts_ingest
+    # gid NO'''
+detector = []
+sondas = ["parsers"]
+
+[[mutante]]
+id = "072"
+nombre = "la puerta física baja a 40 km/h"
+capa = "tracking"
+trampa = "013"
+# Hueco en ba6b54d: la flota simulada no pasa de unos 30 km/h y ningún test
+# distinguía 70 de 40. Lo guarda desde la trampa 013 el bus de posiciones
+# atrasadas: a 40 km/h su paso de 694 m vuelve a salirse de la puerta.
+fichero = "src/project/tracking.py"
+buscar = '''VEL_MAX_KMH = 70.0'''
+reemplazar = '''VEL_MAX_KMH = 40.0'''
+detector = [
+    "tests/test_tracking_identidad.py::test_un_bus_cuyas_posiciones_llegan_con_retraso_no_se_parte",
+]
+sondas = ["tracking"]
+
+[[mutante]]
+id = "073"
+nombre = "la trayectoria nunca se corta en viajes"
+capa = "etiquetado"
+# Una trayectoria que vuelve a cabecera y repite recorrido queda como un solo
+# viaje. Ningún escenario de test_etiquetado encadena dos recorridos en un bus.
+# El runner lo da «equivalente» (mutantes_ba6b54d.json) solo porque ninguna
+# sonda ejercita el etiquetado: no cae ningún test y la salida sí cambia.
+fichero = "src/project/etiquetado.py"
+buscar = '''if s[i] < maximo - retroceso_m:'''
+reemplazar = '''if False:'''
+detector = []
+sondas = []
+
+[[mutante]]
+id = "074"
+nombre = "prepare vuelve a cortar por día UTC, no por día de servicio"
+capa = "etiquetado"
+# El corte de las 02:00 locales parte los nocturnos y numera `v00000` dos veces
+# para el mismo día de servicio: 932 viaje_id repetidos y 74 viajes dobles en
+# la captura real (bitácora 027).
+fichero = "src/project/prepare.py"
+buscar = '''    return desde.tz_convert("UTC"), hasta.tz_convert("UTC")'''
+reemplazar = '''    inicio = pd.Timestamp(f"{d}T00:00:00Z")
+    return inicio, inicio + pd.Timedelta(days=1)'''
+detector = [
+    "tests/test_etiquetado.py::test_cada_dia_de_servicio_se_procesa_entero_y_sus_claves_no_chocan",
+    "tests/test_etiquetado.py::test_la_ventana_de_servicio_va_de_corte_a_corte_en_hora_local",
+]
+sondas = []
+
+[[mutante]]
+id = "075"
+nombre = "la puerta vuelve a medir el tiempo solo con el reloj del sondeo"
+capa = "tracking"
+trampa = "013"
+# El arreglo de la trampa 013: una posición atrasada amplía el paso. Sin él, la
+# línea 24 vuelve a partirse en la carretera de la costa (bitácora 026).
+fichero = "src/project/tracking.py"
+buscar = '''    return np.maximum(dt_reloj, dt_bus)'''
+reemplazar = '''    return dt_reloj + 0 * np.asarray(dt_bus, dtype=float)'''
+detector = [
+    "tests/test_tracking_identidad.py::test_un_bus_cuyas_posiciones_llegan_con_retraso_no_se_parte",
+    "tests/test_tracking_identidad.py::test_el_suavizado_mide_el_tiempo_con_el_reloj_de_sondeo",
+]
+sondas = ["tracking"]
+
+[[mutante]]
+id = "076"
+nombre = "no se cose la alternancia del trayecto"
+capa = "tracking"
+# La 25 publica el sentido contrario en el 6,9-9,0 % de sus pasos (bitácora 026);
+# sin coser, el bus sale partido y el viaje se disputa entre dos tramos.
+fichero = "src/project/tracking.py"
+buscar = '''    cortos = n[n <= RACHA_ALTERNANCIA_MAX].index'''
+reemplazar = '''    cortos = n[n < 0].index'''
+detector = [
+    "tests/test_tracking_fragmentacion.py::test_la_alternancia_del_trayecto_no_parte_la_trayectoria",
+    "tests/test_tracking_fragmentacion.py::test_la_alternancia_del_trayecto_se_corrige_al_sentido_real",
+    "tests/test_etiquetado.py::test_la_alternancia_del_trayecto_no_corta_el_viaje",
+]
+sondas = ["tracking"]
+
+[[mutante]]
+id = "077"
+nombre = "el cosido acepta un A que tiene filas dentro de F"
+capa = "tracking"
+# Dos buses intercalados en una trayectoria, con dos filas por sondeo (línea 31,
+# 20/08, 06:37): A era otro bus que seguía su marcha. Equivalente en d7e9183 y
+# previsto: la red de seguridad de `_coser_alternancias` (nunca dos filas por
+# sondeo) atrapa el mismo caso. Son dos defensas del mismo invariante; se deja
+# para que quitar una se haga sabiendo que la otra la cubre.
+fichero = "src/project/tracking.py"
+buscar = '''            if siguiente[p] != q:'''
+reemplazar = '''            if False:'''
+detector = []
+sondas = ["tracking"]
+
+[[mutante]]
+id = "078"
+nombre = "el cosido admite cualquier rodeo"
+capa = "tracking"
+# Un bus de otro sentido a 600 m, con ida y vuelta dentro de la puerta, se cosía
+# y subía el indicador `ida_vuelta` en real (bitácora 029). Hueco en d7e9183: la
+# flota simulada no produce fragmentos desviados; se construye a mano.
+fichero = "src/project/tracking.py"
+buscar = '''        if rodeo(p, f, q) > RODEO_MAX_M:'''
+reemplazar = '''        if False:'''
+detector = ["tests/test_tracking_fragmentacion.py::test_el_cosido_no_acepta_un_fragmento_desviado"]
+sondas = ["tracking"]
+
+# --------------------------------------------------------------------------- #
+# Features: la fuga de futuro (ADR-007). Un error aquí no lanza nada: da una
+# prueba mejor de lo que es.
+# --------------------------------------------------------------------------- #
+[[mutante]]
+id = "079"
+nombre = "el estado de la línea incluye los pasos en el mismo instante t"
+capa = "features"
+fichero = "src/project/features.py"
+buscar = '''            hi = np.searchsorted(ts, ts, side="left")'''
+reemplazar = '''            hi = np.searchsorted(ts, ts, side="right")'''
+detector = ["tests/test_features.py::test_el_estado_de_la_linea_solo_ve_el_pasado_y_otros_viajes"]
+sondas = []
+
+[[mutante]]
+id = "080"
+nombre = "el bus anterior puede haber pasado en el mismo instante t"
+capa = "features"
+fichero = "src/project/features.py"
+buscar = '''        allow_exact_matches=False,'''
+reemplazar = '''        allow_exact_matches=True,'''
+detector = ["tests/test_features.py::test_el_bus_anterior_es_el_ultimo_que_paso_por_la_parada_objetivo_antes_de_t"]
+sondas = []
+
+[[mutante]]
+id = "081"
+nombre = "el estado de la línea cuenta los pasos del propio viaje"
+capa = "features"
+# El propio viaje ya entra por sus lags; contarlo otra vez en la línea duplica
+# la persistencia en una variable que se lee como «red».
+fichero = "src/project/features.py"
+buscar = '''(["linea", *CLAVE_VIAJE], -1)'''
+reemplazar = '''(["linea", *CLAVE_VIAJE], 0)'''
+detector = ["tests/test_features.py::test_el_estado_de_la_linea_solo_ve_el_pasado_y_otros_viajes"]
+sondas = []
+
+[[mutante]]
+id = "082"
+nombre = "la tabla conserva los diagnósticos de la asignación del viaje"
+capa = "features"
+# `desfase_s` es la mediana del desfase en las primeras paradas del viaje: en la
+# parada 1 o 2 lleva el retraso de paradas futuras.
+fichero = "src/project/features.py"
+buscar = '''FUERA_DE_LA_TABLA = ["desfase_s", "margen_s", "coste_s"]'''
+reemplazar = '''FUERA_DE_LA_TABLA = []'''
+detector = ["tests/test_features.py::test_la_tabla_no_lleva_diagnosticos_que_miran_el_futuro_y_trae_sus_variables"]
+sondas = []
+
+[[mutante]]
+id = "083"
+nombre = "la flota cuenta los tramos que acaban justo en t"
+capa = "features"
+fichero = "src/project/features.py"
+buscar = '''        hi = np.searchsorted(tf, t[idx], side="left")'''
+reemplazar = '''        hi = np.searchsorted(tf, t[idx], side="right")'''
+detector = ["tests/test_features.py::test_el_tramo_aguas_abajo_lo_miden_otros_buses_antes_de_t"]
+sondas = []
+
+[[mutante]]
+id = "084"
+nombre = "la flota usa la media y no la mediana"
+capa = "features"
+fichero = "src/project/features.py"
+buscar = '''                mediana[fila] = np.median(v[a:b])'''
+reemplazar = '''                mediana[fila] = np.mean(v[a:b])'''
+detector = ["tests/test_features.py::test_el_tramo_aguas_abajo_lo_miden_otros_buses_antes_de_t"]
+sondas = []
+
+[[mutante]]
+id = "085"
+nombre = "la flota estima con un solo bus"
+capa = "features"
+fichero = "src/project/features.py"
+buscar = '''            if b - a >= soporte_min:'''
+reemplazar = '''            if b - a >= 1:'''
+detector = ["tests/test_features.py::test_el_tramo_sin_soporte_suficiente_no_se_estima"]
+sondas = []
+
+[[mutante]]
+id = "086"
+nombre = "la flota solo cuenta la propia línea"
+capa = "features"
+fichero = "src/project/features.py"
+buscar = '''groupby(["stop_id", "_stop_objetivo"], sort=False)'''
+reemplazar = '''groupby(["linea", "stop_id", "_stop_objetivo"], sort=False)'''
+detector = ["tests/test_features.py::test_el_tramo_aguas_abajo_lo_miden_otros_buses_antes_de_t"]
+sondas = []
+
+[[mutante]]
+id = "087"
+nombre = "el horario se mide desde la medianoche local y no desde mediodía menos 12 h"
+capa = "etiquetado"
+trampa = "015"
+# Idéntico todos los días menos los dos de cambio de hora, en que desplaza el
+# horario entero una hora: en octubre el bus casa con el viaje de una hora después.
+fichero = "src/project/etiquetado.py"
+buscar = '''    return mediodia - pd.Timedelta(hours=12)'''
+reemplazar = '''    return mediodia.normalize()'''
+detector = ["tests/test_etiquetado.py::test_el_dia_del_cambio_de_hora_el_horario_va_con_el_reloj_de_la_calle"]
+sondas = []
+
+[[mutante]]
+id = "088"
+nombre = "el soporte de una línea no exige días distintos"
+capa = "features"
+# Cien viajes de un solo día pasan por una línea bien observada.
+fichero = "src/project/features.py"
+buscar = '''        & (s["dias"] >= min_dias)'''
+reemplazar = '''        & (s["dias"] >= 1)'''
+detector = ["tests/test_features.py::test_el_soporte_de_una_linea_se_cuenta_en_viajes_y_dias"]
+sondas = []
+
+[[mutante]]
+id = "089"
+nombre = "el soporte de una línea se cuenta en filas y no en viajes"
+capa = "features"
+# Las paradas de un viaje están correlacionadas: contar filas infla el soporte
+# unas veinte veces.
+fichero = "src/project/features.py"
+buscar = '''        return t.drop_duplicates(["linea", *CLAVE_VIAJE]).groupby("linea").size()'''
+reemplazar = '''        return t.groupby("linea").size()'''
+detector = ["tests/test_features.py::test_el_soporte_de_una_linea_se_cuenta_en_viajes_y_dias"]
+sondas = []
+
+[[mutante]]
+id = "090"
+nombre = "el soporte va a las métricas sin convertir a entero"
+capa = "features"
+# Un `int64` de numpy no es serializable: `metrics/features.json` no se escribe.
+fichero = "src/project/features.py"
+buscar = '''            "viajes": int(soporte.at[linea, "viajes"]),'''
+reemplazar = '''            "viajes": soporte.at[linea, "viajes"],'''
+detector = ["tests/test_features.py::test_los_baselines_traen_el_soporte_y_los_grupos"]
+sondas = []
+
+[[mutante]]
+id = "091"
+nombre = "el predictor lejano del medidor de soporte es la propia persistencia"
+capa = "features"
+# La diferencia sale cero por construcción y el intervalo publicado, estrecho
+# (bitácora 036).
+fichero = "src/project/analysis/medir_soporte.py"
+buscar = '''        dif_lejos=(0.5 * r - y).abs() - (r - y).abs(),'''
+reemplazar = '''        dif_lejos=(1.0 * r - y).abs() - (r - y).abs(),'''
+detector = ["tests/test_medir_soporte.py::test_los_predictores_sustitutos_estan_definidos_en_todas_las_filas"]
+sondas = []
+
+[[mutante]]
+id = "092"
+nombre = "prepare escribe cada día con las columnas que traiga"
+capa = "pipeline"
+# El día excluido o sin horario no pasa por el map-matching: sin el relleno
+# pierde `trip_id`, `shape_id`, `abscisa_m`... y DuckDB falla al leer el glob
+# (issue #2).
+fichero = "src/project/prepare.py"
+buscar = '''        if c not in df:
+            df[c] = pd.Series(None, index=df.index, dtype="object")'''
+reemplazar = '''        if c not in df:
+            esquema = esquema.remove(esquema.get_field_index(c))'''
+detector = ["tests/test_etiquetado.py::test_un_dia_excluido_se_escribe_con_el_mismo_esquema"]
+sondas = []
+
+[[mutante]]
+id = "093"
+nombre = "la cola de la asignación se estima sin corregir el truncamiento"
+capa = "analysis"
+# Sin restar los viajes cuyo umbral queda por debajo, Lynden-Bell es la
+# distribución empírica: la cola sale corta y la cota de malas asignaciones,
+# también.
+fichero = "src/project/analysis/medir_asignacion.py"
+buscar = '''    r = np.searchsorted(t, t, side="right") - np.searchsorted(np.sort(c), t)'''
+reemplazar = '''    r = np.searchsorted(t, t, side="right")'''
+detector = ["tests/test_medir_asignacion.py::test_la_cola_truncada_recupera_la_distribucion"]
+sondas = []
+
+[[mutante]]
+id = "094"
+nombre = "la estimación calibrada es la cota bruta"
+capa = "analysis"
+# La bruta cuenta otra vez como adelanto al bus mal asignado: con cola gruesa
+# dobla la verdad.
+fichero = "src/project/analysis/medir_asignacion.py"
+buscar = '''    return mal, mal * rechazos_obs / rech if rech else float("nan"), rech'''
+reemplazar = '''    return mal, mal, rech'''
+detector = ["tests/test_medir_asignacion.py::test_la_cota_acota_y_la_calibrada_recupera_lo_que_no_se_ve"]
+sondas = []
+
+[[mutante]]
+id = "095"
+nombre = "cada viaje asignado cuenta por uno, sin la probabilidad inversa"
+capa = "analysis"
+# Los viajes de intervalo corto se ven menos (más se rechazan o se pliegan): sin
+# el peso, la cota olvida justo los que más fallan.
+fichero = "src/project/analysis/medir_asignacion.py"
+buscar = '''        peso=1 / np.clip(bien, 0.05, None),'''
+reemplazar = '''        peso=1.0,'''
+detector = ["tests/test_medir_asignacion.py::test_la_cota_acota_y_la_calibrada_recupera_lo_que_no_se_ve"]
+sondas = []
+
+[[mutante]]
+id = "096"
+nombre = "el sesgo del tramo cuenta los días anteriores por fecha, no por hora de fin"
+capa = "features"
+# El nocturno de la víspera acaba el tramo ya dentro del día: con el corte por
+# fecha ve el futuro unos minutos.
+fichero = "src/project/features.py"
+buscar = '''        antes = hecho & (p["_td_fin"] < p["_td"].iloc[filas].min())'''
+reemplazar = '''        antes = hecho & (p["fecha_servicio"] < p["fecha_servicio"].iloc[filas[0]])'''
+detector = ["tests/test_features.py::test_el_sesgo_del_tramo_solo_ve_lo_acabado_antes_del_dia"]
+sondas = []
+
+[[mutante]]
+id = "097"
+nombre = "el sesgo del tramo cuenta lo acabado antes del final del día"
+capa = "features"
+# Mete el propio día, también lo posterior a t: fuga.
+fichero = "src/project/features.py"
+buscar = '''        antes = hecho & (p["_td_fin"] < p["_td"].iloc[filas].min())'''
+reemplazar = '''        antes = hecho & (p["_td_fin"] < p["_td"].iloc[filas].max())'''
+detector = ["tests/test_features.py::test_el_sesgo_del_tramo_solo_ve_lo_acabado_antes_del_dia"]
+sondas = []
+
+[[mutante]]
+id = "098"
+nombre = "el sesgo del tramo mezcla versiones del horario"
+capa = "features"
+# El sesgo es del horario: el de agosto no es el de septiembre (26,48 s frente a
+# 26,96 s de la persistencia corregida, bitácora 039).
+fichero = "src/project/features.py"
+buscar = '''CLAVE_TRAMO = ["feed_version", "linea", "stop_id", "_stop_objetivo"]'''
+reemplazar = '''CLAVE_TRAMO = ["linea", "stop_id", "_stop_objetivo"]'''
+detector = ["tests/test_features.py::test_el_sesgo_del_tramo_solo_ve_lo_acabado_antes_del_dia"]
+sondas = []
+
+[[mutante]]
+id = "099"
+nombre = "linea pasa a categórica con las categorías que vea cada tabla"
+capa = "features"
+# La misma línea, otro código en la prueba: un modelo que recibe los códigos lee
+# otra línea sin error. XGBoost 3.2 con pandas recodifica por valor (bitácora 040).
+fichero = "src/project/features.py"
+buscar = '''        x["linea"] = pd.Categorical(x["linea"].astype(str), categories=categorias)'''
+reemplazar = '''        x["linea"] = x["linea"].astype(str).astype("category")'''
+detector = ["tests/test_features.py::test_las_categorias_de_linea_se_fijan_con_el_entrenamiento"]
+sondas = []
+
+[[mutante]]
+id = "100"
+nombre = "el tercer baseline es la persistencia"
+capa = "features"
+# El listón del tráfico baja a 36,8 s: cualquier modelo que aprenda el sesgo del
+# horario parecería aportar.
+fichero = "src/project/features.py"
+buscar = '''        "persistencia_tramo": t["retraso_s"] + t["tramo_sesgo_s"].fillna(0.0),'''
+reemplazar = '''        "persistencia_tramo": t["retraso_s"],'''
+detector = ["tests/test_features.py::test_los_baselines_traen_el_soporte_y_los_grupos"]
+sondas = []
+
+[[mutante]]
+id = "101"
+nombre = "train escribe sus columnas y deja fuera las de la flota"
+capa = "modelo"
+# El modelo entrena sin la flota como sensor y nada falla: la tabla las trae,
+# pero no las mira (train/serve skew).
+fichero = "src/project/train.py"
+buscar = '''        features.ventanas_flota(cfg),
+        trafico=cfg["incluir_trafico"],'''
+reemplazar = '''        (),
+        trafico=cfg["incluir_trafico"],'''
+detector = ["tests/test_modelo.py::test_el_modelo_ve_exactamente_las_variables_de_features"]
+sondas = []
+
+[[mutante]]
+id = "102"
+nombre = "la validación de la parada temprana son los primeros días"
+capa = "modelo"
+# Los árboles se eligen con agosto, el periodo más lejano de la prueba.
+fichero = "src/project/train.py"
+buscar = '''    val = train["fecha_servicio"] >= corte'''
+reemplazar = '''    val = train["fecha_servicio"] < np.sort(train["fecha_servicio"].unique())[dias]'''
+detector = ["tests/test_modelo.py::test_la_validacion_son_los_ultimos_dias_del_entrenamiento"]
+sondas = []
+
+[[mutante]]
+id = "103"
+nombre = "el modelo guardado no se reajusta con los días de validación"
+capa = "modelo"
+# Pierde 3 de los 7 días lectivos del entrenamiento, los más cercanos a la prueba.
+fichero = "src/project/train.py"
+buscar = '''        features.matriz(train, variables, categorias),
+        _y(train, objetivo, params["residuo"]),'''
+reemplazar = '''        features.matriz(ajuste, variables, categorias),
+        _y(ajuste, objetivo, params["residuo"]),'''
+detector = ["tests/test_modelo.py::test_el_modelo_final_se_reajusta_con_los_dias_de_validacion"]
+sondas = []
+
+[[mutante]]
+id = "104"
+nombre = "predict recalcula las categorías de linea con la tabla que recibe"
+capa = "modelo"
+# XGBoost 3.2 recodifica por valor las líneas que vio, pero una que no vio la
+# rechaza con error: la línea 8 de la prueba tira la evaluación (bitácora 040).
+fichero = "src/project/predict.py"
+# La segunda línea la ata a `predecir`: `probabilidad` y `contribuciones`
+# montan la matriz con la misma llamada (issue #11).
+buscar = '''    x = features.matriz(tabla, artefacto["columnas"], artefacto["categorias"])
+    pred = pd.Series(artefacto["modelo"].predict(x), index=tabla.index)'''
+reemplazar = '''    x = features.matriz(tabla, artefacto["columnas"], features.categorias_linea(tabla))
+    pred = pd.Series(artefacto["modelo"].predict(x), index=tabla.index)'''
+detector = ["tests/test_modelo.py::test_predict_reutiliza_las_categorias_guardadas_con_el_modelo"]
+sondas = []
+
+[[mutante]]
+id = "105"
+nombre = "el intervalo de la diferencia remuestrea filas"
+capa = "modelo"
+# Las paradas de un viaje están correlacionadas: el intervalo sale varias veces
+# más estrecho y declara mejoras que no lo son (ADR-018).
+fichero = "src/project/evaluate.py"
+buscar = '''        .groupby(viaje)'''
+reemplazar = '''        .groupby(np.arange(len(viaje)))'''
+detector = ["tests/test_modelo.py::test_el_intervalo_remuestrea_viajes_y_no_filas"]
+sondas = []
+
+[[mutante]]
+id = "106"
+nombre = "el intervalo de paso cuenta las llegadas a la cabecera"
+capa = "modelo"
+# Los finales del otro sentido parten el intervalo: el 92 % de los viajes caía en
+# la banda de 8 min o menos (bitácora 038).
+fichero = "src/project/evaluate.py"
+buscar = '''    pv = pv[pv["stop_sequence"] < ultima]'''
+reemplazar = '''    pv = pv[pv["stop_sequence"] <= ultima]'''
+detector = ["tests/test_modelo.py::test_el_intervalo_de_paso_es_el_de_los_que_salen_de_la_cabecera"]
+sondas = []
+
+[[mutante]]
+id = "107"
+nombre = "el GTFS se guarda en cada comprobación aunque no haya cambiado"
+capa = "persistencia"
+# Cuatro copias al día de un zip de 7 MB, y ninguna señal de cuándo publicó la
+# EMT una versión nueva.
+fichero = "src/project/ingest/sources.py"
+buscar = '''    if any(base.glob(f"date=*/{sha1[:12]}_*.zip")):'''
+reemplazar = '''    if False:'''
+detector = ["tests/test_persistencia.py::test_cada_version_del_gtfs_se_guarda_una_vez_y_fuera_del_etiquetado"]
+sondas = []
+
+[[mutante]]
+id = "108"
+nombre = "el GTFS capturado va al directorio del que el etiquetado elige horario"
+capa = "persistencia"
+# Una versión posterior pasaría a mandar sin revisarla: la del 05/10 deja sin
+# etiquetar la línea 13 en media prueba (bitácora 042).
+fichero = "src/project/ingest/sources.py"
+buscar = '''    base = root / "raw" / f"source={GTFS_FUENTE}"'''
+reemplazar = '''    base = root / "raw" / "gtfs"'''
+detector = ["tests/test_persistencia.py::test_cada_version_del_gtfs_se_guarda_una_vez_y_fuera_del_etiquetado"]
+sondas = []
+
+[[mutante]]
+id = "109"
+nombre = "se guarda como GTFS un zip sin horario"
+capa = "persistencia"
+# Un zip sin stop_times.txt pasaría por una versión y ocuparía su sha1.
+fichero = "src/project/ingest/sources.py"
+buscar = '''    if "stop_times.txt" not in nombres:'''
+reemplazar = '''    if False:'''
+detector = ["tests/test_persistencia.py::test_lo_que_no_es_un_gtfs_no_se_guarda"]
+sondas = []
+
+[[mutante]]
+id = "110"
+nombre = "predict devuelve el residuo de un modelo de residuo"
+capa = "modelo"
+# Predice cuánto se aparta de la persistencia y lo da como retraso: el error es
+# del orden de retraso_s y nada lo delata (ADR-021).
+fichero = "src/project/predict.py"
+buscar = '''    return pred + tabla["retraso_s"] if artefacto["residuo"] else pred'''
+reemplazar = '''    return pred'''
+detector = ["tests/test_modelo.py::test_el_modelo_de_residuo_predice_el_retraso_y_no_el_residuo"]
+sondas = []
+
+[[mutante]]
+id = "111"
+nombre = "tramo_sesgo_soporte vuelve a las variables del modelo"
+capa = "features"
+# Crece con el calendario: mediana 276 en entrenamiento y 768 en la prueba, que
+# el árbol ve fuera de rango (bitácora 041).
+fichero = "src/project/features.py"
+buscar = '''        "tramo_sesgo_s",
+        "hora",'''
+reemplazar = '''        "tramo_sesgo_s",
+        "tramo_sesgo_soporte",
+        "hora",'''
+detector = ["tests/test_features.py::test_el_sesgo_del_tramo_solo_ve_lo_acabado_antes_del_dia"]
+sondas = []
+
+[[mutante]]
+id = "112"
+nombre = "la elección del brazo ignora el empate con los más simples"
+capa = "modelo"
+# Gana siempre el de menor MAE aunque no se distinga de uno más simple: la regla
+# escrita antes de entrenar (ADR-021) dejaría de aplicarse.
+fichero = "src/project/analysis/elegir_brazo.py"
+buscar = '''    return min([mejor, *empatan], key=lambda b: (b["cambios"], b["mae_s"]))'''
+reemplazar = '''    return mejor'''
+detector = ["tests/test_modelo.py::test_si_no_se_distingue_gana_el_de_menos_cambios_y_entre_iguales_el_mae"]
+sondas = []
+
+[[mutante]]
+id = "113"
+nombre = "el intervalo por días remuestrea viajes"
+capa = "modelo"
+# Se informaría dos veces el mismo suelo y se perdería lo que cambia de un día a
+# otro, que es lo que el ADR-018 declara como límite conocido.
+fichero = "src/project/evaluate.py"
+buscar = '''        r["modelo_menos_remuestreando_dias"] = frente_a(t["fecha_servicio"])'''
+reemplazar = '''        r["modelo_menos_remuestreando_dias"] = frente_a(t["_viaje"])'''
+detector = ["tests/test_modelo.py::test_el_intervalo_por_dias_recoge_lo_que_cambia_de_un_dia_a_otro"]
+sondas = []
+
+[[mutante]]
+id = "114"
+nombre = "las ventanas de la línea miran cuándo ocurrió el paso, no cuándo llegó"
+capa = "features"
+# Ven pasos que aún no habían llegado: la cifra sale mejor que en tiempo real,
+# sin error (trampa 017).
+fichero = "src/project/features.py"
+buscar = '''    t = p["_td"].to_numpy()
+    r = p["retraso_s"].to_numpy()'''
+reemplazar = '''    t = p["_t"].to_numpy()
+    r = p["retraso_s"].to_numpy()'''
+detector = ["tests/test_features.py::test_la_ventana_de_la_linea_solo_cuenta_lo_que_ya_habia_llegado"]
+sondas = []
+
+[[mutante]]
+id = "115"
+nombre = "la flota del tramo cuenta a quien acabó el tramo aunque aún no se supiera"
+capa = "features"
+fichero = "src/project/features.py"
+buscar = '''    t = p["_td"].to_numpy()  # el ahora de la fila
+    t_fin = p["_td_fin"].to_numpy()  # cuándo se supo que el otro acabó el tramo'''
+reemplazar = '''    t = p["_t"].to_numpy()  # el ahora de la fila
+    t_fin = p["_t_fin"].to_numpy()  # cuándo se supo que el otro acabó el tramo'''
+detector = ["tests/test_features.py::test_el_tramo_solo_lo_miden_los_que_se_sabe_que_lo_acabaron"]
+sondas = []
+
+[[mutante]]
+id = "116"
+nombre = "el bus anterior se elige por cuándo pasó, no por cuándo se supo"
+capa = "features"
+fichero = "src/project/features.py"
+buscar = '''                "_td": "_td_prev",
+                "_t": "_t_prev",'''
+reemplazar = '''                "_t": "_td_prev",
+                "_td": "_t_prev",'''
+detector = ["tests/test_features.py::test_el_bus_anterior_es_el_ultimo_que_se_sabe_que_paso"]
+sondas = []
+
+[[mutante]]
+id = "117"
+nombre = "el paso se da por sabido con la posición de antes del cruce"
+capa = "features"
+# Una posición justo en t_obs es la anterior al cruce: con ella aún no se sabe
+# que el bus salió de la parada.
+fichero = "src/project/features.py"
+buscar = '''direction="forward", allow_exact_matches=False'''
+reemplazar = '''direction="forward", allow_exact_matches=True'''
+detector = ["tests/test_features.py::test_el_paso_se_sabe_cuando_llega_la_ultima_posicion_que_usa_cruces"]
+sondas = []
+
+[[mutante]]
+id = "118"
+nombre = "el sesgo del día cuenta lo que acabó antes aunque se supiera después"
+capa = "features"
+fichero = "src/project/features.py"
+buscar = '''        antes = hecho & (p["_td_fin"] < p["_td"].iloc[filas].min())'''
+reemplazar = '''        antes = hecho & (p["_t_fin"] < p["_t"].iloc[filas].min())'''
+detector = ["tests/test_features.py::test_el_sesgo_del_dia_solo_cuenta_lo_que_se_sabia_al_empezarlo"]
+sondas = []
+
+[[mutante]]
+id = "119"
+nombre = "el horizonte útil se mide desde que ocurrió el paso"
+capa = "features"
+# Es el horizonte nominal: oculta el 11-13 % de filas que llegan tarde.
+fichero = "src/project/features.py"
+buscar = '''    p["horizonte_util_s"] = (p["_t_fin"] - p["_td"]) / 1e9'''
+reemplazar = '''    p["horizonte_util_s"] = (p["_t_fin"] - p["_t"]) / 1e9'''
+detector = ["tests/test_features.py::test_el_horizonte_util_es_lo_que_queda_cuando_se_sabe_el_paso"]
+sondas = []
+
+[[mutante]]
+id = "120"
+nombre = "el paso se da por sabido con k1 aunque cruces use también k1+1"
+capa = "features"
+trampa = "017"
+# La velocidad del cruce usa la posición siguiente: sin ella no hay paso. Con
+# k1, el retardo sale 30 s corto y el horizonte, otro tanto de largo.
+fichero = "src/project/features.py"
+buscar = '''    llega2 = tras["_llega2"].where(usa_siguiente)'''
+reemplazar = '''    llega2 = tras["_llega"].where(usa_siguiente)'''
+detector = ["tests/test_features.py::test_el_paso_se_sabe_cuando_llega_la_ultima_posicion_que_usa_cruces", "tests/test_features.py::test_t_disp_no_es_anterior_a_ninguna_posicion_que_usa_cruces_de_verdad"]
+sondas = []
+
+[[mutante]]
+id = "121"
+nombre = "el retraso de las primeras paradas se da por sabido antes de asignar el viaje"
+capa = "features"
+# Ahí estaba más de la mitad de la mejora de la v2 (−23 s en el primer paso).
+fichero = "src/project/features.py"
+buscar = '''    t = r["_paso"].where(r["_paso"] >= r["_ref"], r["_ref"])'''
+reemplazar = '''    t = r["_paso"]'''
+detector = ["tests/test_features.py::test_el_retraso_de_las_primeras_paradas_se_sabe_al_asignar_el_viaje"]
+sondas = []
+
+[[mutante]]
+id = "122"
+nombre = "el horizonte previsto mira el paso siguiente real"
+capa = "features"
+# Estratificar o filtrar por el resultado: no es una antelación.
+fichero = "src/project/features.py"
+buscar = '''        p["t_prog_hasta_objetivo_s"] - (p["_td"] - p["_t"]) / 1e9'''
+reemplazar = '''        (p["_t_fin"] - p["_td"]) / 1e9'''
+detector = ["tests/test_features.py::test_el_horizonte_previsto_solo_usa_lo_que_se_sabe_al_predecir"]
+sondas = []
+
+[[mutante]]
+id = "123"
+nombre = "la población incluye el nowcast"
+capa = "features"
+# Es el test que separa las dos condiciones de la población (31875ba).
+fichero = "src/project/features.py"
+buscar = '''    return (tabla["horizonte_previsto_s"] > 0) & tabla["ultimo_conocido"]'''
+reemplazar = '''    return tabla["horizonte_previsto_s"].notna() & tabla["ultimo_conocido"]'''
+detector = ["tests/test_features.py::test_solo_cuenta_el_ultimo_paso_conocido_del_viaje"]
+sondas = []
+
+[[mutante]]
+id = "124"
+nombre = "con k1+1 manda su llegada aunque k1 llegara después"
+capa = "features"
+# Una posición atrasada llega en un sondeo posterior (trampa 013): el paso se
+# daría por sabido antes de tener las dos.
+fichero = "src/project/features.py"
+buscar = '''    llega = tras["_llega"].where(llega2.isna() | (tras["_llega"] >= llega2), llega2)'''
+reemplazar = '''    llega = llega2.fillna(tras["_llega"])'''
+detector = ["tests/test_features.py::test_si_k1_mas_1_llego_antes_que_k1_manda_la_llegada_mas_tardia"]
+sondas = []
+
+[[mutante]]
+id = "125"
+nombre = "el objetivo es el siguiente paso observado aunque se salte paradas"
+capa = "features"
+# La fila sabría de un hueco que aún no ha ocurrido: entra en el horario y la
+# distancia hasta el objetivo, y en el horizonte previsto.
+fichero = "src/project/features.py"
+buscar = '''        return objetivo_de[col]'''
+reemplazar = '''        return g[col].shift(-horizonte)'''
+detector = ["tests/test_features.py::test_el_objetivo_es_la_parada_siguiente_del_horario_no_el_siguiente_paso_visto", "tests/test_features.py::test_el_objetivo_a_h_paradas_no_exige_haber_visto_las_intermedias"]
+sondas = []
+
+[[mutante]]
+id = "126"
+nombre = "todos los horizontes escriben en las rutas del de params"
+capa = "pipeline"
+# El barrido pisaría la tabla, el modelo y las métricas del horizonte 1, que es
+# lo que cita la bitácora.
+fichero = "src/project/features.py"
+buscar = '''    if horizonte is None:'''
+reemplazar = '''    if True:'''
+detector = ["tests/test_features.py::test_cada_horizonte_escribe_en_su_sitio_y_el_de_params_en_el_de_siempre"]
+sondas = []
+
+[[mutante]]
+id = "127"
+nombre = "la disponibilidad se pega a los pasos por posición de fila"
+capa = "features"
+# Trampa 012: el stage no escribe en el orden de `pasos`.
+fichero = "src/project/features.py"
+buscar = '''    r = clave(pasos).merge(
+        clave(disponibilidad)[[*CLAVE_PASO, "t_disp_utc"]],
+        on=CLAVE_PASO,
+        how="left",
+        validate="many_to_one",
+    )'''
+reemplazar = '''    r = clave(pasos).assign(t_disp_utc=disponibilidad["t_disp_utc"].to_numpy()[: len(pasos)])'''
+detector = ["tests/test_features.py::test_la_disponibilidad_se_une_a_los_pasos_por_clave_y_no_por_posicion"]
+sondas = []
+
+[[mutante]]
+id = "128"
+nombre = "un paso que se sabe a la vez que el siguiente cuenta como último conocido"
+capa = "features"
+# Las paradas que esperan a la asignación y los pasos del mismo sondeo vuelven a
+# la población: la persistencia usa un dato viejo y la ganancia se infla.
+fichero = "src/project/features.py"
+buscar = '''    p["ultimo_conocido"] = siguiente.isna() | (p["_td"] < siguiente)'''
+reemplazar = '''    p["ultimo_conocido"] = siguiente.isna() | (p["_td"] <= siguiente)'''
+detector = ["tests/test_features.py::test_solo_cuenta_el_ultimo_paso_conocido_del_viaje"]
+sondas = []
+
+[[mutante]]
+id = "129"
+nombre = "la población no exige el último paso conocido"
+capa = "features"
+fichero = "src/project/features.py"
+buscar = '''    return (tabla["horizonte_previsto_s"] > 0) & tabla["ultimo_conocido"]'''
+reemplazar = '''    return tabla["horizonte_previsto_s"] > 0'''
+detector = ["tests/test_features.py::test_solo_cuenta_el_ultimo_paso_conocido_del_viaje"]
+sondas = []
+
+[[mutante]]
+id = "130"
+nombre = "el bus anterior admite el paso que se sabe a la vez que la fila"
+capa = "features"
+# Con h > 1 es el propio paso objetivo del viaje: fuga directa de la etiqueta.
+fichero = "src/project/features.py"
+buscar = '''        direction="backward",
+        allow_exact_matches=False,'''
+reemplazar = '''        direction="backward",
+        allow_exact_matches=True,'''
+detector = ["tests/test_features.py::test_con_h_2_el_bus_anterior_no_es_el_propio_paso_objetivo"]
+sondas = []
+
+[[mutante]]
+id = "131"
+nombre = "la flota del tramo admite lo que acabó justo en el ahora"
+capa = "features"
+# Con h > 1 entra el tramo del propio viaje, que se sabe a la vez que la fila.
+fichero = "src/project/features.py"
+buscar = '''        hi = np.searchsorted(tf, t[idx], side="left")'''
+reemplazar = '''        hi = np.searchsorted(tf, t[idx], side="right")'''
+detector = ["tests/test_features.py::test_con_h_2_la_flota_del_tramo_no_ve_el_tramo_del_propio_viaje"]
+sondas = []
+
+[[mutante]]
+id = "132"
+nombre = "el tráfico usa el sondeo que llega justo en el ahora"
+capa = "features"
+# Trampa 017: lo que llega en t_disp todavía no está.
+fichero = "src/project/trafico.py"
+buscar = '''    k = np.searchsorted(tiempos, td, side="left") - 1'''
+reemplazar = '''    k = np.searchsorted(tiempos, td, side="right") - 1'''
+detector = ["tests/test_trafico.py::test_la_congestion_es_la_del_ultimo_sondeo_llegado_antes_del_ahora"]
+sondas = []
+
+[[mutante]]
+id = "133"
+nombre = "cortado y fallo del servicio cuentan como tráfico fluido"
+capa = "features"
+# Siete vías cerradas de forma permanente y un fallo de toda la capa pasarían
+# por «sin congestión» (bitácoras 005 y 031).
+fichero = "src/project/trafico.py"
+buscar = '''        np.where(e["estado"].isin(FLUIDO), 0.0, np.nan),'''
+reemplazar = '''        0.0,'''
+detector = ["tests/test_trafico.py::test_cortado_y_fallo_del_servicio_no_son_observaciones"]
+sondas = []
+
+[[mutante]]
+id = "134"
+nombre = "un sondeo de horas antes sigue valiendo como estado del tráfico"
+capa = "features"
+# La captura de la 192 tiene huecos de hasta 14 h (22-24/09).
+fichero = "src/project/trafico.py"
+buscar = '''    vigente = (k >= 0) & (edad <= edad_max_s)'''
+reemplazar = '''    vigente = k >= 0'''
+detector = ["tests/test_trafico.py::test_sin_sondeo_reciente_o_sin_sensor_no_hay_congestion"]
+sondas = []
+
+[[mutante]]
+id = "135"
+nombre = "un tramo que cruza la ruta cuenta como recorrerla"
+capa = "features"
+fichero = "src/project/trafico.py"
+buscar = '''        if hi - lo >= largo_min:'''
+reemplazar = '''        if True:'''
+detector = ["tests/test_trafico.py::test_un_tramo_corto_o_que_cruza_no_cubre"]
+sondas = []
+
+[[mutante]]
+id = "136"
+nombre = "el modelo ve el tráfico aunque incluir_trafico esté apagado"
+capa = "modelo"
+# La v2 dejaría de ser la v2 sin tráfico, y la comparación del ADR-024 no
+# compararía nada.
+fichero = "src/project/train.py"
+buscar = '''        trafico=cfg["incluir_trafico"],'''
+reemplazar = '''        trafico=True,'''
+detector = ["tests/test_modelo.py::test_el_modelo_ve_exactamente_las_variables_de_features"]
+sondas = []
+
+
+[[mutante]]
+id = "137"
+nombre = "la prueba no tiene tope: entra lo que traiga pull_data.sh después del 19/10"
+capa = "features"
+fichero = "src/project/features.py"
+buscar = '''    prueba = (dia >= pd.Timestamp(test_desde)) & (dia <= pd.Timestamp(test_hasta))'''
+reemplazar = '''    prueba = dia >= pd.Timestamp(test_desde)'''
+detector = ["tests/test_features.py::test_el_split_deja_fuera_los_dias_partidos_y_lo_posterior_a_la_prueba"]
+sondas = []
+
+[[mutante]]
+id = "138"
+nombre = "el entrenamiento llega hasta la prueba: el 06/10 parcial mueve la validación"
+capa = "features"
+fichero = "src/project/features.py"
+buscar = '''    train = dia <= pd.Timestamp(train_hasta)'''
+reemplazar = '''    train = dia < pd.Timestamp(test_desde)'''
+detector = ["tests/test_features.py::test_el_split_deja_fuera_los_dias_partidos_y_lo_posterior_a_la_prueba"]
+sondas = []
+
+[[mutante]]
+id = "139"
+nombre = "el estrato con sensor admite el 75 % justo"
+capa = "modelo"
+# La primaria se fijó con «más del 75 %» antes de ver la prueba (ADR-024).
+fichero = "src/project/evaluate.py"
+buscar = '''COBERTURA = [-np.inf, 0, 0.25, 0.5, 0.75, np.inf]'''
+reemplazar = '''COBERTURA = [-np.inf, 0, 0.25, 0.5, 0.7, np.inf]'''
+detector = ["tests/test_modelo.py::test_la_comparacion_del_trafico_separa_los_estratos_del_adr_024"]
+sondas = []
+
+[[mutante]]
+id = "140"
+nombre = "la comparación del tráfico cuenta filas que ya no llegan a tiempo"
+capa = "modelo"
+fichero = "src/project/evaluate.py"
+buscar = '''    t = estratos_trafico(t[features.poblacion(t)])'''
+reemplazar = '''    t = estratos_trafico(t)'''
+detector = ["tests/test_modelo.py::test_la_comparacion_del_trafico_separa_los_estratos_del_adr_024"]
+sondas = []
+
+[[mutante]]
+id = "141"
+nombre = "la comparación acepta dos modelos cruzados o de entrenamientos distintos"
+capa = "modelo"
+# Cruzados, la primaria cambia de signo sin ningún error.
+fichero = "src/project/evaluate.py"
+buscar = '''        raise ValueError(
+            "los modelos con y sin tráfico no son la misma pareja (ADR-024)"
+        )'''
+reemplazar = '''        pass'''
+detector = ["tests/test_modelo.py::test_la_pareja_del_trafico_es_el_mismo_modelo_salvo_la_capa_192"]
+sondas = []
+
+[[mutante]]
+id = "142"
+nombre = "el modelo con tráfico se guarda encima del de sin tráfico"
+capa = "modelo"
+fichero = "src/project/features.py"
+buscar = '''            "modelo_trafico": modelo.with_name(con_trafico),'''
+reemplazar = '''            "modelo_trafico": modelo,'''
+detector = ["tests/test_modelo.py::test_el_modelo_con_trafico_no_pisa_al_de_sin_trafico"]
+sondas = []
+
+[[mutante]]
+id = "143"
+nombre = "la comparación acepta que el modelo sin tráfico también lleve la capa 192"
+capa = "modelo"
+# Con incluir_trafico a true, los dos modelos son el mismo y la primaria da 0 sin error.
+fichero = "src/project/evaluate.py"
+buscar = '''        and not trafico & set(sin["columnas"])'''
+reemplazar = '''        and True'''
+detector = ["tests/test_modelo.py::test_la_pareja_del_trafico_es_el_mismo_modelo_salvo_la_capa_192"]
+sondas = []
+
+[[mutante]]
+id = "144"
+nombre = "curar escribe sus métricas sin las cuentas de ninguna fuente"
+capa = "persistencia"
+# El fichero existe y DVC lo da por bueno: el primer eslabón del ciclo de vida
+# del dato queda vacío sin error.
+fichero = "src/project/ingest/reprocesar.py"
+buscar = '''        r = cuentas[s] = reprocesar(data, s, dry)'''
+reemplazar = '''        r = reprocesar(data, s, dry)'''
+detector = ["tests/test_persistencia.py::test_reprocesar_deja_sus_cuentas_en_un_fichero"]
+sondas = []
+
+[[mutante]]
+id = "145"
+nombre = "redactar deja vacío el hueco que no tiene cifra"
+capa = "dashboard"
+fichero = "src/project/analysis/dashboard_ingesta/paradas.py"
+buscar = '''    return plantilla.format_map(cifras)'''
+reemplazar = '''    return re.sub(r"\{(\w+)\}", lambda m: cifras.get(m.group(1), ""), plantilla)'''
+detector = ["tests/test_dashboard.py::test_un_hueco_sin_cifra_no_se_publica_vacio"]
+sondas = []
+
+[[mutante]]
+id = "146"
+nombre = "el cotejo da por buena cualquier cifra"
+capa = "dashboard"
+fichero = "src/project/analysis/dashboard_ingesta/paradas.py"
+buscar = '''    if fallos:
+        raise CotejoError("; ".join(fallos))'''
+reemplazar = '''    if False:
+        raise CotejoError("; ".join(fallos))'''
+detector = ["tests/test_dashboard.py::test_el_cotejo_para_si_la_cifra_no_cuadra_con_su_ficha"]
+sondas = []
+
+[[mutante]]
+id = "147"
+nombre = "la prueba llega a la página sin las claves que necesita"
+capa = "dashboard"
+fichero = "src/project/analysis/dashboard_ingesta/paradas.py"
+buscar = '''    falta = CLAVES[prueba["tipo"]] - set(prueba)'''
+reemplazar = '''    falta = set()'''
+detector = ["tests/test_dashboard.py::test_la_prueba_cumple_el_contrato_de_la_pagina"]
+sondas = []
+
+[[mutante]]
+id = "151"
+nombre = "una anotación fuera del rango de la serie se acepta"
+capa = "dashboard"
+fichero = "src/project/analysis/dashboard_ingesta/paradas.py"
+buscar = '''                if f is not None and not x0 <= f <= x1:'''
+reemplazar = '''                if False:'''
+detector = ["tests/test_dashboard.py::test_una_anotacion_fuera_de_la_serie_no_se_dibuja_en_el_vacio"]
+sondas = []
+
+[[mutante]]
+id = "148"
+nombre = "la alternancia cuenta capturas, no sondeos"
+capa = "dashboard"
+# La repetición de un sondeo con la convención contraria pasaría por alternancia.
+fichero = "src/project/analysis/dashboard_ingesta/extraer.py"
+buscar = '''            if sid in vistos:
+                continue'''
+reemplazar = '''            if False:
+                continue'''
+detector = ["tests/test_dashboard.py::test_la_alternancia_se_cuenta_por_sondeo_y_cruza_el_cambio_de_dia"]
+sondas = []
+
+[[mutante]]
+id = "149"
+nombre = "el gid se compara entre capturas seguidas y no entre sondeos distintos"
+capa = "dashboard"
+fichero = "src/project/analysis/dashboard_ingesta/extraer.py"
+buscar = '''        if previo is not None and min(actual["gid"]) != min(previo["gid"]):'''
+reemplazar = '''        if previo is not None and actual["gid"] != previo["gid"]:'''
+detector = ["tests/test_dashboard.py::test_dos_sondeos_distintos_no_comparten_gid_y_la_repeticion_no_cuenta"]
+sondas = []
+
+[[mutante]]
+id = "150"
+nombre = "un día sin crudo desaparece de la serie en vez de valer 0"
+capa = "dashboard"
+fichero = "src/project/analysis/dashboard_ingesta/extraer.py"
+buscar = '''    return por_dia.reindex(dias, fill_value=0), huecos(ts, UNA_HORA)'''
+reemplazar = '''    return por_dia, huecos(ts, UNA_HORA)'''
+detector = ["tests/test_dashboard.py::test_un_dia_sin_crudo_es_un_cero_y_no_desaparece"]
+sondas = []
+
+[[mutante]]
+id = "152"
+nombre = "el último día del crudo se dibuja aunque el colector siga escribiéndolo"
+capa = "dashboard"
+fichero = "src/project/analysis/dashboard_ingesta/extraer.py"
+buscar = '''    return str((pd.Timestamp(dias_del_crudo(raw)[-1]) - pd.Timedelta(days=1)).date())'''
+reemplazar = '''    return str(pd.Timestamp(dias_del_crudo(raw)[-1]).date())'''
+detector = ["tests/test_dashboard.py::test_el_ultimo_dia_del_crudo_se_da_por_incompleto"]
+sondas = []
+
+[[mutante]]
+id = "153"
+nombre = "la repetición idéntica de un sondeo pasa por bloque a medias"
+capa = "dashboard"
+fichero = "src/project/analysis/dashboard_ingesta/extraer.py"
+buscar = '''            if previo and len(gids) > n and gids[:n] == previo["gid"]:'''
+reemplazar = '''            if previo and gids[:n] == previo["gid"]:'''
+detector = ["tests/test_dashboard.py::test_el_bloque_a_medias_se_encuentra_y_la_copia_identica_no"]
+sondas = []
+
+[[mutante]]
+id = "154"
+nombre = "el porcentaje de sondeos posibles cuenta sondeos y pasa del cien por cien"
+capa = "dashboard"
+fichero = "src/project/analysis/dashboard_ingesta/foto.py"
+buscar = '''    ).drop_duplicates()'''
+reemplazar = '''    )'''
+detector = ["tests/test_dashboard.py::test_el_porcentaje_de_sondeos_posibles_no_pasa_del_cien_por_cien"]
+sondas = []
+
+[[mutante]]
+id = "155"
+nombre = "sin las cuentas de curar el exportador revienta sin decir qué ejecutar"
+capa = "dashboard"
+fichero = "src/project/analysis/dashboard_ingesta/foto.py"
+buscar = '''    if not ruta.exists():
+        raise FileNotFoundError(f"falta {ruta}: ejecuta `uv run dvc repro curar`")'''
+reemplazar = '''    if False:
+        raise FileNotFoundError(f"falta {ruta}: ejecuta `uv run dvc repro curar`")'''
+detector = ["tests/test_dashboard.py::test_sin_las_cuentas_de_curar_el_exportador_dice_que_ejecutar"]
+sondas = []
+
+[[mutante]]
+id = "156"
+nombre = "la foto se escribe aunque pase del límite de tamaño"
+capa = "dashboard"
+fichero = "src/project/analysis/dashboard_ingesta/paradas.py"
+buscar = '''    if n > LIMITE_BYTES:'''
+reemplazar = '''    if False:'''
+detector = ["tests/test_dashboard.py::test_la_foto_es_un_script_y_no_pasa_del_limite"]
+sondas = []
+
+[[mutante]]
+id = "157"
+nombre = "una prueba de pares con un solo registro llega a la página"
+capa = "dashboard"
+fichero = "src/project/analysis/dashboard_ingesta/paradas.py"
+buscar = '''    if prueba["tipo"] == "pares" and len(prueba["registros"]) != 2:'''
+reemplazar = '''    if False:'''
+detector = ["tests/test_dashboard.py::test_la_prueba_cumple_el_contrato_de_la_pagina"]
+sondas = []
+
+[[mutante]]
+id = "158"
+nombre = "una serie con menos valores que días llega a la página"
+capa = "dashboard"
+fichero = "src/project/analysis/dashboard_ingesta/paradas.py"
+buscar = '''            if len(s["valores"]) != len(prueba["x"]):'''
+reemplazar = '''            if False:'''
+detector = ["tests/test_dashboard.py::test_la_prueba_cumple_el_contrato_de_la_pagina"]
+sondas = []
+
+[[mutante]]
+id = "159"
+nombre = "la serie de tramos une con una recta los días sin datos"
+capa = "dashboard"
+fichero = "src/project/analysis/dashboard_ingesta/foto.py"
+buscar = '''    est = est.reindex(dias)'''
+reemplazar = '''    est = est'''
+detector = ["tests/test_dashboard.py::test_la_serie_de_tramos_deja_hueco_en_los_dias_sin_datos_y_acaba_antes_de_la_prueba"]
+sondas = []
+
+[[mutante]]
+id = "160"
+nombre = "la serie de tramos llega hasta la prueba del ADR-024"
+capa = "dashboard"
+fichero = "src/project/analysis/dashboard_ingesta/foto.py"
+buscar = '''    corte = min(hasta, str((pd.Timestamp(PRUEBA[0]) - pd.Timedelta(days=1)).date()))'''
+reemplazar = '''    corte = hasta'''
+detector = ["tests/test_dashboard.py::test_la_serie_de_tramos_deja_hueco_en_los_dias_sin_datos_y_acaba_antes_de_la_prueba"]
+sondas = []
+
+[[mutante]]
+id = "161"
+nombre = "sin crudo de la EMT el exportador cae con un IndexError que no dice qué traer"
+capa = "dashboard"
+fichero = "src/project/analysis/dashboard_ingesta/extraer.py"
+buscar = '''    if not dias:'''
+reemplazar = '''    if False:'''
+detector = ["tests/test_dashboard.py::test_sin_crudo_de_la_emt_el_exportador_dice_que_traer"]
+sondas = []
+
+[[mutante]]
+id = "162"
+nombre = "las filas desplazadas cuentan la convención mayoritaria y no la minoritaria"
+capa = "dashboard"
+fichero = "src/project/analysis/dashboard_ingesta/extraer.py"
+buscar = '''        "desplazadas": 100 * min(filas.values()) / total if len(filas) == 2 else 0.0,'''
+reemplazar = '''        "desplazadas": 100 * max(filas.values()) / total if len(filas) == 2 else 0.0,'''
+detector = ["tests/test_dashboard.py::test_la_alternancia_se_cuenta_por_sondeo_y_cruza_el_cambio_de_dia"]
+sondas = []
+
+[[mutante]]
+id = "163"
+nombre = "τ maximiza la sensibilidad y no F1: avisa a todos"
+capa = "modelo"
+fichero = "src/project/train.py"
+buscar = '''    return float(umbrales[np.argmax(f1[:-1])])'''
+reemplazar = '''    return float(umbrales[np.argmax(sensibilidad[:-1])])'''
+detector = ["tests/test_modelo.py::test_el_umbral_de_decision_es_el_de_mejor_f1"]
+sondas = []
+
+[[mutante]]
+id = "164"
+nombre = "τ sale de los días de ajuste y no de la validación"
+capa = "modelo"
+fichero = "src/project/train.py"
+buscar = '''    p_val = pd.Series(m.predict_proba(x(val))[:, 1], index=val.index)'''
+reemplazar = '''    p_val, val = pd.Series(m.predict_proba(x(ajuste))[:, 1], index=ajuste.index), ajuste'''
+detector = ["tests/test_modelo.py::test_el_umbral_de_decision_sale_de_la_validacion"]
+sondas = []
+
+[[mutante]]
+id = "165"
+nombre = "el clasificador ve la capa 192 si params.yaml la activa"
+capa = "modelo"
+# La aportación de la 192 la decide el ADR-024 con su primaria; aquí sería una
+# segunda vía sin prerregistro.
+fichero = "src/project/train.py"
+buscar = '''    return columnas({**cfg, "incluir_trafico": False})'''
+reemplazar = '''    return columnas(cfg)'''
+detector = ["tests/test_modelo.py::test_el_clasificador_ve_las_variables_de_la_regresion_sin_la_192"]
+sondas = []
+
+[[mutante]]
+id = "166"
+nombre = "los listones avisan con 300 s justos"
+capa = "modelo"
+fichero = "src/project/evaluate.py"
+buscar = '''        **{k: puntos[k] > umbral_s for k in LISTONES_BINARIOS},'''
+reemplazar = '''        **{k: puntos[k] >= umbral_s for k in LISTONES_BINARIOS},'''
+detector = ["tests/test_modelo.py::test_el_clasificador_se_compara_con_los_listones_en_los_estratos_del_adr_025"]
+sondas = []
+
+[[mutante]]
+id = "167"
+nombre = "el titular del clasificador incluye la banda de 8-15 min"
+capa = "modelo"
+# Con intervalos de 15 min o menos, la etiqueta pierde positivos (bitácora 038).
+fichero = "src/project/evaluate.py"
+buscar = '''BANDAS_LARGAS = ["15-30 min", "> 30 min"]'''
+reemplazar = '''BANDAS_LARGAS = ["8-15 min", "15-30 min", "> 30 min"]'''
+detector = ["tests/test_modelo.py::test_el_clasificador_se_compara_con_los_listones_en_los_estratos_del_adr_025"]
+sondas = []
+
+[[mutante]]
+id = "168"
+nombre = "la comparación del clasificador cuenta filas que ya no llegan a tiempo"
+capa = "modelo"
+fichero = "src/project/evaluate.py"
+buscar = '''    p = t[features.poblacion(t)]'''
+reemplazar = '''    p = t'''
+detector = ["tests/test_modelo.py::test_el_clasificador_se_compara_con_los_listones_en_los_estratos_del_adr_025"]
+sondas = []
+
+[[mutante]]
+id = "169"
+nombre = "el intervalo de F1 remuestrea filas y no viajes"
+capa = "modelo"
+fichero = "src/project/evaluate.py"
+buscar = '''        .groupby(grupo)'''
+reemplazar = '''        .groupby(grupo.index)'''
+detector = ["tests/test_modelo.py::test_la_diferencia_de_f1_remuestrea_viajes_y_no_filas"]
+sondas = []
+
+[[mutante]]
+id = "170"
+nombre = "la comparación acepta un clasificador y una regresión de entrenamientos distintos"
+capa = "modelo"
+fichero = "src/project/evaluate.py"
+buscar = '''        raise ValueError(
+            "el clasificador y la regresión no son la misma pareja (ADR-025)"
+        )'''
+reemplazar = '''        pass'''
+detector = ["tests/test_modelo.py::test_la_pareja_del_clasificador_es_la_regresion_del_mismo_entrenamiento"]
+sondas = []
+
+[[mutante]]
+id = "171"
+nombre = "el clasificador se guarda encima de la regresión"
+capa = "modelo"
+fichero = "src/project/features.py"
+buscar = '''            "clasificador": modelo.with_name(clasificador),'''
+reemplazar = '''            "clasificador": modelo,'''
+detector = ["tests/test_modelo.py::test_el_clasificador_no_pisa_a_la_regresion"]
+sondas = []
+
+[[mutante]]
+id = "172"
+nombre = "«ya tarde» incluye los 300 s justos"
+capa = "modelo"
+fichero = "src/project/evaluate.py"
+buscar = '''    p = p.assign(_estado=np.where(p["retraso_s"] > umbral_s, YA_TARDE, AUN_NO))'''
+reemplazar = '''    p = p.assign(_estado=np.where(p["retraso_s"] >= umbral_s, YA_TARDE, AUN_NO))'''
+detector = ["tests/test_modelo.py::test_el_clasificador_se_compara_con_los_listones_en_los_estratos_del_adr_025"]
+sondas = []
+
+[[mutante]]
+id = "173"
+nombre = "el clasificador no avisa con P igual a τ"
+capa = "modelo"
+# τ se eligió con `precision_recall_curve`, que avisa con P ≥ τ.
+fichero = "src/project/evaluate.py"
+buscar = '''        "clasificador": prob >= umbral_decision,'''
+reemplazar = '''        "clasificador": prob > umbral_decision,'''
+detector = ["tests/test_modelo.py::test_el_clasificador_se_compara_con_los_listones_en_los_estratos_del_adr_025"]
+sondas = []
+
+[[mutante]]
+id = "174"
+nombre = "sin positivos en la validación sale un τ arbitrario"
+capa = "modelo"
+fichero = "src/project/train.py"
+buscar = '''    if not y.astype(bool).any():'''
+reemplazar = '''    if False:'''
+detector = ["tests/test_modelo.py::test_sin_positivos_en_la_validacion_no_hay_umbral"]
+sondas = []
+
+[[mutante]]
+id = "175"
+nombre = "el servicio acepta variables de más"
+capa = "serving"
+# Una variable de más (p. ej. una de la 192 en el modelo sin tráfico) se
+# ignoraría en silencio: quien llama cree que el modelo la usa.
+fichero = "src/project/services/model_service.py"
+buscar = '''    sobran = sorted(set(variables) - set(columnas))'''
+reemplazar = '''    sobran = []'''
+detector = ["tests/test_servicio.py::test_el_vector_trae_exactamente_las_variables"]
+sondas = []
+
+[[mutante]]
+id = "176"
+nombre = "la API no avisa con P igual a τ"
+capa = "serving"
+# τ se eligió con `precision_recall_curve`, que avisa con P ≥ τ (ADR-025).
+fichero = "src/project/services/model_service.py"
+buscar = '''            "llega_tarde": p >= a["umbral"],'''
+reemplazar = '''            "llega_tarde": p > a["umbral"],'''
+detector = ["tests/test_servicio.py::test_p_igual_a_tau_llega_tarde"]
+sondas = []
+
+[[mutante]]
+id = "177"
+nombre = "el vector llega a XGBoost con columnas object"
+capa = "serving"
+# Desde JSON, una columna con un nulo queda como `object` y XGBoost la rechaza.
+fichero = "src/project/services/model_service.py"
+buscar = '''    t[numericas] = t[numericas].astype("float64")'''
+reemplazar = '''    t[numericas] = t[numericas]'''
+detector = ["tests/test_servicio.py::test_un_vector_con_nulos_y_una_linea_no_vista_predice"]
+sondas = []
+
+[[mutante]]
+id = "178"
+nombre = "un modelo que falta tumba el arranque de la API"
+capa = "serving"
+# Hasta el 21/10 no hay clasificador: la regresión tiene que servirse igual.
+fichero = "src/project/services/model_service.py"
+buscar = '''                if rutas[clave].exists():'''
+reemplazar = '''                if True:'''
+detector = ["tests/test_servicio.py::test_un_modelo_que_falta_no_tumba_el_arranque"]
+sondas = []
+
+[[mutante]]
+id = "179"
+nombre = "la API predice sin el retraso de ahora"
+capa = "serving"
+# Con `retraso_s` nulo, el modelo de residuo da NaN y FastAPI responde `null`
+# con un 200.
+fichero = "src/project/services/model_service.py"
+buscar = '''    if pd.isna(variables["retraso_s"]):'''
+reemplazar = '''    if False:'''
+detector = ["tests/test_servicio.py::test_sin_retraso_actual_no_hay_prediccion"]
+sondas = []
+
+[[mutante]]
+id = "180"
+nombre = "el servicio acepta un tipo equivocado"
+capa = "serving"
+# Una línea numérica o un texto en una variable numérica llegarían a XGBoost
+# como `object` o se coaccionarían en silencio.
+fichero = "src/project/services/model_service.py"
+buscar = '''    if mal_tipo:'''
+reemplazar = '''    if False:'''
+detector = ["tests/test_servicio.py::test_el_vector_trae_exactamente_las_variables"]
+sondas = []
+
+[[mutante]]
+id = "181"
+nombre = "la API predice con un infinito"
+capa = "serving"
+# `1e400` es JSON válido y llega como `inf`: la respuesta sería un 200 con
+# `null`, que parece válida.
+fichero = "src/project/services/model_service.py"
+buscar = '''    if no_finitas:'''
+reemplazar = '''    if False:'''
+detector = ["tests/test_servicio.py::test_un_infinito_no_se_predice"]
+sondas = []
+
+[[mutante]]
+id = "182"
+nombre = "un día descartado por el criterio de día útil entra en la prueba"
+capa = "features"
+# El 13/10 lleva 3 h 45 min de payloads de error (ADR-024, corrección del
+# 22/10). Sin la exclusión vuelve a la prueba sin ningún error.
+fichero = "src/project/features.py"
+buscar = '''    dentro = ~pd.to_datetime(dia).isin(pd.to_datetime(list(excluir)))'''
+reemplazar = '''    dentro = pd.Series(True, index=dia.index)'''
+detector = ["tests/test_features.py::test_un_dia_excluido_no_entra_en_ninguna_tabla"]
+sondas = []
+
+[[mutante]]
+id = "183"
+nombre = "un payload de error cuenta como sondeo en la completitud"
+capa = "fuentes"
+trampa = "018"
+# El 13/10, 3 h 45 min de `{"error": …}` pasaron por un día completo y el día
+# entró en la prueba (ADR-024, corrección del 22/10).
+fichero = "src/project/analysis/medir_completitud.py"
+buscar = '''        ts += [t for t, p in read_raw(f) if not parse(fuente, p, t).empty]'''
+reemplazar = '''        ts += [t for t, p in read_raw(f)]'''
+detector = ["tests/test_completitud.py::test_un_payload_de_error_no_cuenta_como_sondeo"]
+sondas = []
+
+[[mutante]]
+id = "184"
+nombre = "el latido del colector cuenta solo sondeos"
+capa = "fuentes"
+# P5 del dashboard: con `instantes`, Renfe de madrugada no tiene trenes de
+# València y el colector parece parado 5 h. Hasta el issue #4, un tren sin
+# `porAvanc` la tumbaba.
+fichero = "src/project/analysis/dashboard_ingesta/extraer.py"
+buscar = '''    return sorted(t for f in ficheros if f.exists() for t, _ in read_raw(f))'''
+reemplazar = '''    return instantes(raw, fuente, desde, hasta)'''
+detector = ["tests/test_dashboard.py::test_el_latido_del_colector_cuenta_toda_respuesta_guardada"]
+sondas = []
+
+[[mutante]]
+id = "185"
+nombre = "P10 nombra como caídos los días útiles de la prueba"
+capa = "fuentes"
+# Trampa 018 en el dashboard: el texto de P10 diría que el geoportal falló
+# los días que no fallaron, con la cuenta de días útiles intacta.
+fichero = "src/project/analysis/dashboard_ingesta/foto.py"
+buscar = '''        "caidos": ", ".join(_dia(d) for d in prueba.index if d in tocados),'''
+reemplazar = '''        "caidos": ", ".join(_dia(d) for d in prueba.index if d not in tocados),'''
+detector = ["tests/test_dashboard.py::test_un_dia_de_prueba_con_errores_del_geoportal_cae_y_se_dice_cual"]
+sondas = []
+
+[[mutante]]
+id = "186"
+nombre = "la serie de Renfe en P5 cuenta solo sondeos"
+capa = "fuentes"
+# La serie diaria de Renfe es el latido del colector. Con `instantes`, cuenta
+# solo las respuestas con trenes de València (hasta el issue #4, un tren sin
+# `porAvanc` tumbaba la foto entera con KeyError).
+fichero = "src/project/analysis/dashboard_ingesta/foto.py"
+buscar = '''        ("renfe_cercanias", "Renfe · respuestas guardadas al día", extraer.capturas),'''
+reemplazar = '''        ("renfe_cercanias", "Renfe · respuestas guardadas al día", instantes),'''
+detector = ["tests/test_dashboard.py::test_el_latido_del_colector_cuenta_toda_respuesta_guardada"]
+sondas = []
+
+[[mutante]]
+id = "187"
+nombre = "--status decide solo por el latido"
+capa = "persistencia"
+# Issue #1: del 10 al 14/09 cuatro fuentes pasaron 103,7 h sin un sondeo bueno
+# y `--status` decía VIVO (bitácora 021).
+fichero = "src/project/ingest/collect.py"
+buscar = '''    elif caidas:'''
+reemplazar = '''    elif False:'''
+detector = [
+    "tests/test_persistencia.py::test_status_no_dice_vivo_con_el_latido_al_dia_y_una_fuente_callada",
+    "tests/test_persistencia.py::test_renfe_callada_de_madrugada_no_es_una_caida",
+    "tests/test_persistencia.py::test_la_fuente_que_arranca_devolviendo_errores_sale_caida",
+]
+sondas = []
+
+[[mutante]]
+id = "188"
+nombre = "Renfe sin tregua de madrugada"
+capa = "persistencia"
+# Sin trenes del núcleo 40 el `ultimo_ok` de Renfe envejece hasta 6 h cada
+# noche: con la tolerancia de día, `--status` avisaría todas las madrugadas.
+fichero = "src/project/ingest/sources.py"
+buscar = '''        if self.silencio_madrugada_s and ahora.tz_convert(TZ_LOCAL).hour in MADRUGADA:'''
+reemplazar = '''        if False:'''
+detector = ["tests/test_persistencia.py::test_renfe_callada_de_madrugada_no_es_una_caida"]
+sondas = []
+
+[[mutante]]
+id = "189"
+nombre = "la tolerancia de madrugada de Renfe vale todo el día"
+capa = "persistencia"
+# Lo ingenuo para no avisar de noche: 8 h a Renfe a cualquier hora. Tapa el
+# 28/08, seis horas sin crudo de Renfe a media mañana.
+fichero = "src/project/ingest/sources.py"
+buscar = '''        if self.silencio_madrugada_s and ahora.tz_convert(TZ_LOCAL).hour in MADRUGADA:'''
+reemplazar = '''        if self.silencio_madrugada_s:'''
+detector = ["tests/test_persistencia.py::test_renfe_callada_de_madrugada_no_es_una_caida"]
+sondas = []
+
+[[mutante]]
+id = "190"
+nombre = "una fuente caída tapa al colector parado"
+capa = "persistencia"
+# Con el proceso parado, todas las fuentes envejecen: el 3 se impondría al 2 y
+# quien lea el código de salida buscaría una fuente rota en vez de reiniciar.
+fichero = "src/project/ingest/collect.py"
+buscar = '''    if edad >= 180:
+        salud, codigo = f"PARADO (sin latido desde hace {edad / 60:.0f} min)", 2
+    elif caidas:
+        salud, codigo = f"FUENTE CAÍDA: {', '.join(caidas)}", 3'''
+reemplazar = '''    if caidas:
+        salud, codigo = f"FUENTE CAÍDA: {', '.join(caidas)}", 3
+    elif edad >= 180:
+        salud, codigo = f"PARADO (sin latido desde hace {edad / 60:.0f} min)", 2'''
+detector = ["tests/test_persistencia.py::test_el_colector_parado_no_se_tapa_con_una_fuente_callada"]
+sondas = []
+
+[[mutante]]
+id = "191"
+nombre = "la fuente que no ha dado nada no sale en el latido"
+capa = "persistencia"
+# Un `{"error"}` no mueve ningún contador (trampa 018): arrancado con el
+# geoportal así, la fuente no aparece y `--status` no tiene qué juzgar.
+fichero = "src/project/ingest/collect.py"
+buscar = '''    STATS[key]
+    fallos = 0'''
+reemplazar = '''    fallos = 0'''
+detector = ["tests/test_persistencia.py::test_la_fuente_que_arranca_devolviendo_errores_sale_caida"]
+sondas = []
+
+[[mutante]]
+id = "192"
+nombre = "sin ningún sondeo bueno la fuente no cuenta como callada"
+capa = "persistencia"
+# Sin `ultimo_ok` lo natural es no decir nada; pero esa fuente lleva callada
+# desde el arranque, que es justo el caso peor.
+fichero = "src/project/ingest/collect.py"
+buscar = '''v["ultimo_ok"] or e["arrancado_utc"]'''
+reemplazar = '''v["ultimo_ok"] or ahora'''
+detector = ["tests/test_persistencia.py::test_la_fuente_que_arranca_devolviendo_errores_sale_caida"]
+sondas = []
+
+[[mutante]]
+id = "193"
+nombre = "la madrugada de Renfe se cuenta en UTC"
+capa = "persistencia"
+# Trampa 002 otra vez: en UTC la ventana va de 02 a 09 h locales. Renfe saldría
+# caída cada noche de 00 a 02 h y una caída de las 7 h quedaría tapada.
+fichero = "src/project/ingest/sources.py"
+buscar = '''        if self.silencio_madrugada_s and ahora.tz_convert(TZ_LOCAL).hour in MADRUGADA:'''
+reemplazar = '''        if self.silencio_madrugada_s and ahora.hour in MADRUGADA:'''
+detector = ["tests/test_persistencia.py::test_renfe_callada_de_madrugada_no_es_una_caida"]
+sondas = []
+
+[[mutante]]
+id = "194"
+nombre = "la EMT tolera N periodos sin sondeo bueno"
+capa = "persistencia"
+# Lo ingenuo del issue: 10 periodos, 5 min. La EMT sirve cada día el mismo
+# sondeo hasta 17 min hacia las 05 h y `--status` avisaría cada madrugada.
+fichero = "src/project/ingest/sources.py"
+buscar = '''        # Cada día, hacia las 05 h locales, sirve el mismo sondeo hasta 17 min.
+        silencio_max_s=30 * 60,'''
+reemplazar = '''        # Cada día, hacia las 05 h locales, sirve el mismo sondeo hasta 17 min.
+        silencio_max_s=10 * 30,'''
+detector = ["tests/test_persistencia.py::test_el_silencio_legitimo_mas_largo_medido_no_es_una_caida"]
+sondas = []
+
+[[mutante]]
+id = "195"
+nombre = "Renfe sin una clave en toda la flota tumba el sondeo"
+capa = "fuentes"
+# Issue #4: Renfe omite la clave sin valor. Sin completar las columnas, un
+# tren de València sin `porAvanc` da KeyError y `reprocesar` tira el sondeo.
+fichero = "src/project/ingest/sources.py"
+buscar = '''    df = df.reindex(columns=CLAVES_RENFE)'''
+reemplazar = '''    pass'''
+detector = ["tests/test_ingest.py::test_renfe_tolera_trenes_de_valencia_sin_una_clave"]
+sondas = []
+
+[[mutante]]
+id = "196"
+nombre = "Renfe sin núcleo en toda la flota da 0 filas sin error"
+capa = "fuentes"
+# Trampa 003: completar `nucleo` a nulo como las demás claves vacía el filtro
+# sin error; el colector no suma `err` y `curar.json` no cuenta nada.
+fichero = "src/project/ingest/sources.py"
+buscar = '''        df = df[df["nucleo"] == nucleo].copy()'''
+reemplazar = '''        df = df[df.reindex(columns=["nucleo"])["nucleo"] == nucleo].copy()'''
+detector = ["tests/test_ingest.py::test_renfe_sin_nucleo_en_toda_la_flota_falla"]
+sondas = []
+
+[[mutante]]
+id = "197"
+nombre = "Renfe sin hora de llegada da TypeError"
+capa = "fuentes"
+# Issue #4: con la clave completada a nulo, `local_naive_iso_to_utc(nan)` lanza
+# TypeError, y un tren de València sin `horaLlegadaSigEst` tira el sondeo.
+fichero = "src/project/ingest/sources.py"
+buscar = '''        local_naive_iso_to_utc, na_action="ignore"'''
+reemplazar = '''        local_naive_iso_to_utc'''
+detector = ["tests/test_ingest.py::test_renfe_tolera_trenes_de_valencia_sin_una_clave"]
+sondas = []
+
+[[mutante]]
+id = "198"
+nombre = "la explicación olvida que el modelo es de residuo"
+capa = "serving"
+# Sin `retraso_s` en la base, la cuenta no cierra con la predicción (ADR-021).
+fichero = "src/project/services/model_service.py"
+buscar = '''            base = float(x["retraso_s"].iloc[0]) if a["residuo"] else 0.0'''
+reemplazar = '''            base = 0.0'''
+detector = ["tests/test_servicio.py::test_explicar_cierra_la_cuenta"]
+sondas = []
+
+[[mutante]]
+id = "199"
+nombre = "las contribuciones SHAP se pegan por posición y no por índice"
+capa = "modelo"
+# Trampa 012: una tabla desordenada daría a cada fila las de otra.
+fichero = "src/project/predict.py"
+buscar = '''    return pd.DataFrame(c, index=tabla.index, columns=[*artefacto["columnas"], "sesgo"])'''
+reemplazar = '''    return pd.DataFrame(c, columns=[*artefacto["columnas"], "sesgo"])'''
+detector = ["tests/test_explicar.py::test_las_contribuciones_suman_la_salida_del_modelo"]
+sondas = []
+
+[[mutante]]
+id = "200"
+nombre = "el resumen SHAP cuenta filas fuera de la población"
+capa = "modelo"
+fichero = "src/project/explicar.py"
+buscar = '''    p = features.poblacion(t)'''
+reemplazar = '''    p = pd.Series(True, index=t.index)'''
+detector = ["tests/test_explicar.py::test_el_resumen_solo_cuenta_la_poblacion"]
+sondas = []
+
+[[mutante]]
+id = "201"
+nombre = "una variable se queda sin grupo en el resumen SHAP"
+capa = "modelo"
+fichero = "src/project/explicar.py"
+buscar = '''    "sesgo_del_horario": ("tramo_sesgo_s",),'''
+reemplazar = '''    "sesgo_del_horario": (),'''
+detector = ["tests/test_explicar.py::test_toda_variable_cae_en_un_solo_grupo"]
+sondas = []
+
+[[mutante]]
+id = "202"
+nombre = "las figuras SHAP dejan de ser deterministas"
+capa = "modelo"
+# Sin semilla, shap baraja con el `np.random` global: cada `dvc repro explicar`
+# reescribe los PNG y su hash en dvc.lock (dvc.lock reescrito en cada repro).
+fichero = "src/project/explicar.py"
+buscar = '''    np.random.seed(evaluate.SEMILLA)'''
+reemplazar = '''    pass'''
+detector = ["tests/test_explicar.py::test_las_figuras_son_deterministas"]
+sondas = []
+
+[[mutante]]
+id = "203"
+nombre = "la estación que llega tarde se deduplica por el máximo"
+capa = "fuentes"
+fichero = "src/project/ingest/sources.py"
+buscar = '''    if "fecha_carg" in df.columns:
+        return str(sorted(zip(df["fiwareid"], df["ts_utc"])))
+'''
+reemplazar = ""
+detector = ["tests/test_ingest.py::test_la_estacion_que_llega_tarde_es_un_sondeo_nuevo"]
+sondas = []
+
+[[mutante]]
+id = "204"
+nombre = "la capa 157 se convierte con desfase fijo"
+capa = "fuentes"
+fichero = "src/project/ingest/sources.py"
+buscar = '''    df["ts_utc"], convencion = resolver_convencion(
+        df["fecha_carg"],
+        ts_ingest,
+        lat_max=2400,
+        agg="min",
+        decidir=df["fiwareid"].str.startswith(ESTACIONES_MUNICIPALES, na=False),
+    )'''
+reemplazar = '''    df["ts_utc"], convencion = pd.to_datetime(df["fecha_carg"], unit="ms", utc=True), "YA_EN_UTC"'''
+detector = ["tests/test_ingest.py::test_meteo_servida_en_hora_local_da_los_mismos_ts_utc"]
+sondas = []
+
+[[mutante]]
+id = "205"
+nombre = "la capa 157 decide la convención por la mediana"
+capa = "fuentes"
+fichero = "src/project/ingest/sources.py"
+buscar = '''        agg="min",'''
+reemplazar = '''        agg="median",'''
+detector = ["tests/test_ingest.py::test_meteo_con_w02_parada_decide_la_municipal_mas_fresca"]
+sondas = []
+
+[[mutante]]
+id = "206"
+nombre = "la clave por estación salta también con el tráfico"
+capa = "fuentes"
+fichero = "src/project/ingest/sources.py"
+buscar = '''if "fecha_carg" in df.columns:'''
+reemplazar = '''if "fiwareid" in df.columns:'''
+detector = ["tests/test_ingest.py::test_la_clave_del_trafico_sigue_siendo_el_instante_de_captura"]
+sondas = []
+
+[[mutante]]
+id = "207"
+nombre = "la capa 157 decide la convención con todas las estaciones"
+capa = "fuentes"
+fichero = "src/project/ingest/sources.py"
+buscar = '''        decidir=df["fiwareid"].str.startswith(ESTACIONES_MUNICIPALES, na=False),
+'''
+reemplazar = ""
+detector = ["tests/test_ingest.py::test_meteo_de_aemet_en_hora_local_no_se_lee_como_utc"]
+sondas = []
+
+[[mutante]]
+id = "208"
+nombre = "el GTFS se juzga por su última versión nueva"
+capa = "persistencia"
+# La EMT ha pasado 32 días sin publicar: juzgar el último ok daría CAÍDA con la
+# captura sana. Hay que juzgar la última comprobación terminada.
+fichero = "src/project/ingest/collect.py"
+buscar = '''            s = (ahora - pd.Timestamp(c or e["arrancado_utc"])).total_seconds()'''
+reemplazar = '''            s = (ahora - pd.Timestamp(v["ultimo_ok"] or e["arrancado_utc"])).total_seconds()'''
+detector = ["tests/test_persistencia.py::test_gtfs_se_juzga_por_su_ultima_comprobacion"]
+sondas = []
+
+[[mutante]]
+id = "209"
+nombre = "solo una versión nueva fecha la comprobación"
+capa = "persistencia"
+# Un dup ha bajado el zip y comparado su sha1: es señal de vida igual que una
+# versión nueva. Fecharla solo con versión nueva vuelve a dar la falsa alarma.
+fichero = "src/project/ingest/collect.py"
+buscar = '''            st["ultima_comprobacion"] = ts
+            if ruta is None:
+                st["dup"] += 1
+            else:
+'''
+reemplazar = '''            if ruta is None:
+                st["dup"] += 1
+            else:
+                st["ultima_comprobacion"] = ts
+'''
+detector = ["tests/test_persistencia.py::test_una_comprobacion_sin_version_nueva_fecha_la_vida_del_gtfs"]
+sondas = []
+
+[[mutante]]
+id = "210"
+nombre = "un intento fallido cuenta como comprobación"
+capa = "persistencia"
+# Con VLCi caído el intento falla: fecharlo antes de terminar esconde la caída
+# del GTFS tras un colector que sigue intentándolo.
+fichero = "src/project/ingest/collect.py"
+buscar = '''            r = await client.get(GTFS_PAQUETE)'''
+reemplazar = '''            st["ultima_comprobacion"] = ts
+            r = await client.get(GTFS_PAQUETE)'''
+detector = ["tests/test_persistencia.py::test_una_comprobacion_que_falla_no_fecha_la_vida_del_gtfs"]
+sondas = []
+
+[[mutante]]
+id = "211"
+nombre = "la tolerancia del GTFS es un solo periodo"
+capa = "persistencia"
+# Con un periodo, un solo error (reintento a la media hora) da falsa alarma a
+# las 6 h 30 min; dos periodos aguantan ~6 h de VLCi caído.
+fichero = "src/project/ingest/collect.py"
+buscar = '''GTFS_TOLERANCIA_S = 2 * GTFS_PERIODO_S'''
+reemplazar = '''GTFS_TOLERANCIA_S = GTFS_PERIODO_S'''
+detector = ["tests/test_persistencia.py::test_gtfs_se_juzga_por_su_ultima_comprobacion"]
+sondas = []
+
+[[mutante]]
+id = "212"
+nombre = "la columna enseña el arranque como un ok"
+capa = "persistencia"
+# Una fuente sin ningún ok ponía «hace N min» contando desde el arranque, y
+# parecía que había dado ok. Sin ok, la columna dice «ninguno».
+fichero = "src/project/ingest/collect.py"
+buscar = '''        ok = _hace(s) if v["ultimo_ok"] else "ninguno"'''
+reemplazar = '''        ok = _hace(s)'''
+detector = ["tests/test_persistencia.py::test_la_columna_del_ultimo_ok_no_hace_pasar_el_arranque_por_un_ok"]
+sondas = []
+
+[[mutante]]
+id = "213"
+nombre = "recién arrancado y sin comprobar sale caído"
+capa = "persistencia"
+# Tras cada reinicio la primera comprobación del GTFS tarda; con esto cada
+# despliegue diría FUENTE CAÍDA hasta el primer latido con comprobación.
+fichero = "src/project/ingest/collect.py"
+buscar = '''        elif s > tolerado:'''
+reemplazar = '''        elif s > tolerado or (k == GTFS_FUENTE and not v.get("ultima_comprobacion")):'''
+detector = ["tests/test_persistencia.py::test_gtfs_se_juzga_por_su_ultima_comprobacion"]
+sondas = []
+
+[[mutante]]
+id = "214"
+nombre = "la lectura del crudo no tolera la cola a medias"
+capa = "persistencia"
+# El colector amplía el crudo mientras la demo lo lee: el último miembro gzip
+# puede estar cortado. Sin tolerarlo, el ciclo entero cae por una cola.
+fichero = "src/project/ingest/reprocesar.py"
+buscar = '''        if not tolerar_cola:
+            raise'''
+reemplazar = '''        raise'''
+detector = ["tests/test_persistencia.py::test_elegir_capturas_tolera_la_cola_a_medias"]
+sondas = []
+
+[[mutante]]
+id = "215"
+nombre = "un ok posterior no borra el último error"
+capa = "persistencia"
+# Un fallo de la fuente que ya se ha recuperado seguiría mostrándose como
+# actual: el tutor vería un error con la fuente sana.
+fichero = "src/project/ingest/reprocesar.py"
+buscar = '''            if ultimo_error is not None and ultimo_error[0] <= ultimo_ok:
+                ultimo_error = None'''
+reemplazar = '''            pass'''
+detector = ["tests/test_persistencia.py::test_un_ok_despues_del_error_lo_borra"]
+sondas = []
+
+[[mutante]]
+id = "216"
+nombre = "paradas_del_viaje devuelve el horario del primer viaje del patrón"
+capa = "etiquetado"
+# La demo buscaría la parada objetivo con el `t_prog_s` de otro viaje: la
+# distancia en tiempo a la parada saldría plausible y desplazada, sin error.
+fichero = "src/project/etiquetado.py"
+buscar = '''"t_prog_s": pat.prog[fila[0]],'''
+reemplazar = '''"t_prog_s": pat.prog[0],'''
+detector = ["tests/test_etiquetado.py::test_paradas_del_viaje_coinciden_con_los_pasos_observados"]
+sondas = []
+
+[[mutante]]
+id = "217"
+nombre = "construir filtra siempre las filas sin objetivo"
+capa = "pipeline"
+# La demo en vivo perdería justo la fila que pide: la del bus cuya parada
+# objetivo aún no ha pasado, y construir devolvería una tabla sin ella.
+fichero = "src/project/features.py"
+buscar = '''    if solo_con_objetivo:
+        p = p[p[objetivo].notna()].copy()'''
+reemplazar = '''    if True:
+        p = p[p[objetivo].notna()].copy()'''
+detector = ["tests/test_features.py::test_sin_objetivo_la_fila_solo_se_queda_si_se_pide"]
+sondas = []
+
+[[mutante]]
+id = "218"
+nombre = "separar da por sabido todo paso con t_disp_utc, sin compararlo con ahora"
+capa = "serving"
+# El ciclo en vivo vería el retraso de pasos que aún no habían llegado: la fila
+# sale plausible y mejor de lo que el servicio podría dar (trampa 017).
+fichero = "src/project/services/vivo.py"
+buscar = '''    sabido = pasos["t_disp_utc"].notna() & (pasos["t_disp_utc"] <= ahora)'''
+reemplazar = '''    sabido = pasos["t_disp_utc"].notna()'''
+detector = ["tests/test_vivo.py::test_un_paso_que_aun_no_se_sabe_queda_pendiente"]
+sondas = []
+
+[[mutante]]
+id = "219"
+nombre = "h cuenta los pasos observados en vez de las posiciones del horario"
+capa = "serving"
+# La parada del tutor se contaría desde el número de pasos vistos, no desde la
+# última posición del horario: con una parada sin observar, h sale uno de menos
+# y se aplica el modelo de otro horizonte, sin error.
+fichero = "src/project/services/vivo.py"
+buscar = '''    c["h"] = c["stop_sequence"] - c["seq_ultimo"]'''
+reemplazar = '''    n = sabidos.groupby(CLAVE_VIAJE).size().rename("n").reset_index()
+    c["h"] = c["stop_sequence"] - c.merge(n, on=CLAVE_VIAJE, how="left")["n"].to_numpy()'''
+detector = ["tests/test_vivo.py::test_el_horizonte_se_cuenta_en_el_horario"]
+sondas = []
+
+[[mutante]]
+id = "220"
+nombre = "congelar sustituye la predicción anterior en vez de conservar la primera"
+capa = "serving"
+# El marcador calificaría la última predicción, hecha con más información que la
+# primera: el modelo parecería mejor de lo que fue cuando el tutor lo vio.
+fichero = "src/project/services/vivo.py"
+buscar = '''        return entradas.setdefault(clave, {"congelada": p, "resultado": None})[
+            "congelada"
+        ]'''
+reemplazar = '''        entradas[clave] = {"congelada": p, "resultado": None}
+        return p'''
+detector = ["tests/test_vivo.py::test_la_primera_prediccion_queda_congelada"]
+sondas = []
+
+[[mutante]]
+id = "221"
+nombre = "ficheros_del_dia lee solo la primera fecha UTC del día de servicio"
+capa = "serving"
+# Antes de las 04:00 locales (y en verano, tras las 02:00 UTC) el día de servicio
+# ya cruzó la medianoche UTC: sin la segunda fecha el ciclo no ve las posiciones de
+# la madrugada y la demo sale vacía, sin error, justo cuando hay menos buses.
+fichero = "src/project/services/vivo.py"
+buscar = '''min(ahora, fin).normalize()'''
+reemplazar = '''desde.normalize()'''
+detector = ["tests/test_vivo.py::test_de_madrugada_se_leen_dos_fechas"]
+sondas = []
+
+[[mutante]]
+id = "222"
+nombre = "la fila fantasma lleva el reloj de las líneas recortadas, no el de todas"
+capa = "serving"
+# Trampa 022: el reloj por sondeo de `rastrear` es el de todas las líneas. Con el del
+# recorte, el etiquetado de la demo difiere del del pipeline en algún empate casi
+# exacto (3 de 5.334 pasos el 01/10), sin error y con aspecto normal.
+fichero = "src/project/services/vivo.py"
+buscar = '''    reloj = con_trayecto["ts_utc"].max()'''
+reemplazar = '''    reloj = (
+        frame[frame["trayecto"].notna() & frame["linea"].isin(lineas)]
+        .groupby("snapshot_id")["ts_utc"]
+        .max()
+    )'''
+detector = [
+    "tests/test_vivo.py::test_el_recorte_conserva_el_reloj_y_los_sondeos_de_todas_las_lineas"
+]
+sondas = []
+
+[[mutante]]
+id = "223"
+nombre = "el candidato no exige que por horario aún no haya llegado a la parada"
+capa = "serving"
+# Sin el filtro de frescura, un viaje cuyo paso siguiente nunca se registra figura
+# «en camino» todo el día (en el humo del 01/10, 21 de 25 filas de la línea 72 con
+# hasta 5,7 h de edad), se congela y no se verifica nunca. Sin error.
+fichero = "src/project/services/vivo.py"
+buscar = '''    c = c[(c["h"] >= 1) & (c["h"] <= max(horizontes)) & (quedan_s > 0)]'''
+reemplazar = '''    c = c[(c["h"] >= 1) & (c["h"] <= max(horizontes))]'''
+detector = ["tests/test_vivo.py::test_el_bus_que_por_horario_ya_debia_haber_llegado_no_va_en_camino"]
+sondas = []
+
+[[mutante]]
+id = "224"
+nombre = "el historial del ciclo trae los días desde el de hoy en vez de los anteriores"
+capa = "serving"
+# El sesgo del tramo del historial usaría pasos de hoy (y de mañana, con `ahora` en el
+# pasado) que `construir` ve como ya conocidos: la fuga de futuro de la trampa 017,
+# sin error y con un modelo que parece acertar más.
+fichero = "src/project/services/vivo.py"
+buscar = '''(h["fecha_servicio"] < pd.Timestamp(dia))'''
+reemplazar = '''(h["fecha_servicio"] >= pd.Timestamp(dia))'''
+detector = ["tests/test_vivo.py::test_el_historial_solo_trae_lo_que_ya_se_sabia"]
+sondas = []
+
+[[mutante]]
+id = "225"
+nombre = "el ciclo conserva los payloads del crudo que llegaron después de ahora"
+capa = "serving"
+# Con `ahora` en el pasado (el humo) el ciclo vería sondeos del futuro; en vivo, un
+# payload escrito a mitad de ciclo. Sin error: pasan el filtro de `ts_utc`.
+fichero = "src/project/services/vivo.py"
+buscar = '''frame = frame[frame["ts_ingest_utc"] <= ahora]'''
+reemplazar = '''frame = frame'''
+detector = ["tests/test_vivo.py::test_el_crudo_posterior_a_ahora_no_entra_en_el_ciclo"]
+sondas = []
+
+[[mutante]]
+id = "226"
+nombre = "el historial del ciclo conserva pasos que aún no se sabían en ahora"
+capa = "serving"
+# Un paso nocturno del día de servicio anterior puede llegar tras las 04:00 y el
+# historial no pasa por `separar`: entraría en `construir` antes de saberse (017).
+fichero = "src/project/services/vivo.py"
+buscar = '''& (h["t_disp_utc"] <= ahora)'''
+reemplazar = '''& (h["t_disp_utc"].notna())'''
+detector = ["tests/test_vivo.py::test_el_historial_solo_trae_lo_que_ya_se_sabia"]
+sondas = []
+
+[[mutante]]
+id = "227"
+nombre = "el marcador califica un paso sabido sin retraso"
+capa = "serving"
+# Un paso sabido en la parada objetivo con `retraso_s` nulo daría NaN como retraso
+# real y «no llegó tarde»: una verificación falsa en el marcador, y la API (JSON
+# no admite NaN) respondería 500 con la parada entera.
+fichero = "src/project/services/vivo.py"
+buscar = '''            if pd.notna(r.retraso_s)  # sabido pero sin etiquetar: no se califica
+'''
+reemplazar = ""
+detector = ["tests/test_vivo.py::test_un_paso_sabido_sin_retraso_no_verifica"]
+sondas = []
+
+[[mutante]]
+id = "228"
+nombre = "el ciclo da por sabido el paso cuyo k1 es la última posición del viaje"
+capa = "serving"
+# k1+1 puede llegar y mover el paso y su `t_disp`: el ciclo congelaría una
+# predicción desde un retraso provisional que el entrenamiento nunca vio (017).
+fichero = "src/project/services/vivo.py"
+buscar = '''        ] = pd.NaT'''
+reemplazar = '''        ] = pasos["t_disp_utc"]'''
+detector = ["tests/test_vivo.py::test_un_paso_sabido_en_el_prefijo_lo_es_igual_con_el_dia_completo"]
+sondas = []
+
+[[mutante]]
+id = "229"
+nombre = "la columna «Regla simple» enseña la regla de ahora y no la congelada"
+capa = "serving"
+# El marcador puntúa la regla de la predicción congelada: la UI enseñaría otra.
+fichero = "src/project/ui/app.py"
+buscar = '''    congelada = _veredicto(c["regla_llega_tarde"])'''
+reemplazar = '''    congelada = _veredicto(ahora)'''
+detector = ["tests/test_ui.py::test_la_regla_es_la_de_la_congelada_que_puntua_el_marcador"]
+sondas = []
+
+[[mutante]]
+id = "230"
+nombre = "la regla simple de una fila sin retraso sale como a tiempo"
+capa = "serving"
+# Un paso sin retraso no es «a tiempo»: es sin dato.
+fichero = "src/project/services/vivo.py"
+buscar = '''"regla_llega_tarde": None if sin_retraso else'''
+reemplazar = '''"regla_llega_tarde": False if sin_retraso else'''
+detector = ["tests/test_vivo.py::test_un_ultimo_paso_sin_retraso_sale_sin_modelo_y_no_tumba_la_parada"]
+sondas = []
+
+[[mutante]]
+id = "231"
+nombre = "la lista de paradas espera al cerrojo del ciclo"
+capa = "serving"
+# Un ciclo de 40 s con el cerrojo cogido agota el timeout de la UI: «API no disponible».
+fichero = "src/project/services/vivo.py"
+buscar = '''        horario = self._horario_de(dia)
+        lineas = self._lineas_por_parada(horario, dia)
+        nombres'''
+reemplazar = '''        with self._cerrojo:
+            horario = self._horario_de(dia)
+            lineas = self._lineas_por_parada(horario, dia)
+        nombres'''
+detector = ["tests/test_vivo.py::test_las_paradas_no_esperan_al_ciclo_en_curso"]
+sondas = []
+
+[[mutante]]
+id = "232"
+nombre = "el crudo con un miembro gzip corrupto a mitad de fichero tumba el ciclo"
+capa = "serving"
+# Un colector muerto a la fuerza deja un miembro cortado con más detrás. Tomarlo
+# por la cola daba 500 todo el día en la demo y tumbaba `curar` (trampa 023).
+# Hasta el issue #36 rompía el `except zlib.error` de `reprocesar._leer`.
+fichero = "src/project/ingest/sources.py"
+buscar = '''        if al_final and not ceros:'''
+reemplazar = '''        if not ceros:'''
+detector = ["tests/test_persistencia.py::test_elegir_capturas_salta_un_miembro_corrupto_a_mitad_de_fichero"]
+sondas = []
+
+[[mutante]]
+id = "233"
+nombre = "la fila fantasma va en (0, 0) y desplaza la latitud media del frame"
+capa = "serving"
+# `_suavizar_intercambios` escala x con la latitud media: el etiquetado recortado
+# dejaría de ser el del pipeline sin error.
+fichero = "src/project/services/vivo.py"
+buscar = '''"lat": centro["lat"].to_numpy(),'''
+reemplazar = '''"lat": 0.0,'''
+detector = ["tests/test_vivo.py::test_la_fila_fantasma_no_desplaza_la_posicion_media_del_frame"]
+sondas = []
+
+[[mutante]]
+id = "234"
+nombre = "un timeout de la API se pinta como API no disponible"
+capa = "serving"
+# La API ocupada con un ciclo no está caída: el tutor reintentaría o no.
+fichero = "src/project/ui/app.py"
+buscar = '''    except requests.Timeout:'''
+reemplazar = '''    except requests.ConnectTimeout:'''
+detector = ["tests/test_ui.py::test_un_timeout_dice_que_la_api_esta_ocupada"]
+sondas = []
+
+[[mutante]]
+id = "235"
+nombre = "la edad del dato se mide contra el ahora del ciclo y no contra el reloj"
+capa = "serving"
+# Con la respuesta en caché el `ahora_utc` va hasta 40 s atrás: «Dato de hace N s»
+# se quedaría corto.
+fichero = "src/project/ui/app.py"
+buscar = '''_edad_s(estado['datos_hasta_utc'])'''
+reemplazar = '''_edad_s(estado['datos_hasta_utc'], _utc(estado['ahora_utc']))'''
+detector = ["tests/test_ui.py::test_la_edad_del_dato_se_mide_contra_el_reloj_no_contra_el_ciclo"]
+sondas = []
+
+[[mutante]]
+id = "236"
+nombre = "la hora del último sondeo bueno sale en UTC y no en local"
+capa = "serving"
+# Una o dos horas menos que la del reloj del tutor, sin error.
+fichero = "src/project/ui/app.py"
+buscar = '''.astimezone(settings.zona_horaria)'''
+reemplazar = '''.astimezone(timezone.utc)'''
+detector = ["tests/test_ui.py::test_el_error_enseña_la_hora_local_del_ultimo_sondeo_bueno"]
+sondas = []
+
+[[mutante]]
+id = "237"
+nombre = "la edad de la caché cuenta desde el final del ciclo y no desde el principio"
+capa = "serving"
+# Con un ciclo de ~30 s y la UI volviendo cada CICLO_S, la petición siguiente ve
+# fresco el resultado viejo: el dato se renueva cada ~80 s, sin error.
+fichero = "src/project/services/vivo.py"
+buscar = '''                self._cache[stop_id] = (inicio, resultado)'''
+reemplazar = '''                self._cache[stop_id] = (time.monotonic(), resultado)'''
+detector = ["tests/test_vivo.py::test_la_cache_cuenta_desde_que_empieza_el_ciclo"]
+sondas = []
+
+[[mutante]]
+id = "238"
+nombre = "un parser que falla espacia el sondeo como una fuente caída"
+capa = "persistencia"
+# Issue #5: el fallo del parser doblaba la espera hasta 16 periodos y el crudo
+# de Renfe quedó a 1/16 el 26/09. La fuente contestó; el crudo no se espacia.
+fichero = "src/project/ingest/collect.py"
+buscar = '''            contesto = True
+
+            df = parse(key, payload, ts)'''
+reemplazar = '''            df = parse(key, payload, ts)
+            contesto = True'''
+detector = ["tests/test_persistencia.py::test_un_parser_que_falla_no_espacia_el_crudo"]
+sondas = []
+
+[[mutante]]
+id = "239"
+nombre = "sin retroceso ante una fuente caída"
+capa = "persistencia"
+# El arreglo del #5 más vago: no espaciar nunca. Pasaría un test que solo mire
+# el parser y martillearía una fuente caída cada periodo.
+fichero = "src/project/ingest/collect.py"
+buscar = '''        fallos = 0 if contesto else fallos + 1'''
+reemplazar = '''        fallos = 0'''
+detector = ["tests/test_persistencia.py::test_un_parser_que_falla_no_espacia_el_crudo"]
+sondas = []
+
+[[mutante]]
+id = "240"
+nombre = "el medidor del marcador verifica sin mirar la visita a la parada"
+capa = "serving"
+# En una ruta circular la parada sale dos veces: sin stop_sequence, el medidor
+# toma el primer paso y deja de casar como Marcador.verificar, sin error.
+fichero = "src/project/analysis/medir_marcador_vivo.py"
+buscar = '''        & (sabidos["stop_sequence"] == seq)
+'''
+reemplazar = ''''''
+detector = ["tests/test_medir_marcador.py::test_el_verificador_casa_igual_que_el_marcador"]
+sondas = []
+
+[[mutante]]
+id = "241"
+nombre = "una respuesta que no es JSON lanza en vez de pintar el error"
+capa = "serving"
+# Detrás de un proxy, la excepción dejaba el spinner girando y la página muda.
+fichero = "src/project/ui/app.py"
+buscar = '''    except ValueError:
+        cuerpo = None'''
+reemplazar = '''    except TypeError:
+        cuerpo = None'''
+detector = ["tests/test_ui.py::test_una_respuesta_que_no_es_json_es_un_error_y_no_una_excepcion"]
+sondas = []
+
+[[mutante]]
+id = "242"
+nombre = "read_raw vuelve a gzip.open sobre el fichero entero"
+capa = "persistencia"
+trampa = "023"
+# Un miembro cortado a mitad de fichero da `zlib.error` tras leer el 36-45 % del
+# día: `curar` revienta o, tolerando la cola, pierde medio día sin avisar.
+fichero = "src/project/ingest/sources.py"
+buscar = '''    for tipo, valor, al_final in miembros_gzip(path.read_bytes()):
+        if tipo == "miembro":'''
+reemplazar = '''    with gzip.open(path, "rt", encoding="utf-8") as fh:
+        for line in fh:
+            rec = json.loads(line)
+            yield pd.Timestamp(rec["ts_ingest_utc"]), rec["payload"]
+    for tipo, valor, al_final in ():
+        if tipo == "miembro":'''
+detector = ["tests/test_persistencia.py::test_read_raw_salta_un_miembro_cortado_a_mitad_de_fichero"]
+sondas = []
+
+[[mutante]]
+id = "243"
+nombre = "una ruta relativa del .env vuelve a resolverse contra el cwd"
+capa = "pipeline"
+# Un kernel de Jupyter arranca en notebooks/EDA/: `DATA_ROOT=data` buscaba
+# notebooks/EDA/data y, si existía, leía otro corpus sin avisar (issue #13).
+fichero = "src/project/config.py"
+buscar = '''        return v if v.is_absolute() else RAIZ / v'''
+reemplazar = '''        return v'''
+detector = ["tests/test_config.py::test_las_rutas_relativas_se_resuelven_contra_la_raiz_y_no_contra_el_cwd"]
+sondas = []
+
+[[mutante]]
+id = "244"
+nombre = "la demo vuelve a congelar la predicción hacia la última parada del viaje"
+capa = "serving"
+# El etiquetado casi nunca registra el paso por la parada final: la congelada
+# queda en «⏳» todo el día (16 de 37 en la 2277 el 01/10, issue #14).
+fichero = "src/project/services/vivo.py"
+buscar = '''                if m is not None and not c.final:'''
+reemplazar = '''                if m is not None:'''
+detector = ["tests/test_vivo.py::test_no_congela_hacia_la_ultima_parada_del_viaje"]
+sondas = []
+
+[[mutante]]
+id = "245"
+nombre = "la UI enseña «⏳» hacia la parada final aunque no se vaya a verificar"
+capa = "serving"
+fichero = "src/project/ui/app.py"
+buscar = '''        return "⏳" if f["verificable"] else SIN_VERIFICAR'''
+reemplazar = '''        return "⏳"'''
+detector = ["tests/test_ui.py::test_hacia_el_final_del_viaje_no_se_espera_verificacion"]
+sondas = []
+
+[[mutante]]
+id = "246"
+nombre = "no_borrados da siempre vacío: main podría llevar ediciones sin que nadie lo vea"
+capa = "pipeline"
+fichero = "scripts/publicar_main.py"
+buscar = '''    return [linea for linea in lineas if linea and not linea.startswith("D\t")]'''
+reemplazar = '''    return []'''
+detector = ["tests/test_publicar_main.py::test_no_borrados"]
+sondas = []
+
+[[mutante]]
+id = "247"
+nombre = "`**` casa con exactamente un segmento, no con cero o más"
+capa = "pipeline"
+fichero = "scripts/publicar_main.py"
+buscar = '''        return any(_casa(patron[1:], ruta[i:]) for i in range(len(ruta) + 1))'''
+reemplazar = '''        return bool(ruta) and _casa(patron[1:], ruta[1:])'''
+detector = ["tests/test_publicar_main.py::test_incluido"]
+sondas = []
+
+[[mutante]]
+id = "248"
+nombre = "la huella ignora el blob: un cambio de contenido no la mueve"
+capa = "pipeline"
+fichero = "scripts/publicar_main.py"
+buscar = '''        f"{blob} {ruta}\n"'''
+reemplazar = '''        f"{ruta}\n"'''
+detector = ["tests/test_publicar_main.py::test_huella"]
+sondas = []
+
+[[mutante]]
+id = "249"
+nombre = "enlaces_rotos no comprueba los ficheros existentes"
+capa = "pipeline"
+fichero = "scripts/publicar_main.py"
+buscar = '''        if ruta in existentes or any(e.startswith(dentro) for e in existentes):'''
+reemplazar = '''        if True:'''
+detector = ["tests/test_publicar_main.py::test_enlaces_rotos"]
+sondas = []

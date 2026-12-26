@@ -1,0 +1,1809 @@
+{
+  "modelo": {
+    "n_arboles": 2993,
+    "mlflow_run_id": "59880fd2c4e74f3ea6673616acd0e69f"
+  },
+  "horizonte_paradas": 1,
+  "remuestreo": {
+    "unidad": "viaje y día",
+    "replicas": 1000,
+    "semilla": 0
+  },
+  "poblacion": {
+    "criterio": "horizonte_previsto_s > 0 (ADR-022)",
+    "filas": 284453,
+    "filas_nowcast": 261135
+  },
+  "global": {
+    "filas": 284453,
+    "viajes": 24990,
+    "modelo": {
+      "mae_s": 24.25,
+      "rmse_s": 39.08
+    },
+    "horario": {
+      "mae_s": 155.63,
+      "rmse_s": 218.55
+    },
+    "persistencia": {
+      "mae_s": 35.37,
+      "rmse_s": 50.65
+    },
+    "persistencia_tramo": {
+      "mae_s": 25.7,
+      "rmse_s": 40.5
+    },
+    "modelo_menos": {
+      "persistencia": {
+        "mae_s": -11.13,
+        "mae_ic95": [
+          -11.23,
+          -11.03
+        ],
+        "rmse_s": -11.57,
+        "rmse_ic95": [
+          -12.04,
+          -11.04
+        ]
+      },
+      "persistencia_tramo": {
+        "mae_s": -1.46,
+        "mae_ic95": [
+          -1.49,
+          -1.42
+        ],
+        "rmse_s": -1.42,
+        "rmse_ic95": [
+          -1.52,
+          -1.32
+        ]
+      }
+    },
+    "modelo_menos_remuestreando_dias": {
+      "persistencia": {
+        "mae_s": -11.13,
+        "mae_ic95": [
+          -11.38,
+          -10.74
+        ],
+        "rmse_s": -11.57,
+        "rmse_ic95": [
+          -12.6,
+          -10.43
+        ]
+      },
+      "persistencia_tramo": {
+        "mae_s": -1.46,
+        "mae_ic95": [
+          -1.51,
+          -1.39
+        ],
+        "rmse_s": -1.42,
+        "rmse_ic95": [
+          -1.54,
+          -1.31
+        ]
+      }
+    }
+  },
+  "nowcast": {
+    "filas": 261135,
+    "viajes": 25138,
+    "modelo": {
+      "mae_s": 27.6,
+      "rmse_s": 71.41
+    },
+    "horario": {
+      "mae_s": 144.71,
+      "rmse_s": 205.7
+    },
+    "persistencia": {
+      "mae_s": 35.29,
+      "rmse_s": 79.51
+    },
+    "persistencia_tramo": {
+      "mae_s": 25.62,
+      "rmse_s": 60.54
+    },
+    "modelo_menos": {
+      "persistencia": {
+        "mae_s": -7.69,
+        "mae_ic95": [
+          -7.78,
+          -7.61
+        ],
+        "rmse_s": -8.1,
+        "rmse_ic95": [
+          -8.31,
+          -7.92
+        ]
+      },
+      "persistencia_tramo": {
+        "mae_s": 1.98,
+        "mae_ic95": [
+          1.86,
+          2.09
+        ],
+        "rmse_s": 10.88,
+        "rmse_ic95": [
+          10.16,
+          11.67
+        ]
+      }
+    },
+    "modelo_menos_remuestreando_dias": {
+      "persistencia": {
+        "mae_s": -7.69,
+        "mae_ic95": [
+          -8.07,
+          -7.25
+        ],
+        "rmse_s": -8.1,
+        "rmse_ic95": [
+          -8.38,
+          -7.78
+        ]
+      },
+      "persistencia_tramo": {
+        "mae_s": 1.98,
+        "mae_ic95": [
+          1.64,
+          2.24
+        ],
+        "rmse_s": 10.88,
+        "rmse_ic95": [
+          9.57,
+          12.06
+        ]
+      }
+    }
+  },
+  "por_grupo": {
+    "poco_soporte": {
+      "filas": 3644,
+      "viajes": 364,
+      "modelo": {
+        "mae_s": 25.22,
+        "rmse_s": 35.89
+      },
+      "horario": {
+        "mae_s": 173.24,
+        "rmse_s": 226.4
+      },
+      "persistencia": {
+        "mae_s": 35.18,
+        "rmse_s": 46.28
+      },
+      "persistencia_tramo": {
+        "mae_s": 26.17,
+        "rmse_s": 37.09
+      },
+      "modelo_menos": {
+        "persistencia": {
+          "mae_s": -9.95,
+          "mae_ic95": [
+            -10.71,
+            -9.14
+          ],
+          "rmse_s": -10.39,
+          "rmse_ic95": [
+            -11.56,
+            -9.26
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -0.95,
+          "mae_ic95": [
+            -1.25,
+            -0.61
+          ],
+          "rmse_s": -1.2,
+          "rmse_ic95": [
+            -1.82,
+            -0.65
+          ]
+        }
+      },
+      "modelo_menos_remuestreando_dias": {
+        "persistencia": {
+          "mae_s": -9.95,
+          "mae_ic95": [
+            -10.76,
+            -8.64
+          ],
+          "rmse_s": -10.39,
+          "rmse_ic95": [
+            -11.83,
+            -8.21
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -0.95,
+          "mae_ic95": [
+            -1.18,
+            -0.65
+          ],
+          "rmse_s": -1.2,
+          "rmse_ic95": [
+            -1.51,
+            -0.69
+          ]
+        }
+      }
+    },
+    "propia": {
+      "filas": 280809,
+      "viajes": 24626,
+      "modelo": {
+        "mae_s": 24.23,
+        "rmse_s": 39.12
+      },
+      "horario": {
+        "mae_s": 155.4,
+        "rmse_s": 218.44
+      },
+      "persistencia": {
+        "mae_s": 35.37,
+        "rmse_s": 50.7
+      },
+      "persistencia_tramo": {
+        "mae_s": 25.7,
+        "rmse_s": 40.54
+      },
+      "modelo_menos": {
+        "persistencia": {
+          "mae_s": -11.14,
+          "mae_ic95": [
+            -11.24,
+            -11.04
+          ],
+          "rmse_s": -11.58,
+          "rmse_ic95": [
+            -12.07,
+            -11.04
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -1.47,
+          "mae_ic95": [
+            -1.5,
+            -1.43
+          ],
+          "rmse_s": -1.42,
+          "rmse_ic95": [
+            -1.52,
+            -1.33
+          ]
+        }
+      },
+      "modelo_menos_remuestreando_dias": {
+        "persistencia": {
+          "mae_s": -11.14,
+          "mae_ic95": [
+            -11.4,
+            -10.76
+          ],
+          "rmse_s": -11.58,
+          "rmse_ic95": [
+            -12.63,
+            -10.43
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -1.47,
+          "mae_ic95": [
+            -1.52,
+            -1.4
+          ],
+          "rmse_s": -1.42,
+          "rmse_ic95": [
+            -1.54,
+            -1.31
+          ]
+        }
+      }
+    }
+  },
+  "por_banda": {
+    "<= 8 min": {
+      "filas": 54815,
+      "viajes": 3953,
+      "modelo": {
+        "mae_s": 26.13,
+        "rmse_s": 46.42
+      },
+      "horario": {
+        "mae_s": 148.1,
+        "rmse_s": 209.08
+      },
+      "persistencia": {
+        "mae_s": 36.32,
+        "rmse_s": 55.98
+      },
+      "persistencia_tramo": {
+        "mae_s": 27.64,
+        "rmse_s": 47.96
+      },
+      "modelo_menos": {
+        "persistencia": {
+          "mae_s": -10.19,
+          "mae_ic95": [
+            -10.41,
+            -9.96
+          ],
+          "rmse_s": -9.56,
+          "rmse_ic95": [
+            -10.88,
+            -8.3
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -1.5,
+          "mae_ic95": [
+            -1.59,
+            -1.41
+          ],
+          "rmse_s": -1.54,
+          "rmse_ic95": [
+            -1.85,
+            -1.26
+          ]
+        }
+      },
+      "modelo_menos_remuestreando_dias": {
+        "persistencia": {
+          "mae_s": -10.19,
+          "mae_ic95": [
+            -10.41,
+            -9.92
+          ],
+          "rmse_s": -9.56,
+          "rmse_ic95": [
+            -11.15,
+            -7.8
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -1.5,
+          "mae_ic95": [
+            -1.6,
+            -1.42
+          ],
+          "rmse_s": -1.54,
+          "rmse_ic95": [
+            -1.75,
+            -1.41
+          ]
+        }
+      }
+    },
+    "8-15 min": {
+      "filas": 152695,
+      "viajes": 12668,
+      "modelo": {
+        "mae_s": 24.64,
+        "rmse_s": 38.54
+      },
+      "horario": {
+        "mae_s": 155.75,
+        "rmse_s": 219.46
+      },
+      "persistencia": {
+        "mae_s": 35.75,
+        "rmse_s": 50.67
+      },
+      "persistencia_tramo": {
+        "mae_s": 26.03,
+        "rmse_s": 39.91
+      },
+      "modelo_menos": {
+        "persistencia": {
+          "mae_s": -11.11,
+          "mae_ic95": [
+            -11.26,
+            -10.97
+          ],
+          "rmse_s": -12.12,
+          "rmse_ic95": [
+            -12.58,
+            -11.66
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -1.39,
+          "mae_ic95": [
+            -1.43,
+            -1.34
+          ],
+          "rmse_s": -1.37,
+          "rmse_ic95": [
+            -1.47,
+            -1.26
+          ]
+        }
+      },
+      "modelo_menos_remuestreando_dias": {
+        "persistencia": {
+          "mae_s": -11.11,
+          "mae_ic95": [
+            -11.6,
+            -10.35
+          ],
+          "rmse_s": -12.12,
+          "rmse_ic95": [
+            -13.14,
+            -10.96
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -1.39,
+          "mae_ic95": [
+            -1.46,
+            -1.3
+          ],
+          "rmse_s": -1.37,
+          "rmse_ic95": [
+            -1.49,
+            -1.27
+          ]
+        }
+      }
+    },
+    "15-30 min": {
+      "filas": 58926,
+      "viajes": 6205,
+      "modelo": {
+        "mae_s": 22.75,
+        "rmse_s": 33.4
+      },
+      "horario": {
+        "mae_s": 156.05,
+        "rmse_s": 215.51
+      },
+      "persistencia": {
+        "mae_s": 34.74,
+        "rmse_s": 46.81
+      },
+      "persistencia_tramo": {
+        "mae_s": 24.2,
+        "rmse_s": 34.83
+      },
+      "modelo_menos": {
+        "persistencia": {
+          "mae_s": -11.99,
+          "mae_ic95": [
+            -12.22,
+            -11.76
+          ],
+          "rmse_s": -13.4,
+          "rmse_ic95": [
+            -13.96,
+            -12.8
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -1.46,
+          "mae_ic95": [
+            -1.53,
+            -1.37
+          ],
+          "rmse_s": -1.42,
+          "rmse_ic95": [
+            -1.54,
+            -1.31
+          ]
+        }
+      },
+      "modelo_menos_remuestreando_dias": {
+        "persistencia": {
+          "mae_s": -11.99,
+          "mae_ic95": [
+            -12.58,
+            -11.3
+          ],
+          "rmse_s": -13.4,
+          "rmse_ic95": [
+            -14.4,
+            -12.26
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -1.46,
+          "mae_ic95": [
+            -1.59,
+            -1.31
+          ],
+          "rmse_s": -1.42,
+          "rmse_ic95": [
+            -1.6,
+            -1.24
+          ]
+        }
+      }
+    },
+    "> 30 min": {
+      "filas": 18017,
+      "viajes": 2164,
+      "modelo": {
+        "mae_s": 20.02,
+        "rmse_s": 36.28
+      },
+      "horario": {
+        "mae_s": 176.11,
+        "rmse_s": 247.0
+      },
+      "persistencia": {
+        "mae_s": 31.32,
+        "rmse_s": 45.21
+      },
+      "persistencia_tramo": {
+        "mae_s": 21.96,
+        "rmse_s": 37.83
+      },
+      "modelo_menos": {
+        "persistencia": {
+          "mae_s": -11.3,
+          "mae_ic95": [
+            -11.71,
+            -10.96
+          ],
+          "rmse_s": -8.93,
+          "rmse_ic95": [
+            -10.34,
+            -7.69
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -1.94,
+          "mae_ic95": [
+            -2.11,
+            -1.77
+          ],
+          "rmse_s": -1.55,
+          "rmse_ic95": [
+            -1.92,
+            -1.2
+          ]
+        }
+      },
+      "modelo_menos_remuestreando_dias": {
+        "persistencia": {
+          "mae_s": -11.3,
+          "mae_ic95": [
+            -11.85,
+            -10.8
+          ],
+          "rmse_s": -8.93,
+          "rmse_ic95": [
+            -10.5,
+            -7.69
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -1.94,
+          "mae_ic95": [
+            -2.09,
+            -1.79
+          ],
+          "rmse_s": -1.55,
+          "rmse_ic95": [
+            -2.0,
+            -1.16
+          ]
+        }
+      }
+    }
+  },
+  "por_horizonte": {
+    "0-30 s": {
+      "filas": 163117,
+      "viajes": 24717,
+      "modelo": {
+        "mae_s": 22.43,
+        "rmse_s": 37.08
+      },
+      "horario": {
+        "mae_s": 154.88,
+        "rmse_s": 218.79
+      },
+      "persistencia": {
+        "mae_s": 30.1,
+        "rmse_s": 44.75
+      },
+      "persistencia_tramo": {
+        "mae_s": 23.64,
+        "rmse_s": 38.21
+      },
+      "modelo_menos": {
+        "persistencia": {
+          "mae_s": -7.67,
+          "mae_ic95": [
+            -7.77,
+            -7.57
+          ],
+          "rmse_s": -7.66,
+          "rmse_ic95": [
+            -8.18,
+            -7.04
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -1.22,
+          "mae_ic95": [
+            -1.26,
+            -1.17
+          ],
+          "rmse_s": -1.13,
+          "rmse_ic95": [
+            -1.24,
+            -1.0
+          ]
+        }
+      },
+      "modelo_menos_remuestreando_dias": {
+        "persistencia": {
+          "mae_s": -7.67,
+          "mae_ic95": [
+            -7.92,
+            -7.34
+          ],
+          "rmse_s": -7.66,
+          "rmse_ic95": [
+            -8.65,
+            -6.64
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -1.22,
+          "mae_ic95": [
+            -1.28,
+            -1.16
+          ],
+          "rmse_s": -1.13,
+          "rmse_ic95": [
+            -1.31,
+            -0.94
+          ]
+        }
+      }
+    },
+    "30-60 s": {
+      "filas": 76911,
+      "viajes": 22320,
+      "modelo": {
+        "mae_s": 25.37,
+        "rmse_s": 38.53
+      },
+      "horario": {
+        "mae_s": 154.49,
+        "rmse_s": 216.19
+      },
+      "persistencia": {
+        "mae_s": 36.57,
+        "rmse_s": 49.44
+      },
+      "persistencia_tramo": {
+        "mae_s": 27.0,
+        "rmse_s": 40.19
+      },
+      "modelo_menos": {
+        "persistencia": {
+          "mae_s": -11.2,
+          "mae_ic95": [
+            -11.38,
+            -11.0
+          ],
+          "rmse_s": -10.92,
+          "rmse_ic95": [
+            -11.28,
+            -10.55
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -1.62,
+          "mae_ic95": [
+            -1.7,
+            -1.56
+          ],
+          "rmse_s": -1.66,
+          "rmse_ic95": [
+            -1.79,
+            -1.55
+          ]
+        }
+      },
+      "modelo_menos_remuestreando_dias": {
+        "persistencia": {
+          "mae_s": -11.2,
+          "mae_ic95": [
+            -11.63,
+            -10.85
+          ],
+          "rmse_s": -10.92,
+          "rmse_ic95": [
+            -11.79,
+            -10.16
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -1.62,
+          "mae_ic95": [
+            -1.71,
+            -1.54
+          ],
+          "rmse_s": -1.66,
+          "rmse_ic95": [
+            -1.82,
+            -1.52
+          ]
+        }
+      }
+    },
+    "1-2 min": {
+      "filas": 39111,
+      "viajes": 18127,
+      "modelo": {
+        "mae_s": 28.68,
+        "rmse_s": 45.58
+      },
+      "horario": {
+        "mae_s": 158.12,
+        "rmse_s": 220.43
+      },
+      "persistencia": {
+        "mae_s": 48.52,
+        "rmse_s": 64.24
+      },
+      "persistencia_tramo": {
+        "mae_s": 30.69,
+        "rmse_s": 47.58
+      },
+      "modelo_menos": {
+        "persistencia": {
+          "mae_s": -19.85,
+          "mae_ic95": [
+            -20.19,
+            -19.49
+          ],
+          "rmse_s": -18.66,
+          "rmse_ic95": [
+            -19.93,
+            -17.04
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -2.02,
+          "mae_ic95": [
+            -2.13,
+            -1.9
+          ],
+          "rmse_s": -2.0,
+          "rmse_ic95": [
+            -2.3,
+            -1.73
+          ]
+        }
+      },
+      "modelo_menos_remuestreando_dias": {
+        "persistencia": {
+          "mae_s": -19.85,
+          "mae_ic95": [
+            -20.71,
+            -19.14
+          ],
+          "rmse_s": -18.66,
+          "rmse_ic95": [
+            -21.26,
+            -16.79
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -2.02,
+          "mae_ic95": [
+            -2.13,
+            -1.86
+          ],
+          "rmse_s": -2.0,
+          "rmse_ic95": [
+            -2.37,
+            -1.68
+          ]
+        }
+      }
+    },
+    "2-5 min": {
+      "filas": 5314,
+      "viajes": 4267,
+      "modelo": {
+        "mae_s": 31.1,
+        "rmse_s": 52.64
+      },
+      "horario": {
+        "mae_s": 176.63,
+        "rmse_s": 230.93
+      },
+      "persistencia": {
+        "mae_s": 83.18,
+        "rmse_s": 100.51
+      },
+      "persistencia_tramo": {
+        "mae_s": 33.49,
+        "rmse_s": 54.37
+      },
+      "modelo_menos": {
+        "persistencia": {
+          "mae_s": -52.08,
+          "mae_ic95": [
+            -53.43,
+            -50.67
+          ],
+          "rmse_s": -47.86,
+          "rmse_ic95": [
+            -54.37,
+            -40.05
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -2.39,
+          "mae_ic95": [
+            -2.81,
+            -1.97
+          ],
+          "rmse_s": -1.73,
+          "rmse_ic95": [
+            -2.65,
+            -1.06
+          ]
+        }
+      },
+      "modelo_menos_remuestreando_dias": {
+        "persistencia": {
+          "mae_s": -52.08,
+          "mae_ic95": [
+            -53.58,
+            -50.68
+          ],
+          "rmse_s": -47.86,
+          "rmse_ic95": [
+            -55.34,
+            -40.04
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -2.39,
+          "mae_ic95": [
+            -2.77,
+            -1.96
+          ],
+          "rmse_s": -1.73,
+          "rmse_ic95": [
+            -2.25,
+            -1.09
+          ]
+        }
+      }
+    }
+  },
+  "por_linea": {
+    "12": {
+      "filas": 8397,
+      "viajes": 897,
+      "modelo": {
+        "mae_s": 25.41,
+        "rmse_s": 36.63
+      },
+      "horario": {
+        "mae_s": 163.05,
+        "rmse_s": 225.56
+      },
+      "persistencia": {
+        "mae_s": 37.28,
+        "rmse_s": 47.86
+      },
+      "persistencia_tramo": {
+        "mae_s": 26.26,
+        "rmse_s": 37.27
+      },
+      "modelo_menos": {
+        "persistencia": {
+          "mae_s": -11.87,
+          "mae_ic95": [
+            -12.38,
+            -11.32
+          ],
+          "rmse_s": -11.23,
+          "rmse_ic95": [
+            -12.03,
+            -10.32
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -0.85,
+          "mae_ic95": [
+            -1.02,
+            -0.7
+          ],
+          "rmse_s": -0.64,
+          "rmse_ic95": [
+            -0.84,
+            -0.44
+          ]
+        }
+      }
+    },
+    "13": {
+      "filas": 1003,
+      "viajes": 179,
+      "modelo": {
+        "mae_s": 25.95,
+        "rmse_s": 35.7
+      },
+      "horario": {
+        "mae_s": 198.8,
+        "rmse_s": 247.85
+      },
+      "persistencia": {
+        "mae_s": 38.41,
+        "rmse_s": 51.25
+      },
+      "persistencia_tramo": {
+        "mae_s": 26.97,
+        "rmse_s": 36.1
+      },
+      "modelo_menos": {
+        "persistencia": {
+          "mae_s": -12.46,
+          "mae_ic95": [
+            -14.05,
+            -10.83
+          ],
+          "rmse_s": -15.55,
+          "rmse_ic95": [
+            -17.65,
+            -13.46
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -1.03,
+          "mae_ic95": [
+            -1.46,
+            -0.62
+          ],
+          "rmse_s": -0.4,
+          "rmse_ic95": [
+            -0.84,
+            0.04
+          ]
+        }
+      }
+    },
+    "16": {
+      "filas": 18537,
+      "viajes": 1862,
+      "modelo": {
+        "mae_s": 23.27,
+        "rmse_s": 42.35
+      },
+      "horario": {
+        "mae_s": 150.48,
+        "rmse_s": 252.05
+      },
+      "persistencia": {
+        "mae_s": 39.35,
+        "rmse_s": 57.73
+      },
+      "persistencia_tramo": {
+        "mae_s": 24.72,
+        "rmse_s": 44.8
+      },
+      "modelo_menos": {
+        "persistencia": {
+          "mae_s": -16.08,
+          "mae_ic95": [
+            -16.49,
+            -15.66
+          ],
+          "rmse_s": -15.39,
+          "rmse_ic95": [
+            -16.55,
+            -14.34
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -1.45,
+          "mae_ic95": [
+            -1.61,
+            -1.3
+          ],
+          "rmse_s": -2.45,
+          "rmse_ic95": [
+            -2.85,
+            -2.08
+          ]
+        }
+      }
+    },
+    "18": {
+      "filas": 15349,
+      "viajes": 1115,
+      "modelo": {
+        "mae_s": 23.74,
+        "rmse_s": 32.26
+      },
+      "horario": {
+        "mae_s": 130.04,
+        "rmse_s": 170.89
+      },
+      "persistencia": {
+        "mae_s": 34.56,
+        "rmse_s": 46.38
+      },
+      "persistencia_tramo": {
+        "mae_s": 24.33,
+        "rmse_s": 32.76
+      },
+      "modelo_menos": {
+        "persistencia": {
+          "mae_s": -10.82,
+          "mae_ic95": [
+            -11.22,
+            -10.43
+          ],
+          "rmse_s": -14.12,
+          "rmse_ic95": [
+            -14.74,
+            -13.57
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -0.6,
+          "mae_ic95": [
+            -0.7,
+            -0.5
+          ],
+          "rmse_s": -0.5,
+          "rmse_ic95": [
+            -0.63,
+            -0.37
+          ]
+        }
+      }
+    },
+    "19": {
+      "filas": 19560,
+      "viajes": 1808,
+      "modelo": {
+        "mae_s": 24.43,
+        "rmse_s": 33.8
+      },
+      "horario": {
+        "mae_s": 143.55,
+        "rmse_s": 208.31
+      },
+      "persistencia": {
+        "mae_s": 32.5,
+        "rmse_s": 42.15
+      },
+      "persistencia_tramo": {
+        "mae_s": 25.79,
+        "rmse_s": 34.92
+      },
+      "modelo_menos": {
+        "persistencia": {
+          "mae_s": -8.07,
+          "mae_ic95": [
+            -8.36,
+            -7.8
+          ],
+          "rmse_s": -8.35,
+          "rmse_ic95": [
+            -8.71,
+            -8.0
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -1.37,
+          "mae_ic95": [
+            -1.49,
+            -1.24
+          ],
+          "rmse_s": -1.12,
+          "rmse_ic95": [
+            -1.27,
+            -0.97
+          ]
+        }
+      }
+    },
+    "23": {
+      "filas": 3796,
+      "viajes": 470,
+      "modelo": {
+        "mae_s": 17.86,
+        "rmse_s": 45.0
+      },
+      "horario": {
+        "mae_s": 190.0,
+        "rmse_s": 260.33
+      },
+      "persistencia": {
+        "mae_s": 29.12,
+        "rmse_s": 52.02
+      },
+      "persistencia_tramo": {
+        "mae_s": 18.31,
+        "rmse_s": 45.09
+      },
+      "modelo_menos": {
+        "persistencia": {
+          "mae_s": -11.26,
+          "mae_ic95": [
+            -11.86,
+            -10.7
+          ],
+          "rmse_s": -7.02,
+          "rmse_ic95": [
+            -11.17,
+            -4.78
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -0.46,
+          "mae_ic95": [
+            -0.69,
+            -0.24
+          ],
+          "rmse_s": -0.09,
+          "rmse_ic95": [
+            -0.49,
+            0.31
+          ]
+        }
+      }
+    },
+    "26": {
+      "filas": 6919,
+      "viajes": 837,
+      "modelo": {
+        "mae_s": 20.0,
+        "rmse_s": 38.55
+      },
+      "horario": {
+        "mae_s": 185.48,
+        "rmse_s": 277.91
+      },
+      "persistencia": {
+        "mae_s": 36.82,
+        "rmse_s": 53.32
+      },
+      "persistencia_tramo": {
+        "mae_s": 21.07,
+        "rmse_s": 39.2
+      },
+      "modelo_menos": {
+        "persistencia": {
+          "mae_s": -16.82,
+          "mae_ic95": [
+            -17.42,
+            -16.24
+          ],
+          "rmse_s": -14.77,
+          "rmse_ic95": [
+            -17.07,
+            -12.64
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -1.08,
+          "mae_ic95": [
+            -1.29,
+            -0.87
+          ],
+          "rmse_s": -0.65,
+          "rmse_ic95": [
+            -0.95,
+            -0.37
+          ]
+        }
+      }
+    },
+    "27": {
+      "filas": 16471,
+      "viajes": 2105,
+      "modelo": {
+        "mae_s": 25.84,
+        "rmse_s": 36.96
+      },
+      "horario": {
+        "mae_s": 116.1,
+        "rmse_s": 153.1
+      },
+      "persistencia": {
+        "mae_s": 34.1,
+        "rmse_s": 46.24
+      },
+      "persistencia_tramo": {
+        "mae_s": 28.09,
+        "rmse_s": 40.4
+      },
+      "modelo_menos": {
+        "persistencia": {
+          "mae_s": -8.26,
+          "mae_ic95": [
+            -8.61,
+            -7.91
+          ],
+          "rmse_s": -9.28,
+          "rmse_ic95": [
+            -9.76,
+            -8.79
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -2.25,
+          "mae_ic95": [
+            -2.44,
+            -2.05
+          ],
+          "rmse_s": -3.44,
+          "rmse_ic95": [
+            -3.79,
+            -3.08
+          ]
+        }
+      }
+    },
+    "30": {
+      "filas": 5942,
+      "viajes": 591,
+      "modelo": {
+        "mae_s": 22.88,
+        "rmse_s": 41.25
+      },
+      "horario": {
+        "mae_s": 151.86,
+        "rmse_s": 195.42
+      },
+      "persistencia": {
+        "mae_s": 34.07,
+        "rmse_s": 48.47
+      },
+      "persistencia_tramo": {
+        "mae_s": 24.35,
+        "rmse_s": 42.47
+      },
+      "modelo_menos": {
+        "persistencia": {
+          "mae_s": -11.19,
+          "mae_ic95": [
+            -11.82,
+            -10.57
+          ],
+          "rmse_s": -7.21,
+          "rmse_ic95": [
+            -9.39,
+            -5.2
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -1.47,
+          "mae_ic95": [
+            -1.69,
+            -1.24
+          ],
+          "rmse_s": -1.22,
+          "rmse_ic95": [
+            -1.57,
+            -0.88
+          ]
+        }
+      }
+    },
+    "31": {
+      "filas": 29338,
+      "viajes": 1648,
+      "modelo": {
+        "mae_s": 23.42,
+        "rmse_s": 35.94
+      },
+      "horario": {
+        "mae_s": 163.87,
+        "rmse_s": 214.82
+      },
+      "persistencia": {
+        "mae_s": 35.83,
+        "rmse_s": 50.46
+      },
+      "persistencia_tramo": {
+        "mae_s": 24.56,
+        "rmse_s": 36.94
+      },
+      "modelo_menos": {
+        "persistencia": {
+          "mae_s": -12.41,
+          "mae_ic95": [
+            -12.73,
+            -12.12
+          ],
+          "rmse_s": -14.51,
+          "rmse_ic95": [
+            -15.23,
+            -13.84
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -1.14,
+          "mae_ic95": [
+            -1.24,
+            -1.05
+          ],
+          "rmse_s": -0.99,
+          "rmse_ic95": [
+            -1.13,
+            -0.87
+          ]
+        }
+      }
+    },
+    "35": {
+      "filas": 8496,
+      "viajes": 1159,
+      "modelo": {
+        "mae_s": 28.71,
+        "rmse_s": 40.31
+      },
+      "horario": {
+        "mae_s": 213.03,
+        "rmse_s": 271.05
+      },
+      "persistencia": {
+        "mae_s": 54.19,
+        "rmse_s": 71.46
+      },
+      "persistencia_tramo": {
+        "mae_s": 30.16,
+        "rmse_s": 41.67
+      },
+      "modelo_menos": {
+        "persistencia": {
+          "mae_s": -25.47,
+          "mae_ic95": [
+            -26.42,
+            -24.56
+          ],
+          "rmse_s": -31.16,
+          "rmse_ic95": [
+            -32.36,
+            -29.99
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -1.45,
+          "mae_ic95": [
+            -1.7,
+            -1.2
+          ],
+          "rmse_s": -1.36,
+          "rmse_ic95": [
+            -1.67,
+            -1.04
+          ]
+        }
+      }
+    },
+    "67": {
+      "filas": 9251,
+      "viajes": 1344,
+      "modelo": {
+        "mae_s": 25.66,
+        "rmse_s": 43.44
+      },
+      "horario": {
+        "mae_s": 153.62,
+        "rmse_s": 211.22
+      },
+      "persistencia": {
+        "mae_s": 34.78,
+        "rmse_s": 52.1
+      },
+      "persistencia_tramo": {
+        "mae_s": 26.7,
+        "rmse_s": 45.66
+      },
+      "modelo_menos": {
+        "persistencia": {
+          "mae_s": -9.12,
+          "mae_ic95": [
+            -9.6,
+            -8.68
+          ],
+          "rmse_s": -8.65,
+          "rmse_ic95": [
+            -9.33,
+            -7.97
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -1.04,
+          "mae_ic95": [
+            -1.2,
+            -0.89
+          ],
+          "rmse_s": -2.22,
+          "rmse_ic95": [
+            -2.78,
+            -1.66
+          ]
+        }
+      }
+    },
+    "72": {
+      "filas": 10200,
+      "viajes": 1714,
+      "modelo": {
+        "mae_s": 23.26,
+        "rmse_s": 37.4
+      },
+      "horario": {
+        "mae_s": 126.96,
+        "rmse_s": 171.84
+      },
+      "persistencia": {
+        "mae_s": 33.08,
+        "rmse_s": 47.91
+      },
+      "persistencia_tramo": {
+        "mae_s": 25.57,
+        "rmse_s": 39.72
+      },
+      "modelo_menos": {
+        "persistencia": {
+          "mae_s": -9.82,
+          "mae_ic95": [
+            -10.29,
+            -9.31
+          ],
+          "rmse_s": -10.51,
+          "rmse_ic95": [
+            -12.14,
+            -8.83
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -2.31,
+          "mae_ic95": [
+            -2.53,
+            -2.11
+          ],
+          "rmse_s": -2.31,
+          "rmse_ic95": [
+            -2.85,
+            -1.87
+          ]
+        }
+      }
+    },
+    "81": {
+      "filas": 11711,
+      "viajes": 1827,
+      "modelo": {
+        "mae_s": 25.53,
+        "rmse_s": 59.94
+      },
+      "horario": {
+        "mae_s": 113.12,
+        "rmse_s": 168.48
+      },
+      "persistencia": {
+        "mae_s": 39.61,
+        "rmse_s": 72.11
+      },
+      "persistencia_tramo": {
+        "mae_s": 28.14,
+        "rmse_s": 61.29
+      },
+      "modelo_menos": {
+        "persistencia": {
+          "mae_s": -14.08,
+          "mae_ic95": [
+            -14.56,
+            -13.6
+          ],
+          "rmse_s": -12.17,
+          "rmse_ic95": [
+            -18.35,
+            -8.75
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -2.6,
+          "mae_ic95": [
+            -2.83,
+            -2.36
+          ],
+          "rmse_s": -1.35,
+          "rmse_ic95": [
+            -2.37,
+            -0.86
+          ]
+        }
+      }
+    },
+    "92": {
+      "filas": 30107,
+      "viajes": 1844,
+      "modelo": {
+        "mae_s": 23.29,
+        "rmse_s": 34.77
+      },
+      "horario": {
+        "mae_s": 159.2,
+        "rmse_s": 218.46
+      },
+      "persistencia": {
+        "mae_s": 31.72,
+        "rmse_s": 43.08
+      },
+      "persistencia_tramo": {
+        "mae_s": 25.04,
+        "rmse_s": 36.41
+      },
+      "modelo_menos": {
+        "persistencia": {
+          "mae_s": -8.43,
+          "mae_ic95": [
+            -8.66,
+            -8.19
+          ],
+          "rmse_s": -8.31,
+          "rmse_ic95": [
+            -8.89,
+            -7.68
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -1.76,
+          "mae_ic95": [
+            -1.86,
+            -1.65
+          ],
+          "rmse_s": -1.64,
+          "rmse_ic95": [
+            -1.85,
+            -1.41
+          ]
+        }
+      }
+    },
+    "94": {
+      "filas": 1657,
+      "viajes": 149,
+      "modelo": {
+        "mae_s": 26.19,
+        "rmse_s": 39.64
+      },
+      "horario": {
+        "mae_s": 170.98,
+        "rmse_s": 214.16
+      },
+      "persistencia": {
+        "mae_s": 41.02,
+        "rmse_s": 54.02
+      },
+      "persistencia_tramo": {
+        "mae_s": 27.5,
+        "rmse_s": 40.29
+      },
+      "modelo_menos": {
+        "persistencia": {
+          "mae_s": -14.83,
+          "mae_ic95": [
+            -16.09,
+            -13.54
+          ],
+          "rmse_s": -14.38,
+          "rmse_ic95": [
+            -16.71,
+            -11.73
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -1.31,
+          "mae_ic95": [
+            -1.97,
+            -0.72
+          ],
+          "rmse_s": -0.65,
+          "rmse_ic95": [
+            -1.7,
+            0.24
+          ]
+        }
+      }
+    },
+    "95": {
+      "filas": 30251,
+      "viajes": 1597,
+      "modelo": {
+        "mae_s": 25.23,
+        "rmse_s": 39.0
+      },
+      "horario": {
+        "mae_s": 177.1,
+        "rmse_s": 232.74
+      },
+      "persistencia": {
+        "mae_s": 38.73,
+        "rmse_s": 52.1
+      },
+      "persistencia_tramo": {
+        "mae_s": 26.76,
+        "rmse_s": 40.04
+      },
+      "modelo_menos": {
+        "persistencia": {
+          "mae_s": -13.5,
+          "mae_ic95": [
+            -13.79,
+            -13.18
+          ],
+          "rmse_s": -13.1,
+          "rmse_ic95": [
+            -13.82,
+            -12.33
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -1.53,
+          "mae_ic95": [
+            -1.63,
+            -1.43
+          ],
+          "rmse_s": -1.04,
+          "rmse_ic95": [
+            -1.17,
+            -0.9
+          ]
+        }
+      }
+    },
+    "99": {
+      "filas": 44060,
+      "viajes": 2046,
+      "modelo": {
+        "mae_s": 24.02,
+        "rmse_s": 39.07
+      },
+      "horario": {
+        "mae_s": 164.07,
+        "rmse_s": 237.66
+      },
+      "persistencia": {
+        "mae_s": 30.53,
+        "rmse_s": 45.13
+      },
+      "persistencia_tramo": {
+        "mae_s": 25.33,
+        "rmse_s": 40.13
+      },
+      "modelo_menos": {
+        "persistencia": {
+          "mae_s": -6.51,
+          "mae_ic95": [
+            -6.67,
+            -6.32
+          ],
+          "rmse_s": -6.06,
+          "rmse_ic95": [
+            -6.79,
+            -5.29
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -1.31,
+          "mae_ic95": [
+            -1.4,
+            -1.23
+          ],
+          "rmse_s": -1.06,
+          "rmse_ic95": [
+            -1.25,
+            -0.88
+          ]
+        }
+      }
+    },
+    "C2": {
+      "filas": 6095,
+      "viajes": 1081,
+      "modelo": {
+        "mae_s": 23.75,
+        "rmse_s": 31.75
+      },
+      "horario": {
+        "mae_s": 124.95,
+        "rmse_s": 168.85
+      },
+      "persistencia": {
+        "mae_s": 34.5,
+        "rmse_s": 44.64
+      },
+      "persistencia_tramo": {
+        "mae_s": 24.83,
+        "rmse_s": 33.01
+      },
+      "modelo_menos": {
+        "persistencia": {
+          "mae_s": -10.75,
+          "mae_ic95": [
+            -11.29,
+            -10.2
+          ],
+          "rmse_s": -12.88,
+          "rmse_ic95": [
+            -13.66,
+            -12.17
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -1.08,
+          "mae_ic95": [
+            -1.32,
+            -0.86
+          ],
+          "rmse_s": -1.25,
+          "rmse_ic95": [
+            -1.7,
+            -0.87
+          ]
+        }
+      }
+    },
+    "C3": {
+      "filas": 3669,
+      "viajes": 353,
+      "modelo": {
+        "mae_s": 29.62,
+        "rmse_s": 55.09
+      },
+      "horario": {
+        "mae_s": 156.5,
+        "rmse_s": 229.56
+      },
+      "persistencia": {
+        "mae_s": 47.05,
+        "rmse_s": 72.27
+      },
+      "persistencia_tramo": {
+        "mae_s": 32.43,
+        "rmse_s": 57.93
+      },
+      "modelo_menos": {
+        "persistencia": {
+          "mae_s": -17.44,
+          "mae_ic95": [
+            -18.61,
+            -16.24
+          ],
+          "rmse_s": -17.19,
+          "rmse_ic95": [
+            -21.52,
+            -13.07
+          ]
+        },
+        "persistencia_tramo": {
+          "mae_s": -2.81,
+          "mae_ic95": [
+            -3.32,
+            -2.31
+          ],
+          "rmse_s": -2.84,
+          "rmse_ic95": [
+            -4.06,
+            -1.93
+          ]
+        }
+      }
+    }
+  }
+}

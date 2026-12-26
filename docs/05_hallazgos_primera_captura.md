@@ -1,6 +1,12 @@
 # 05 · Hallazgos de la primera captura real
 
-**Ventana:** 15/08/2026 22:15 → 16/08/2026 08:55 hora local (12,5 h).
+**Ventana:** 15/08/2026 22:15 → 16/08/2026 08:55 hora local (10 h 40 min).
+
+> **Corrección del 14/10/2026 (bitácora 053).** Aquí ponía «12,5 h», que es lo que
+> duró la captura (siguió hasta las 10:57), no la ventana analizada. Recalculado
+> sobre el crudo, la alternancia de la sección 1 son 342 cambios en 1.236 sondeos
+> (971 en hora local, 265 en UTC), no 338 en 1.224. La extrapolación de disco de la
+> sección 6 usa la misma duración y no se ha verificado.
 **Volumen:** 1.284 sondeos de EMT, 65.053 posiciones, 76,7 MB en disco.
 
 Todo lo que sigue está medido sobre datos propios. Es material directo para el
@@ -37,7 +43,7 @@ visible.
 
 **Solución.** No asumir. Por cada snapshot se prueban las dos interpretaciones y
 se elige la que produce una latencia plausible (`resolver_convencion` en
-`demo/sources.py`). Efecto medido sobre los mismos payloads crudos:
+`src/project/ingest/sources.py`). Efecto medido sobre los mismos payloads crudos:
 
 | | p50 | p90 | p99 | máx | filas desplazadas > 1 h |
 |---|---|---|---|---|---|
@@ -49,8 +55,9 @@ codifica el desfase: lo deduce.
 
 > Esto se arregló **sin recapturar nada**, reprocesando los payloads crudos
 > guardados en `data/raw/`. Es el argumento operativo de por qué la ingesta se
-> separa del procesado, y el mismo que justifica Kafka en la memoria: capturar
-> es irreversible, procesar es reintentable.
+> separa del procesado: capturar es irreversible, procesar es reintentable.
+> Kafka se valoró al inicio con ese mismo argumento y se descartó de la captura
+> por no ser necesario (ADR-016).
 
 ---
 
@@ -77,6 +84,10 @@ desconocido: no son tramos. Contarlas como nulos inflaba artificialmente el
 porcentaje de dato ausente. El parser ahora las descarta.
 
 Tramos reales utilizables: **410**.
+
+_Medido después sobre 5.961 payloads (bitácora 014): las filas hueco son 34
+exactas, no «unas 35». Quedan 412 filas con `idtramo` y 410 identificadores
+distintos, porque los tramos 211 y 216 vienen duplicados en cada payload._
 
 ---
 
@@ -162,4 +173,4 @@ casi toda noche de sábado a domingo, sin hora punta de laborable. La cobertura
 (pregunta 1) ya está medida y no depende del día.
 
 Repetir con una captura que incluya un lunes o martes de 07:00 a 10:00, y
-entonces lanzar `python demo/diagnose.py`.
+entonces lanzar `uv run python -m project.analysis.diagnose`.

@@ -1,0 +1,225 @@
+{
+  "horizonte_paradas": 1,
+  "prueba": [
+    "2026-10-07",
+    "2026-10-19"
+  ],
+  "modelos": {
+    "con": {
+      "n_arboles": 2495,
+      "mlflow_run_id": "71f01e71c768483c9b031ef697b65f76",
+      "validacion": [
+        "2026-09-28",
+        "2026-09-29",
+        "2026-09-30",
+        "2026-10-01",
+        "2026-10-02",
+        "2026-10-03",
+        "2026-10-04"
+      ]
+    },
+    "sin": {
+      "n_arboles": 2993,
+      "mlflow_run_id": "59880fd2c4e74f3ea6673616acd0e69f",
+      "validacion": [
+        "2026-09-28",
+        "2026-09-29",
+        "2026-09-30",
+        "2026-10-01",
+        "2026-10-02",
+        "2026-10-03",
+        "2026-10-04"
+      ]
+    }
+  },
+  "remuestreo": {
+    "unidad": "viaje y día",
+    "replicas": 1000,
+    "semilla": 0
+  },
+  "dias": 12,
+  "con_sensor": {
+    "filas": 213707,
+    "mae_sin_s": 24.92,
+    "mae_con_s": 24.87,
+    "con_menos_sin_s": -0.04,
+    "relativa": -0.0017,
+    "ic_viajes": [
+      -0.06,
+      -0.03
+    ],
+    "ic_dias": [
+      -0.07,
+      -0.02
+    ]
+  },
+  "conjunto": {
+    "filas": 284453,
+    "mae_sin_s": 24.25,
+    "mae_con_s": 24.21,
+    "con_menos_sin_s": -0.04,
+    "relativa": -0.0016,
+    "ic_viajes": [
+      -0.05,
+      -0.03
+    ],
+    "ic_dias": [
+      -0.06,
+      -0.02
+    ]
+  },
+  "con_congestion_observada": {
+    "filas": 5461,
+    "mae_sin_s": 43.52,
+    "mae_con_s": 41.89,
+    "con_menos_sin_s": -1.64,
+    "relativa": -0.0376,
+    "ic_viajes": [
+      -1.92,
+      -1.31
+    ],
+    "ic_dias": [
+      -2.45,
+      -0.94
+    ]
+  },
+  "sin_sensor": {
+    "filas": 42189,
+    "mae_sin_s": 20.44,
+    "mae_con_s": 20.42,
+    "con_menos_sin_s": -0.03,
+    "relativa": -0.0014,
+    "ic_viajes": [
+      -0.05,
+      -0.0
+    ],
+    "ic_dias": [
+      -0.06,
+      0.0
+    ]
+  },
+  "por_cobertura": {
+    "0": {
+      "filas": 42189,
+      "mae_sin_s": 20.44,
+      "mae_con_s": 20.42,
+      "con_menos_sin_s": -0.03,
+      "relativa": -0.0014,
+      "ic_viajes": [
+        -0.05,
+        -0.0
+      ],
+      "ic_dias": [
+        -0.06,
+        0.0
+      ]
+    },
+    "0-25 %": {
+      "filas": 2033,
+      "mae_sin_s": 22.29,
+      "mae_con_s": 22.36,
+      "con_menos_sin_s": 0.07,
+      "relativa": 0.0031,
+      "ic_viajes": [
+        -0.06,
+        0.19
+      ],
+      "ic_dias": [
+        -0.09,
+        0.24
+      ]
+    },
+    "25-50 %": {
+      "filas": 10799,
+      "mae_sin_s": 24.23,
+      "mae_con_s": 24.24,
+      "con_menos_sin_s": 0.01,
+      "relativa": 0.0003,
+      "ic_viajes": [
+        -0.05,
+        0.06
+      ],
+      "ic_dias": [
+        -0.07,
+        0.07
+      ]
+    },
+    "50-75 %": {
+      "filas": 15725,
+      "mae_sin_s": 25.56,
+      "mae_con_s": 25.5,
+      "con_menos_sin_s": -0.07,
+      "relativa": -0.0026,
+      "ic_viajes": [
+        -0.12,
+        -0.02
+      ],
+      "ic_dias": [
+        -0.11,
+        -0.03
+      ]
+    },
+    "> 75 %": {
+      "filas": 213707,
+      "mae_sin_s": 24.92,
+      "mae_con_s": 24.87,
+      "con_menos_sin_s": -0.04,
+      "relativa": -0.0017,
+      "ic_viajes": [
+        -0.06,
+        -0.03
+      ],
+      "ic_dias": [
+        -0.07,
+        -0.02
+      ]
+    }
+  },
+  "por_estado_observado": {
+    "con congestión": {
+      "filas": 5461,
+      "mae_sin_s": 43.52,
+      "mae_con_s": 41.89,
+      "con_menos_sin_s": -1.64,
+      "relativa": -0.0376,
+      "ic_viajes": [
+        -1.92,
+        -1.31
+      ],
+      "ic_dias": [
+        -2.45,
+        -0.94
+      ]
+    },
+    "fluido": {
+      "filas": 235345,
+      "mae_sin_s": 24.48,
+      "mae_con_s": 24.47,
+      "con_menos_sin_s": -0.01,
+      "relativa": -0.0002,
+      "ic_viajes": [
+        -0.02,
+        0.01
+      ],
+      "ic_dias": [
+        -0.02,
+        0.01
+      ]
+    },
+    "sin dato": {
+      "filas": 43647,
+      "mae_sin_s": 20.58,
+      "mae_con_s": 20.56,
+      "con_menos_sin_s": -0.02,
+      "relativa": -0.0011,
+      "ic_viajes": [
+        -0.05,
+        0.0
+      ],
+      "ic_dias": [
+        -0.05,
+        0.0
+      ]
+    }
+  }
+}

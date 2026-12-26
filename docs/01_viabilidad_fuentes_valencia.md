@@ -4,6 +4,21 @@
 Todo lo que sigue está medido, no estimado. Las cifras de flota corresponden a
 un sábado por la noche: en hora punta de un día laborable serán bastante mayores.
 
+> **Vigencia (13/11/2026).** Es el informe del 15/08 y se conserva como se midió.
+> Cuatro puntos quedaron superados:
+>
+> - **El desfase horario de la EMT no es fijo** (sección 1, hallazgo ②, y el
+>   anexo): la fuente alterna UTC y hora local de un sondeo al siguiente, y
+>   corregir con `zoneinfo` por fecha deja una quinta parte de las filas dos
+>   horas desplazadas. Ver `05_hallazgos_primera_captura.md`, sección 1, y la
+>   ficha 002.
+> - **La capa 192 tiene 410 tramos, no 446.** De las 446 filas, 34 llegan vacías
+>   y dos tramos vienen duplicados (bitácora 014).
+> - **El volumen no son ~145 M de filas**: medido, ~56 M a tres meses (bitácora
+>   056).
+> - **`selftest.py` y sus 24 comprobaciones ya no existen**: el demostrador se
+>   portó a `src/project/` (ADR-009) y sus comprobaciones viven en `tests/`.
+
 ---
 
 ## Veredicto
@@ -15,6 +30,8 @@ un sábado por la noche: en hora punta de un día laborable serán bastante mayo
 | Tráfico · intensidad medida | ✅ viva | sin timestamp propio | 394 | Sí, complementaria |
 | Renfe Cercanías · núcleo 40 | ✅ viva | actualiza ~cada 12 s | 17 | Sí, con etiqueta gratis |
 | Valenbisi | ✅ viva | ~10 min | 273 | Marginal |
+| Clima · estaciones atmosféricas (capa 157) | ✅ viva | 10 min (2 estaciones), ~1 h con 51-91 min de retraso (3) | 5 | **Sí, en captura desde el 09/11** |
+| Clima · CSV horario de la GVA «últimos 2000» | ❌ descartada | 1 vez al día | — | No |
 | Metrovalencia / FGV | ❌ no existe | — | — | No |
 
 **Las dos ideas son viables.** La de EMT + tráfico tiene más recorrido como TFM;
@@ -161,13 +178,15 @@ falla en la primera línea.
 `horaLlegadaSigEst`, `codEstOrig`, `codEstDest`, `porAvanc`, `latitud`,
 `longitud`, `nucleo`, `accesible`, `via`, `nextVia`.
 
-Dos matices que no estaban documentados en ningún sitio:
+Tres matices que no estaban documentados en ningún sitio:
 
 - **`tripId` es estable dentro del viaje.** Aquí sí tienes identidad de vehículo
   gratis, al contrario que en la EMT.
-- **`porAvanc` no es un flag binario.** Toma valores `"A"`, `"E"`, `null` y
+- **`porAvanc` no es un flag binario.** Toma valores `"A"`, `"E"` y
   también numéricos como `"67.0"`, `"25.0"`, `"99.0"`: parece el porcentaje de
   avance entre estaciones. Habrá que caracterizarlo con datos de varios días.
+- **Una clave sin valor no llega a `null`: falta.** Renfe la omite del tren.
+  Si ningún tren de la flota la trae, la columna no existe (issue #4).
 
 **Ventaja decisiva:** `retrasoMin` **ya viene calculado**. No tienes que hacer
 map-matching ni reconstruir horarios. Es la etiqueta servida en bandeja.
@@ -201,6 +220,48 @@ transbordo, nunca como dato observado.
 
 ---
 
+## 5 bis. Clima · capa 157 de estaciones atmosféricas
+
+*Añadido el 09/11/2026, medido el 06/11 sobre 120 sondeos (16:59-20:57 UTC).
+Cifras reproducibles en la bitácora 063.*
+
+La única fuente en vivo con lluvia, viento y temperatura dentro de València es
+la capa `OPENDATA/MedioAmbiente/MapServer/157` (*Estaciones Atmosféricas*). Como
+las demás, **no guarda histórico**: sirve el último valor de cada estación y lo
+pisa.
+
+**Veredicto: capa 157, SÍ, en captura desde el 09/11.** Cinco estaciones (W01
+Av. Francia, W02 Nazaret, W03, W04 y W06; no hay W05), cinco filas por sondeo:
+
+- **W01 y W02** (municipales): un valor cada 10 min, visible unos 7 min después
+  de su marca.
+- **W03, W04 y W06** son estaciones de AEMET (W03 = 8414A Valencia Aeropuerto,
+  SYNOP 08284; W04 = 8416Y València Viveros, SYNOP 08285): un valor cada 40-90
+  min, que aparece con **51-91 min de retraso**. Los valores intermedios no se
+  publican nunca.
+- **`fecha_carg` llegó en UTC** el 06/11: la presión de W04 coincide con el
+  SYNOP 08285 (19:50 → 1020,9 hPa, el valor de las 20 UTC). Unas horas no fijan
+  la convención (trampa 002): el parser la decide en cada respuesta, con la fila
+  más fresca.
+- **Latencia por sondeo**: la fila más fresca, 332-933 s; la mediana de las
+  cinco, 3.081-6.575 s.
+- **`precipitac` = 0,0** en todas ese día: se copia cruda, sin saber si acumula
+  10 min, 1 h o el día. Las unidades del viento están sin interpretar.
+- La clave de sondeo es el conjunto (estación, marca) y no la marca máxima: esta
+  tira 3 de 64 lecturas y retrasa 12 de 4 a 6 min.
+
+**Veredicto: CSV horario «últimos 2000» de la GVA, NO.** Se actualiza una vez al
+día (`Last-Modified` 11:02 UTC): a las 17:00 del 06/11 su último dato era del
+05/11 a las 23:00, y solo cubre unas 4 h de todas las estaciones. No sirve para
+rellenar el pasado ni para el presente.
+
+**Límite del alcance.** El histórico empieza el 06/11 y la captura puente del
+portátil dejó tres huecos irrecuperables antes de que la Pi tomara el relevo
+(51 h 54 min en total). Ogimet sirve los SYNOP de 08284 y 08285 y es el
+candidato a histórico para la variable.
+
+---
+
 ## 6. Volumen proyectado
 
 Con las cadencias recomendadas, y contando que en día laborable la flota de la
@@ -214,6 +275,10 @@ EMT será claramente mayor que los 168 buses de un sábado noche:
 | Renfe núcleo 40 | 30 s | ~49.000 | ~4,4 M |
 | Valenbisi | 5 min | ~79.000 | ~7 M |
 | | | | **~145 M filas** |
+
+> **Medido (15/10/2026):** 31,7 M de filas en 57 días, ~56 M a tres meses. La
+> capa de estado se sondea cada 5 min, no cada 60 s, y la de intensidad cada
+> 15 min, no cada 5 (bitácora 056).
 
 En Parquet con compresión zstd son unos pocos GB, perfectamente manejables con
 DuckDB en un portátil. En CSV, no. Ese contraste, medido y documentado, **es** la
@@ -323,8 +388,10 @@ El punto 3 es el único que no se puede saltar. Todo lo demás es reversible.
 ## Anexo · Lo que ya está resuelto en el código
 
 - Corrección de zona horaria con `zoneinfo`, válida en el cambio de hora.
-- Deduplicación por `snapshot_id`: sin ella te comes ~15 % de filas repetidas
-  sondeando a 30 s una fuente que refresca a 29,3 s.
+- Deduplicación por `snapshot_id`: sin ella entran filas repetidas al sondear a
+  30 s una fuente que refresca a 29,3 s. La primera captura midió un 2,2 % de
+  sondeos repetidos (28 de 1.265; `05_hallazgos_primera_captura.md`, sección 5),
+  no el ~15 % que se estimaba aquí.
 - Persistencia del payload crudo en NDJSON gzip **antes** de parsear, para poder
   reprocesar si Renfe cambia el esquema.
 - `lectura = -1` convertido a nulo, no a cero.
