@@ -1,0 +1,400 @@
+{
+  "rev": "4119407",
+  "completo": true,
+  "solo": [
+    "001",
+    "004",
+    "005",
+    "014",
+    "016",
+    "018",
+    "019",
+    "020",
+    "023",
+    "058",
+    "123"
+  ],
+  "tandas": [
+    [
+      "001",
+      "005",
+      "018",
+      "023"
+    ],
+    [
+      "004",
+      "014",
+      "019",
+      "058"
+    ],
+    [
+      "016",
+      "020",
+      "123"
+    ]
+  ],
+  "segundos": 2903,
+  "mutantes": [
+    {
+      "id": "000",
+      "nombre": "mutante nulo: no cambia nada",
+      "capa": "control",
+      "trampa": null,
+      "veredicto": "equivalente",
+      "caidos": [],
+      "n_caidos": 0,
+      "esperados": [],
+      "esperado_cae": null,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "parsers": [
+          "f6b9146174924e65",
+          "f6b9146174924e65"
+        ]
+      },
+      "segundos": 139.8
+    },
+    {
+      "id": "002",
+      "nombre": "snapshot_id toma el gid máximo del bloque",
+      "capa": "fuentes",
+      "trampa": "001",
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_ingest.py::test_emt_snapshot_id_es_el_gid_minimo_del_bloque",
+        "tests/test_persistencia.py::test_reprocesar_completa_el_sondeo_que_llego_a_medias"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_ingest.py::test_emt_snapshot_id_es_el_gid_minimo_del_bloque"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": "tests/test_ingest.py::test_emt_snapshot_id_es_el_gid_minimo_del_bloque",
+      "guardia_ficha_cae": true,
+      "sondas": {
+        "parsers": [
+          "f6b9146174924e65",
+          "a6bd756de20da258"
+        ]
+      },
+      "segundos": 140.2
+    },
+    {
+      "id": "001",
+      "nombre": "bug histórico d92a9af: sort_values sin kind estable",
+      "capa": "tracking",
+      "trampa": "004",
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_tracking_identidad.py::test_rastrear_no_reordena_filas_dentro_del_sondeo"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_tracking_identidad.py::test_rastrear_no_reordena_filas_dentro_del_sondeo"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": "tests/test_tracking_identidad.py::test_rastrear_no_reordena_filas_dentro_del_sondeo",
+      "guardia_ficha_cae": true,
+      "sondas": {
+        "tracking": [
+          "2aa03cea9d850e25",
+          null
+        ]
+      },
+      "segundos": 154.4
+    },
+    {
+      "id": "004",
+      "nombre": "horquilla de latencia admite el desfase de 2 h",
+      "capa": "fuentes",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_ingest.py::test_dato_rancio_se_marca_dudosa_en_vez_de_adivinar"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_ingest.py::test_dato_rancio_se_marca_dudosa_en_vez_de_adivinar"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "parsers": [
+          "f6b9146174924e65",
+          null
+        ],
+        "tiempo": [
+          "5fc09df0fba90a70",
+          null
+        ]
+      },
+      "segundos": 153.9
+    },
+    {
+      "id": "005",
+      "nombre": "desempate UTC/local invertido",
+      "capa": "fuentes",
+      "trampa": null,
+      "veredicto": "equivalente",
+      "caidos": [],
+      "n_caidos": 0,
+      "esperados": [],
+      "esperado_cae": null,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "parsers": [
+          "f6b9146174924e65",
+          "f6b9146174924e65"
+        ],
+        "tiempo": [
+          "5fc09df0fba90a70",
+          "5fc09df0fba90a70"
+        ]
+      },
+      "segundos": 154.9
+    },
+    {
+      "id": "014",
+      "nombre": "haversine usa longitudes donde van latitudes",
+      "capa": "fuentes",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_etiquetado.py::test_un_hueco_de_sondeos_no_se_interpola",
+        "tests/test_ingest.py::test_haversine_da_distancias_conocidas",
+        "tests/test_tracking.py::test_captura_larga_no_esconde_saltos",
+        "tests/test_tracking.py::test_el_hueco_discrimina_de_verdad",
+        "tests/test_tracking.py::test_la_metrica_por_posicion_no_delataria_el_fallo",
+        "tests/test_tracking.py::test_sin_saltos_de_identidad",
+        "tests/test_tracking.py::test_tracker_predictivo_identidad_correcta",
+        "tests/test_tracking.py::test_un_sondeo_que_falta_no_rompe_la_identidad",
+        "tests/test_tracking_fragmentacion.py::test_el_cosido_no_acepta_un_fragmento_desviado",
+        "tests/test_tracking_fragmentacion.py::test_el_puente_se_acota_en_segundos_y_no_en_sondeos",
+        "tests/test_tracking_fragmentacion.py::test_flip_de_trayecto_en_cabecera_no_mezcla_identidades",
+        "tests/test_tracking_fragmentacion.py::test_la_alternancia_del_trayecto_no_parte_la_trayectoria",
+        "tests/test_tracking_fragmentacion.py::test_la_alternancia_del_trayecto_se_corrige_al_sentido_real",
+        "tests/test_tracking_fragmentacion.py::test_la_fragmentacion_y_la_fusion_son_ejes_independientes",
+        "tests/test_tracking_fragmentacion.py::test_snapshot_parcial_no_parte_la_trayectoria",
+        "tests/test_tracking_identidad.py::test_el_suavizado_no_acepta_un_intercambio_fuera_de_la_puerta",
+        "tests/test_tracking_identidad.py::test_un_bus_cuyas_posiciones_llegan_con_retraso_no_se_parte",
+        "tests/test_tracking_realismo.py::test_giros_realistas_no_intercambian_identidad",
+        "tests/test_tracking_realismo.py::test_paradas_realistas_no_intercambian_identidad",
+        "tests/test_tracking_realismo.py::test_sin_paradas_ni_giros_las_mismas_semillas_no_fallan"
+      ],
+      "n_caidos": 26,
+      "esperados": [
+        "tests/test_ingest.py::test_haversine_da_distancias_conocidas"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "haversine": [
+          "34a6775a8f453bf6",
+          null
+        ],
+        "tracking": [
+          "2aa03cea9d850e25",
+          null
+        ]
+      },
+      "segundos": 158.8
+    },
+    {
+      "id": "016",
+      "nombre": "puerta física evaluada solo sobre la posición predicha",
+      "capa": "tracking",
+      "trampa": "008",
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_tracking_fragmentacion.py::test_la_alternancia_del_trayecto_no_parte_la_trayectoria",
+        "tests/test_tracking_fragmentacion.py::test_la_alternancia_del_trayecto_se_corrige_al_sentido_real",
+        "tests/test_tracking_identidad.py::test_el_suavizado_no_acepta_un_intercambio_fuera_de_la_puerta",
+        "tests/test_tracking_identidad.py::test_la_puerta_fisica_se_respeta_tras_sondeos_perdidos",
+        "tests/test_tracking_identidad.py::test_salto_imposible_rompe_la_cadena"
+      ],
+      "n_caidos": 6,
+      "esperados": [
+        "tests/test_tracking_identidad.py::test_la_puerta_fisica_se_respeta_tras_sondeos_perdidos"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": "tests/test_tracking_identidad.py::test_la_puerta_fisica_se_respeta_tras_sondeos_perdidos",
+      "guardia_ficha_cae": true,
+      "sondas": {
+        "tracking": [
+          "2aa03cea9d850e25",
+          null
+        ]
+      },
+      "segundos": 153.9
+    },
+    {
+      "id": "018",
+      "nombre": "predicción por velocidad desactivada aunque predictivo=True",
+      "capa": "tracking",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_tracking.py::test_un_sondeo_que_falta_no_rompe_la_identidad",
+        "tests/test_tracking_abscisa.py::test_la_puerta_fisica_sigue_mandando_con_abscisa",
+        "tests/test_tracking_abscisa.py::test_sin_penalizar_el_adelantamiento_ese_arranque_se_intercambia",
+        "tests/test_tracking_identidad.py::test_alcance_no_intercambia_identidad",
+        "tests/test_tracking_identidad.py::test_bus_que_entra_en_servicio_recibe_id_nuevo",
+        "tests/test_tracking_identidad.py::test_bus_que_sale_de_servicio_no_cede_su_id",
+        "tests/test_tracking_identidad.py::test_convoy_en_fila_india_no_intercambia_identidad",
+        "tests/test_tracking_identidad.py::test_resultado_invariante_al_orden_de_las_filas",
+        "tests/test_tracking_identidad.py::test_sin_suavizado_el_encuentro_si_intercambia"
+      ],
+      "n_caidos": 12,
+      "esperados": [
+        "tests/test_tracking_identidad.py::test_convoy_en_fila_india_no_intercambia_identidad"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "tracking": [
+          "2aa03cea9d850e25",
+          null
+        ]
+      },
+      "segundos": 144.1
+    },
+    {
+      "id": "019",
+      "nombre": "candidatos filtrados solo por línea: se mezclan los dos sentidos",
+      "capa": "tracking",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_tracking_fragmentacion.py::test_flip_de_trayecto_en_cabecera_no_parte_la_trayectoria",
+        "tests/test_tracking_fragmentacion.py::test_la_alternancia_del_trayecto_se_corrige_al_sentido_real",
+        "tests/test_tracking_identidad.py::test_sentidos_opuestos_no_se_mezclan"
+      ],
+      "n_caidos": 3,
+      "esperados": [
+        "tests/test_tracking_identidad.py::test_sentidos_opuestos_no_se_mezclan"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "tracking": [
+          "2aa03cea9d850e25",
+          null
+        ]
+      },
+      "segundos": 147.7
+    },
+    {
+      "id": "020",
+      "nombre": "puente de huecos sin tope en segundos",
+      "capa": "tracking",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_tracking_fragmentacion.py::test_el_paso_inmediato_no_lo_acota_el_tope",
+        "tests/test_tracking_fragmentacion.py::test_el_puente_se_acota_en_segundos_y_no_en_sondeos"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_tracking_fragmentacion.py::test_el_puente_se_acota_en_segundos_y_no_en_sondeos"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "tracking": [
+          "2aa03cea9d850e25",
+          null
+        ]
+      },
+      "segundos": 152.5
+    },
+    {
+      "id": "023",
+      "nombre": "un candidato emparejado sigue vivo y puede emparejar otra vez",
+      "capa": "tracking",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_etiquetado.py::test_el_retraso_de_salida_se_recupera_en_cada_parada",
+        "tests/test_etiquetado.py::test_un_viaje_programado_se_asigna_a_un_solo_bus",
+        "tests/test_tracking.py::test_la_metrica_por_posicion_no_delataria_el_fallo",
+        "tests/test_tracking_abscisa.py::test_el_adelantamiento_de_verdad_se_sigue_reconociendo",
+        "tests/test_tracking_abscisa.py::test_la_abscisa_de_unas_filas_y_no_de_otras_no_rompe_la_identidad",
+        "tests/test_tracking_abscisa.py::test_la_abscisa_resuelve_el_encuentro_que_las_coordenadas_no",
+        "tests/test_tracking_abscisa.py::test_la_puerta_fisica_sigue_mandando_con_abscisa",
+        "tests/test_tracking_abscisa.py::test_un_bus_que_arranca_no_se_intercambia_con_el_que_lo_sigue",
+        "tests/test_tracking_fragmentacion.py::test_coser_la_alternancia_no_mezcla_buses",
+        "tests/test_tracking_fragmentacion.py::test_flip_de_trayecto_en_cabecera_no_mezcla_identidades",
+        "tests/test_tracking_identidad.py::test_bus_que_entra_en_servicio_recibe_id_nuevo",
+        "tests/test_tracking_identidad.py::test_el_suavizado_mide_el_tiempo_con_el_reloj_de_sondeo",
+        "tests/test_tracking_identidad.py::test_parar_o_girar_en_un_encuentro_no_intercambia_identidad",
+        "tests/test_tracking_identidad.py::test_salto_imposible_rompe_la_cadena",
+        "tests/test_tracking_identidad.py::test_un_vehicle_id_no_se_repite_dentro_de_un_snapshot",
+        "tests/test_tracking_realismo.py::test_giros_realistas_no_intercambian_identidad",
+        "tests/test_tracking_realismo.py::test_paradas_realistas_no_intercambian_identidad"
+      ],
+      "n_caidos": 29,
+      "esperados": [
+        "tests/test_tracking_identidad.py::test_un_vehicle_id_no_se_repite_dentro_de_un_snapshot"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "tracking": [
+          "2aa03cea9d850e25",
+          null
+        ]
+      },
+      "segundos": 115.3
+    },
+    {
+      "id": "058",
+      "nombre": "se interpola el paso a través de un hueco de sondeos",
+      "capa": "etiquetado",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_etiquetado.py::test_un_desvio_deja_sin_cruce_las_paradas_que_se_salta",
+        "tests/test_etiquetado.py::test_un_hueco_de_sondeos_no_se_interpola"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_etiquetado.py::test_un_hueco_de_sondeos_no_se_interpola",
+        "tests/test_etiquetado.py::test_un_desvio_deja_sin_cruce_las_paradas_que_se_salta"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 109.9
+    },
+    {
+      "id": "123",
+      "nombre": "la población incluye el nowcast",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_solo_cuenta_el_ultimo_paso_conocido_del_viaje",
+        "tests/test_modelo.py::test_el_clasificador_se_compara_con_los_listones_en_los_estratos_del_adr_025",
+        "tests/test_modelo.py::test_la_comparacion_del_trafico_separa_los_estratos_del_adr_024"
+      ],
+      "n_caidos": 3,
+      "esperados": [
+        "tests/test_features.py::test_solo_cuenta_el_ultimo_paso_conocido_del_viaje"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 151.3
+    }
+  ]
+}
