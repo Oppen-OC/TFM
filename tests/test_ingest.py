@@ -15,6 +15,7 @@ import pytest
 
 from project.ingest.sources import (
     clave_sondeo,
+    haversine_m,
     local_naive_epoch_to_utc,
     local_naive_iso_to_utc,
     now_utc,
@@ -29,6 +30,15 @@ FUENTES = [
     "renfe_cercanias",
     "meteo_estaciones",
 ]
+
+
+def test_haversine_da_distancias_conocidas():
+    """Una centésima de grado en València: 1.112 m al norte y 858 m al este.
+
+    Los tests del tracker solo lo notaban de rebote (mutante 014, issue #40).
+    """
+    assert haversine_m(39.46, -0.37, 39.47, -0.37) == pytest.approx(1112, abs=1)
+    assert haversine_m(39.46, -0.37, 39.46, -0.36) == pytest.approx(858.5, abs=1)
 
 
 # --------------------------------------------------------------------------- #

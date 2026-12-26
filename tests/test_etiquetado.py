@@ -35,6 +35,7 @@ import pytest
 
 from project import etiquetado, gtfs, prepare
 from project.gtfs import Trazado, a_grados
+from project.tracking import rastrear
 
 TZ = ZoneInfo("Europe/Madrid")
 DIA = date(2026, 9, 16)  # miércoles
@@ -433,17 +434,21 @@ def test_el_bus_que_espera_pasada_la_primera_parada_no_la_cruza(horario_a):
 
 
 def test_un_hueco_de_sondeos_no_se_interpola(horario_a):
-    """Cinco minutos sin posiciones: las paradas del hueco quedan sin cruce."""
+    """Dos minutos y medio sin posiciones: la parada del hueco queda sin cruce.
+
+    El hueco es corto a propósito. Con cinco minutos el bus recorre 1.200 m, el
+    tracker lo parte en dos por `SALTO_MAX_M` y la regla de `cruces` no llega a
+    usarse: el test pasaba también sin ella (mutante 058, issue #40).
+    """
     salida = 7 * 3600 + 600
-    bus = Bus("1", "Oeste - Este", IDA, salida, 4.0, hueco=(salida + 300, salida + 600))
-    r = etiquetar(flota(bus), [horario_a])
-    p = _comparar(r, "1_01", bus)
-    # entre s = 1200 y 2400 m circula dentro del hueco
-    for sid, s in IDA.paradas:
-        if 1250 < s < 2350:
-            assert sid not in p.index, (
-                f"{sid} (s={s:.0f}) se interpoló a través del hueco"
-            )
+    bus = Bus("1", "Oeste - Este", IDA, salida, 4.0, hueco=(salida + 300, salida + 450))
+    df = flota(bus)
+    assert rastrear(df)["vehicle_id"].nunique() == 1, "el tracker partió el bus"
+    p = _comparar(etiquetar(df, [horario_a]), "1_01", bus)
+    # entre s = 1200 y 1800 m circula dentro del hueco
+    dentro = [sid for sid, s in IDA.paradas if 1250 < s < 1750]
+    assert dentro, "ninguna parada cae en el hueco"
+    assert not set(dentro) & set(p.index), "se interpoló a través del hueco"
 
 
 def test_la_alternancia_del_trayecto_no_corta_el_viaje(horario_a):

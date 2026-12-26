@@ -143,6 +143,23 @@ def test_el_puente_se_acota_en_segundos_y_no_en_sondeos():
         f"{HUECO_MAX_S:.0f} s"
     )
 
+    # Esa flota la parte también la puerta física, porque los buses rápidos pasan
+    # de `SALTO_MAX_M` en 180 s: sin el tope seguía saliendo > 1 (mutante 020). Un
+    # bus a 6 km/h recorre 300 m, y ahí solo lo puede negar el tope.
+    filas = [
+        (1000 + s, linea, 39.46 + s * 150 / 111_320, -0.37)
+        for s in range(8)
+        for linea in ("L1", "L2")
+        if (s, linea) != (4, "L1")
+    ]
+    df = pd.DataFrame(filas, columns=["snapshot_id", "linea", "lat", "lon"])
+    df["trayecto"] = "Ida"
+    df["ts_utc"] = pd.Timestamp("2026-08-15T19:00:00Z") + pd.to_timedelta(
+        (df["snapshot_id"] - 1000) * 90, unit="s"
+    )
+    ids = rastrear(df).groupby("linea")["vehicle_id"].nunique()
+    assert ids.to_dict() == {"L1": 2, "L2": 1}, "el tope no cortó al bus lento"
+
 
 def test_el_paso_inmediato_no_lo_acota_el_tope():
     """Frontera explícita del tope: solo acota el PUENTE, no el paso directo.

@@ -199,11 +199,46 @@ def test_lineas_distintas_no_se_mezclan():
 # --------------------------------------------------------------------------- #
 # Invariantes estructurales
 # --------------------------------------------------------------------------- #
+def test_sentidos_opuestos_no_se_mezclan():
+    """Un bus de ida se retira y otro de vuelta aparece a 100 m: son dos buses.
+
+    Es el sentido, y no la línea, lo que los separa (mutante 019, issue #40).
+    """
+    paso = 15 / 3.6 * DT
+    fuera = (np.nan, np.nan)
+    df = _construir(
+        {
+            "ida": [(s * paso, 0.0) if s < 5 else fuera for s in range(10)],
+            "vuelta": [fuera if s < 5 else (1100 - s * paso, 8.0) for s in range(10)],
+        }
+    )
+    df.loc[df["verdad"] == "vuelta", "trayecto"] = "Vuelta"
+    out = _rastrear_con_verdad(df)
+    assert out.groupby("verdad")["vehicle_id"].nunique().eq(1).all()
+    assert out["vehicle_id"].nunique() == 2, "el de vuelta heredó el id del de ida"
+
+
+def _convoy_con_entrante():
+    """Un bus entra en servicio detrás del convoy en el sondeo 4."""
+    paso = 15 / 3.6 * DT
+    tray = _convoy(n_buses=3, sep_m=120)
+    tray["nuevo"] = [
+        (np.nan, np.nan) if s < 4 else (-500.0 + s * paso, 0.0) for s in range(10)
+    ]
+    return tray
+
+
 @pytest.mark.parametrize(
-    "escenario", [_convoy(), _cruce_frontal(), _alcance(), _anillo()]
+    "escenario",
+    [_convoy(), _cruce_frontal(), _alcance(), _anillo(), _convoy_con_entrante()],
 )
 def test_un_vehicle_id_no_se_repite_dentro_de_un_snapshot(escenario):
-    """Un id dos veces en el mismo instante sería un bus en dos sitios a la vez."""
+    """Un id dos veces en el mismo instante sería un bus en dos sitios a la vez.
+
+    El caso del bus entrante es el que discrimina: con tantos buses como
+    candidatos, uno ya emparejado que siguiera vivo no tiene a quién quitarle la
+    posición (mutante 023, issue #40).
+    """
     out = _rastrear_con_verdad(_construir(escenario))
     repetidos = out.groupby("snapshot_id")["vehicle_id"].apply(
         lambda s: s.duplicated().any()
@@ -302,12 +337,7 @@ def test_resultado_invariante_al_orden_de_las_filas():
 # Entradas, salidas y roturas de cadena
 # --------------------------------------------------------------------------- #
 def test_bus_que_entra_en_servicio_recibe_id_nuevo():
-    tray = _convoy(n_buses=3, sep_m=120)
-    paso = 15 / 3.6 * DT
-    tray["nuevo"] = [
-        (np.nan, np.nan) if s < 4 else (-500.0 + s * paso, 0.0) for s in range(10)
-    ]
-    out = _rastrear_con_verdad(_construir(tray))
+    out = _rastrear_con_verdad(_construir(_convoy_con_entrante()))
 
     ids_previos = set(out[out["verdad"] != "nuevo"]["vehicle_id"])
     ids_nuevo = set(out[out["verdad"] == "nuevo"]["vehicle_id"])

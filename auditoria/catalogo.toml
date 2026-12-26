@@ -48,10 +48,11 @@ trampa = "004"
 # permuta una entrada ya ordenada en esta CPU, el de 2.2.6 sí. Se queda como
 # mutante para registrar que la guardia de la trampa 004 depende de la versión
 # de numpy.
+# El detector es la guardia de la ficha 004, que no depende de la versión de numpy.
 fichero = "src/project/tracking.py"
 buscar = '''df.sort_values(["snapshot_id"], kind="stable")'''
 reemplazar = '''df.sort_values(["snapshot_id"])'''
-detector = ["tests/test_tracking.py::test_tracker_predictivo_identidad_correcta"]
+detector = ["tests/test_tracking_identidad.py::test_rastrear_no_reordena_filas_dentro_del_sondeo"]
 sondas = ["tracking"]
 
 # --------------------------------------------------------------------------- #
@@ -88,22 +89,25 @@ sondas = ["parsers", "tiempo"]
 id = "004"
 nombre = "horquilla de latencia admite el desfase de 2 h"
 capa = "fuentes"
-trampa = "002"
+# Sin `trampa = "002"`: con dato fresco las dos lecturas caben y el desempate acierta
+# igual, así que su guardia no puede caer. Lo que se pierde es rechazar el dato rancio.
 fichero = "src/project/ingest/sources.py"
 buscar = '''LAT_MIN_S, LAT_MAX_S = -180.0, 900.0'''
 reemplazar = '''LAT_MIN_S, LAT_MAX_S = -180.0, 7300.0'''
-detector = ["tests/test_ingest.py::test_detecta_la_convencion_horaria"]
+detector = ["tests/test_ingest.py::test_dato_rancio_se_marca_dudosa_en_vez_de_adivinar"]
 sondas = ["parsers", "tiempo"]
 
 [[mutante]]
 id = "005"
 nombre = "desempate UTC/local invertido"
 capa = "fuentes"
-trampa = "002"
+# Equivalente: la rama exige que las dos latencias quepan en la horquilla. UTC y hora
+# local distan 3.600 s o más todo el año y la horquilla más ancha mide 2.580 s
+# (de -180 a 2.400), así que no se alcanza. Por eso no lleva detector ni trampa.
 fichero = "src/project/ingest/sources.py"
 buscar = '''            if abs(med_utc) <= abs(med_loc)'''
 reemplazar = '''            if abs(med_utc) > abs(med_loc)'''
-detector = ["tests/test_ingest.py::test_detecta_la_convencion_horaria"]
+detector = []
 sondas = ["parsers", "tiempo"]
 
 [[mutante]]
@@ -206,7 +210,7 @@ capa = "fuentes"
 fichero = "src/project/ingest/sources.py"
 buscar = '''    p1, p2 = np.radians(lat1), np.radians(lat2)'''
 reemplazar = '''    p1, p2 = np.radians(lon1), np.radians(lon2)'''
-detector = ["tests/test_tracking.py::test_velocidades_dentro_del_rango_simulado"]
+detector = ["tests/test_ingest.py::test_haversine_da_distancias_conocidas"]
 sondas = ["haversine", "tracking"]
 
 # --------------------------------------------------------------------------- #
@@ -230,10 +234,11 @@ id = "016"
 nombre = "puerta física evaluada solo sobre la posición predicha"
 capa = "tracking"
 trampa = "008"
+# El detector anterior va a velocidad constante y no puede caer (bitácora 012).
 fichero = "src/project/tracking.py"
 buscar = '''(d <= t) & (d_real <= t)'''
 reemplazar = '''(d <= t)'''
-detector = ["tests/test_tracking_identidad.py::test_ningun_desplazamiento_supera_la_puerta_fisica"]
+detector = ["tests/test_tracking_identidad.py::test_la_puerta_fisica_se_respeta_tras_sondeos_perdidos"]
 sondas = ["tracking"]
 
 [[mutante]]
@@ -251,12 +256,14 @@ sondas = ["tracking"]
 id = "018"
 nombre = "predicción por velocidad desactivada aunque predictivo=True"
 capa = "tracking"
+# No el que discrimina del ingenuo: su convoy de 4 a 60 m lo salva la siembra por
+# centroide aunque no haya predicción.
 fichero = "src/project/tracking.py"
 buscar = '''        if predictivo:
             # Modelo de velocidad constante'''
 reemplazar = '''        if False:
             # Modelo de velocidad constante'''
-detector = ["tests/test_tracking_identidad.py::test_el_convoy_discrimina_entre_predictivo_e_ingenuo"]
+detector = ["tests/test_tracking_identidad.py::test_convoy_en_fila_india_no_intercambia_identidad"]
 sondas = ["tracking"]
 
 [[mutante]]
@@ -266,7 +273,7 @@ capa = "tracking"
 fichero = "src/project/tracking.py"
 buscar = '''ga = prev[(prev["linea"] == clave[0]) & (prev["trayecto"] == clave[1])]'''
 reemplazar = '''ga = prev[prev["linea"] == clave[0]]'''
-detector = ["tests/test_tracking_identidad.py::test_lineas_distintas_no_se_mezclan"]
+detector = ["tests/test_tracking_identidad.py::test_sentidos_opuestos_no_se_mezclan"]
 sondas = ["tracking"]
 
 [[mutante]]
@@ -1532,10 +1539,11 @@ sondas = []
 id = "123"
 nombre = "la población incluye el nowcast"
 capa = "features"
+# Es el test que separa las dos condiciones de la población (31875ba).
 fichero = "src/project/features.py"
 buscar = '''    return (tabla["horizonte_previsto_s"] > 0) & tabla["ultimo_conocido"]'''
 reemplazar = '''    return tabla["horizonte_previsto_s"].notna() & tabla["ultimo_conocido"]'''
-detector = ["tests/test_features.py::test_el_horizonte_previsto_solo_usa_lo_que_se_sabe_al_predecir"]
+detector = ["tests/test_features.py::test_solo_cuenta_el_ultimo_paso_conocido_del_viaje"]
 sondas = []
 
 [[mutante]]
