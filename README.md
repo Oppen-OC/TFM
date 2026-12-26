@@ -148,7 +148,8 @@ Cada etapa se valida contra una flota simulada con verdad conocida
 ## 5. Cómo está comprobado
 
 - **Tests sin red** sobre payloads reales con sus rarezas dentro
-  ([`tests/fixtures.json`](tests/fixtures.json)). <!-- tarea 6: recuento de tests y xfailed de `uv run pytest` en el ensayo -->
+  ([`tests/fixtures.json`](tests/fixtures.json)).
+  `uv run pytest`: 435 pasan y 5 son `xfail`, límites conocidos y declarados.
 - **Flota simulada con verdad conocida** para el tracker y el etiquetado
   ([`tests/test_tracking.py`](tests/test_tracking.py),
   [`tests/test_etiquetado.py`](tests/test_etiquetado.py)).
@@ -157,7 +158,13 @@ Cada etapa se valida contra una flota simulada con verdad conocida
 - **Auditoría de mutantes:** cada invariante se rompe a propósito y se comprueba
   que algún test cae ([`auditoria/`](auditoria/README.md),
   [docs/11_auditoria_tests.md](docs/11_auditoria_tests.md)).
-  <!-- tarea 6: cifra de `auditoria/resultados/main.json` (mutantes aplicados, detectados, supervivientes) -->
+  De 222 mutantes aplicados a esta versión (`develop@7160d42`, sin contar los dos
+  de control), 214 se detectan, y siempre cae el test que el catálogo declara, si
+  declara uno. Los 8 que sobreviven estaban previstos: uno es inalcanzable (005) y
+  dos son reglas sin test, que la línea llegue intacta del parser (071) y que una
+  trayectoria se corte en viajes (073). Otros 26 mutantes del catálogo tocan
+  ficheros que solo están en `develop`
+  ([`main.json`](auditoria/resultados/main.json)).
 - **Split temporal**, nunca aleatorio: con series de posiciones un reparto
   aleatorio filtra el futuro. Baselines obligatorios: horario teórico y
   persistencia (con y sin el sesgo del tramo).

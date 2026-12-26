@@ -1,0 +1,5311 @@
+{
+  "rev": "a6d2e1a",
+  "completo": true,
+  "solo": null,
+  "tandas": [
+    [
+      "001",
+      "012",
+      "022",
+      "032",
+      "039",
+      "049",
+      "062",
+      "072",
+      "082",
+      "096",
+      "106",
+      "116",
+      "126",
+      "136",
+      "164",
+      "174",
+      "187",
+      "197",
+      "207",
+      "217",
+      "227",
+      "237",
+      "248",
+      "091",
+      "150",
+      "161"
+    ],
+    [
+      "003",
+      "013",
+      "023",
+      "033",
+      "040",
+      "050",
+      "063",
+      "073",
+      "083",
+      "097",
+      "107",
+      "117",
+      "127",
+      "137",
+      "165",
+      "175",
+      "188",
+      "198",
+      "208",
+      "218",
+      "228",
+      "238",
+      "249",
+      "093",
+      "152",
+      "162"
+    ],
+    [
+      "004",
+      "014",
+      "024",
+      "034",
+      "041",
+      "051",
+      "064",
+      "074",
+      "084",
+      "098",
+      "108",
+      "118",
+      "128",
+      "138",
+      "166",
+      "176",
+      "189",
+      "199",
+      "209",
+      "219",
+      "229",
+      "239",
+      "094",
+      "153",
+      "184"
+    ],
+    [
+      "005",
+      "015",
+      "025",
+      "035",
+      "042",
+      "052",
+      "065",
+      "075",
+      "085",
+      "099",
+      "109",
+      "119",
+      "129",
+      "139",
+      "167",
+      "177",
+      "190",
+      "200",
+      "210",
+      "220",
+      "230",
+      "241",
+      "095",
+      "154",
+      "185"
+    ],
+    [
+      "006",
+      "016",
+      "026",
+      "053",
+      "043",
+      "056",
+      "066",
+      "076",
+      "086",
+      "100",
+      "110",
+      "120",
+      "130",
+      "140",
+      "168",
+      "178",
+      "191",
+      "201",
+      "211",
+      "221",
+      "231",
+      "242",
+      "145",
+      "155",
+      "186"
+    ],
+    [
+      "007",
+      "017",
+      "027",
+      "054",
+      "044",
+      "057",
+      "067",
+      "077",
+      "087",
+      "101",
+      "111",
+      "121",
+      "131",
+      "141",
+      "169",
+      "179",
+      "192",
+      "202",
+      "212",
+      "222",
+      "232",
+      "243",
+      "146",
+      "156",
+      "240"
+    ],
+    [
+      "008",
+      "018",
+      "028",
+      "055",
+      "045",
+      "058",
+      "068",
+      "078",
+      "088",
+      "102",
+      "112",
+      "122",
+      "132",
+      "142",
+      "170",
+      "180",
+      "193",
+      "203",
+      "213",
+      "223",
+      "233",
+      "244",
+      "147",
+      "157"
+    ],
+    [
+      "009",
+      "019",
+      "029",
+      "036",
+      "046",
+      "059",
+      "069",
+      "079",
+      "089",
+      "103",
+      "113",
+      "123",
+      "133",
+      "143",
+      "171",
+      "181",
+      "194",
+      "204",
+      "214",
+      "224",
+      "234",
+      "245",
+      "151",
+      "158"
+    ],
+    [
+      "010",
+      "020",
+      "030",
+      "037",
+      "047",
+      "060",
+      "070",
+      "080",
+      "090",
+      "104",
+      "114",
+      "124",
+      "134",
+      "144",
+      "172",
+      "182",
+      "195",
+      "205",
+      "215",
+      "225",
+      "235",
+      "246",
+      "148",
+      "159"
+    ],
+    [
+      "011",
+      "021",
+      "031",
+      "038",
+      "048",
+      "061",
+      "071",
+      "081",
+      "092",
+      "105",
+      "115",
+      "125",
+      "135",
+      "163",
+      "173",
+      "183",
+      "196",
+      "206",
+      "216",
+      "226",
+      "236",
+      "247",
+      "149",
+      "160"
+    ]
+  ],
+  "segundos": 48674,
+  "mutantes": [
+    {
+      "id": "000",
+      "nombre": "mutante nulo: no cambia nada",
+      "capa": "control",
+      "trampa": null,
+      "veredicto": "equivalente",
+      "caidos": [],
+      "n_caidos": 0,
+      "esperados": [],
+      "esperado_cae": null,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "parsers": [
+          "f6b9146174924e65",
+          "f6b9146174924e65"
+        ]
+      },
+      "segundos": 195.2
+    },
+    {
+      "id": "001",
+      "nombre": "bug histórico d92a9af: sort_values sin kind estable",
+      "capa": "tracking",
+      "trampa": "004",
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_tracking_identidad.py::test_rastrear_no_reordena_filas_dentro_del_sondeo"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_tracking_identidad.py::test_rastrear_no_reordena_filas_dentro_del_sondeo"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": "tests/test_tracking_identidad.py::test_rastrear_no_reordena_filas_dentro_del_sondeo",
+      "guardia_ficha_cae": true,
+      "sondas": {
+        "tracking": [
+          "2aa03cea9d850e25",
+          null
+        ]
+      },
+      "segundos": 178.6
+    },
+    {
+      "id": "002",
+      "nombre": "snapshot_id toma el gid máximo del bloque",
+      "capa": "fuentes",
+      "trampa": "001",
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_ingest.py::test_emt_snapshot_id_es_el_gid_minimo_del_bloque",
+        "tests/test_persistencia.py::test_reprocesar_completa_el_sondeo_que_llego_a_medias"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_ingest.py::test_emt_snapshot_id_es_el_gid_minimo_del_bloque"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": "tests/test_ingest.py::test_emt_snapshot_id_es_el_gid_minimo_del_bloque",
+      "guardia_ficha_cae": true,
+      "sondas": {
+        "parsers": [
+          "f6b9146174924e65",
+          "a6bd756de20da258"
+        ]
+      },
+      "segundos": 204.8
+    },
+    {
+      "id": "003",
+      "nombre": "resolver_convencion asume siempre hora local naive",
+      "capa": "fuentes",
+      "trampa": "002",
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_ingest.py::test_dato_rancio_se_marca_dudosa_en_vez_de_adivinar",
+        "tests/test_ingest.py::test_detecta_la_convencion_horaria",
+        "tests/test_ingest.py::test_meteo_con_w02_parada_decide_la_municipal_mas_fresca",
+        "tests/test_ingest.py::test_meteo_de_aemet_en_hora_local_no_se_lee_como_utc",
+        "tests/test_ingest.py::test_meteo_decide_la_convencion_con_la_fila_mas_fresca",
+        "tests/test_ingest.py::test_meteo_servida_en_hora_local_da_los_mismos_ts_utc",
+        "tests/test_ingest.py::test_meteo_sin_las_municipales_sale_dudosa",
+        "tests/test_ingest.py::test_meteo_una_estacion_sin_fecha_no_rompe_las_demas",
+        "tests/test_ingest.py::test_serie_con_convenciones_alternas_ninguna_fila_desplazada"
+      ],
+      "n_caidos": 11,
+      "esperados": [
+        "tests/test_ingest.py::test_serie_con_convenciones_alternas_ninguna_fila_desplazada",
+        "tests/test_ingest.py::test_detecta_la_convencion_horaria"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": "tests/test_ingest.py::test_serie_con_convenciones_alternas_ninguna_fila_desplazada",
+      "guardia_ficha_cae": true,
+      "sondas": {
+        "parsers": [
+          "f6b9146174924e65",
+          null
+        ],
+        "tiempo": [
+          "5fc09df0fba90a70",
+          null
+        ]
+      },
+      "segundos": 178.4
+    },
+    {
+      "id": "004",
+      "nombre": "horquilla de latencia admite el desfase de 2 h",
+      "capa": "fuentes",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_ingest.py::test_dato_rancio_se_marca_dudosa_en_vez_de_adivinar"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_ingest.py::test_dato_rancio_se_marca_dudosa_en_vez_de_adivinar"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "parsers": [
+          "f6b9146174924e65",
+          null
+        ],
+        "tiempo": [
+          "5fc09df0fba90a70",
+          null
+        ]
+      },
+      "segundos": 179.7
+    },
+    {
+      "id": "005",
+      "nombre": "desempate UTC/local invertido",
+      "capa": "fuentes",
+      "trampa": null,
+      "veredicto": "equivalente",
+      "caidos": [],
+      "n_caidos": 0,
+      "esperados": [],
+      "esperado_cae": null,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "parsers": [
+          "f6b9146174924e65",
+          "f6b9146174924e65"
+        ],
+        "tiempo": [
+          "5fc09df0fba90a70",
+          "5fc09df0fba90a70"
+        ]
+      },
+      "segundos": 180.7
+    },
+    {
+      "id": "006",
+      "nombre": "epoch local naive se devuelve sin reinterpretar",
+      "capa": "fuentes",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_ingest.py::test_epoch_local_naive_a_utc_en_invierno",
+        "tests/test_ingest.py::test_epoch_local_naive_a_utc_en_verano"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_ingest.py::test_epoch_local_naive_a_utc_en_verano",
+        "tests/test_ingest.py::test_epoch_local_naive_a_utc_en_invierno"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "tiempo": [
+          "5fc09df0fba90a70",
+          null
+        ]
+      },
+      "segundos": 182.0
+    },
+    {
+      "id": "007",
+      "nombre": "Renfe sin filtro de núcleo: flota nacional",
+      "capa": "fuentes",
+      "trampa": "003",
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_ingest.py::test_renfe_filtra_solo_nucleo_40",
+        "tests/test_ingest.py::test_renfe_sin_nucleo_en_toda_la_flota_falla",
+        "tests/test_ingest.py::test_renfe_tolera_trenes_de_valencia_sin_una_clave"
+      ],
+      "n_caidos": 15,
+      "esperados": [
+        "tests/test_ingest.py::test_renfe_filtra_solo_nucleo_40"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": "tests/test_ingest.py::test_renfe_filtra_solo_nucleo_40",
+      "guardia_ficha_cae": true,
+      "sondas": {
+        "parsers": [
+          "f6b9146174924e65",
+          null
+        ]
+      },
+      "segundos": 178.2
+    },
+    {
+      "id": "008",
+      "nombre": "ts_utc de Renfe es el instante de captura, no fechaActualizacion",
+      "capa": "fuentes",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_ingest.py::test_renfe_ts_utc_es_la_fecha_de_actualizacion_y_no_la_captura",
+        "tests/test_persistencia.py::test_reprocesar_reconstruye_lo_mismo_que_el_colector"
+      ],
+      "n_caidos": 2,
+      "esperados": [],
+      "esperado_cae": null,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "parsers": [
+          "f6b9146174924e65",
+          null
+        ]
+      },
+      "segundos": 181.3
+    },
+    {
+      "id": "009",
+      "nombre": "estado de tráfico no descarta las filas hueco sin idtramo",
+      "capa": "fuentes",
+      "trampa": "005",
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_ingest.py::test_filas_hueco_de_trafico_se_descartan",
+        "tests/test_persistencia.py::test_reprocesar_cuenta_los_payloads_que_no_parsean",
+        "tests/test_persistencia.py::test_reprocesar_deja_sus_cuentas_en_un_fichero",
+        "tests/test_persistencia.py::test_reprocesar_reconstruye_todos_los_dias"
+      ],
+      "n_caidos": 4,
+      "esperados": [],
+      "esperado_cae": null,
+      "guardia_ficha": "tests/test_ingest.py::test_filas_hueco_de_trafico_se_descartan",
+      "guardia_ficha_cae": true,
+      "sondas": {
+        "parsers": [
+          "f6b9146174924e65",
+          null
+        ]
+      },
+      "segundos": 177.7
+    },
+    {
+      "id": "010",
+      "nombre": "intensidad de tráfico no descarta las filas hueco",
+      "capa": "fuentes",
+      "trampa": "005",
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_ingest.py::test_filas_hueco_de_trafico_se_descartan"
+      ],
+      "n_caidos": 1,
+      "esperados": [],
+      "esperado_cae": null,
+      "guardia_ficha": "tests/test_ingest.py::test_filas_hueco_de_trafico_se_descartan",
+      "guardia_ficha_cae": true,
+      "sondas": {
+        "parsers": [
+          "f6b9146174924e65",
+          null
+        ]
+      },
+      "segundos": 177.2
+    },
+    {
+      "id": "011",
+      "nombre": "centinela -1 de intensidad se trata como lectura",
+      "capa": "fuentes",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_ingest.py::test_trafico_intensidad_lectura_menos_uno_es_nulo"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_ingest.py::test_trafico_intensidad_lectura_menos_uno_es_nulo"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "parsers": [
+          "f6b9146174924e65",
+          null
+        ]
+      },
+      "segundos": 176.1
+    },
+    {
+      "id": "012",
+      "nombre": "Valenbisi con la horquilla de latencia de la EMT (900 s)",
+      "capa": "fuentes",
+      "trampa": null,
+      "veredicto": "equivalente",
+      "caidos": [],
+      "n_caidos": 0,
+      "esperados": [],
+      "esperado_cae": null,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "parsers": [
+          "f6b9146174924e65",
+          "f6b9146174924e65"
+        ]
+      },
+      "segundos": 183.1
+    },
+    {
+      "id": "013",
+      "nombre": "latencia_s con el signo invertido",
+      "capa": "fuentes",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_ingest.py::test_detecta_la_convencion_horaria"
+      ],
+      "n_caidos": 4,
+      "esperados": [
+        "tests/test_ingest.py::test_detecta_la_convencion_horaria"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "parsers": [
+          "f6b9146174924e65",
+          null
+        ]
+      },
+      "segundos": 180.7
+    },
+    {
+      "id": "014",
+      "nombre": "haversine usa longitudes donde van latitudes",
+      "capa": "fuentes",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_etiquetado.py::test_un_hueco_de_sondeos_no_se_interpola",
+        "tests/test_ingest.py::test_haversine_da_distancias_conocidas",
+        "tests/test_tracking.py::test_captura_larga_no_esconde_saltos",
+        "tests/test_tracking.py::test_el_hueco_discrimina_de_verdad",
+        "tests/test_tracking.py::test_la_metrica_por_posicion_no_delataria_el_fallo",
+        "tests/test_tracking.py::test_sin_saltos_de_identidad",
+        "tests/test_tracking.py::test_tracker_predictivo_identidad_correcta",
+        "tests/test_tracking.py::test_un_sondeo_que_falta_no_rompe_la_identidad",
+        "tests/test_tracking_fragmentacion.py::test_el_cosido_no_acepta_un_fragmento_desviado",
+        "tests/test_tracking_fragmentacion.py::test_el_puente_se_acota_en_segundos_y_no_en_sondeos",
+        "tests/test_tracking_fragmentacion.py::test_flip_de_trayecto_en_cabecera_no_mezcla_identidades",
+        "tests/test_tracking_fragmentacion.py::test_la_alternancia_del_trayecto_no_parte_la_trayectoria",
+        "tests/test_tracking_fragmentacion.py::test_la_alternancia_del_trayecto_se_corrige_al_sentido_real",
+        "tests/test_tracking_fragmentacion.py::test_la_fragmentacion_y_la_fusion_son_ejes_independientes",
+        "tests/test_tracking_fragmentacion.py::test_snapshot_parcial_no_parte_la_trayectoria",
+        "tests/test_tracking_identidad.py::test_el_suavizado_no_acepta_un_intercambio_fuera_de_la_puerta",
+        "tests/test_tracking_identidad.py::test_un_bus_cuyas_posiciones_llegan_con_retraso_no_se_parte",
+        "tests/test_tracking_realismo.py::test_giros_realistas_no_intercambian_identidad",
+        "tests/test_tracking_realismo.py::test_paradas_realistas_no_intercambian_identidad",
+        "tests/test_tracking_realismo.py::test_sin_paradas_ni_giros_las_mismas_semillas_no_fallan"
+      ],
+      "n_caidos": 26,
+      "esperados": [
+        "tests/test_ingest.py::test_haversine_da_distancias_conocidas"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "haversine": [
+          "34a6775a8f453bf6",
+          null
+        ],
+        "tracking": [
+          "2aa03cea9d850e25",
+          null
+        ]
+      },
+      "segundos": 166.7
+    },
+    {
+      "id": "015",
+      "nombre": "sin siembra por centroide en el arranque en frío",
+      "capa": "tracking",
+      "trampa": "007",
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_tracking_identidad.py::test_bus_que_entra_en_servicio_recibe_id_nuevo",
+        "tests/test_tracking_identidad.py::test_coincidencia_exacta_de_dos_buses_es_irresoluble",
+        "tests/test_tracking_identidad.py::test_convoy_en_fila_india_no_intercambia_identidad",
+        "tests/test_tracking_identidad.py::test_el_convoy_discrimina_entre_predictivo_e_ingenuo",
+        "tests/test_tracking_identidad.py::test_resultado_invariante_al_orden_de_las_filas"
+      ],
+      "n_caidos": 6,
+      "esperados": [
+        "tests/test_tracking_identidad.py::test_convoy_en_fila_india_no_intercambia_identidad"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": "tests/test_tracking_identidad.py::test_convoy_en_fila_india_no_intercambia_identidad",
+      "guardia_ficha_cae": true,
+      "sondas": {
+        "tracking": [
+          "2aa03cea9d850e25",
+          null
+        ]
+      },
+      "segundos": 177.4
+    },
+    {
+      "id": "016",
+      "nombre": "puerta física evaluada solo sobre la posición predicha",
+      "capa": "tracking",
+      "trampa": "008",
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_tracking_fragmentacion.py::test_la_alternancia_del_trayecto_no_parte_la_trayectoria",
+        "tests/test_tracking_fragmentacion.py::test_la_alternancia_del_trayecto_se_corrige_al_sentido_real",
+        "tests/test_tracking_identidad.py::test_el_suavizado_no_acepta_un_intercambio_fuera_de_la_puerta",
+        "tests/test_tracking_identidad.py::test_la_puerta_fisica_se_respeta_tras_sondeos_perdidos",
+        "tests/test_tracking_identidad.py::test_salto_imposible_rompe_la_cadena"
+      ],
+      "n_caidos": 6,
+      "esperados": [
+        "tests/test_tracking_identidad.py::test_la_puerta_fisica_se_respeta_tras_sondeos_perdidos"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": "tests/test_tracking_identidad.py::test_la_puerta_fisica_se_respeta_tras_sondeos_perdidos",
+      "guardia_ficha_cae": true,
+      "sondas": {
+        "tracking": [
+          "2aa03cea9d850e25",
+          null
+        ]
+      },
+      "segundos": 180.7
+    },
+    {
+      "id": "017",
+      "nombre": "extrapolación en pasos de sondeo, no en segundos",
+      "capa": "tracking",
+      "trampa": "009",
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_etiquetado.py::test_un_hueco_de_sondeos_no_se_interpola",
+        "tests/test_tracking.py::test_un_sondeo_que_falta_no_rompe_la_identidad"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_tracking.py::test_un_sondeo_que_falta_no_rompe_la_identidad"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": "tests/test_tracking.py::test_un_sondeo_que_falta_no_rompe_la_identidad",
+      "guardia_ficha_cae": true,
+      "sondas": {
+        "tracking": [
+          "2aa03cea9d850e25",
+          null
+        ]
+      },
+      "segundos": 177.8
+    },
+    {
+      "id": "018",
+      "nombre": "predicción por velocidad desactivada aunque predictivo=True",
+      "capa": "tracking",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_tracking.py::test_un_sondeo_que_falta_no_rompe_la_identidad",
+        "tests/test_tracking_abscisa.py::test_la_puerta_fisica_sigue_mandando_con_abscisa",
+        "tests/test_tracking_abscisa.py::test_sin_penalizar_el_adelantamiento_ese_arranque_se_intercambia",
+        "tests/test_tracking_identidad.py::test_alcance_no_intercambia_identidad",
+        "tests/test_tracking_identidad.py::test_bus_que_entra_en_servicio_recibe_id_nuevo",
+        "tests/test_tracking_identidad.py::test_bus_que_sale_de_servicio_no_cede_su_id",
+        "tests/test_tracking_identidad.py::test_convoy_en_fila_india_no_intercambia_identidad",
+        "tests/test_tracking_identidad.py::test_resultado_invariante_al_orden_de_las_filas",
+        "tests/test_tracking_identidad.py::test_sin_suavizado_el_encuentro_si_intercambia"
+      ],
+      "n_caidos": 12,
+      "esperados": [
+        "tests/test_tracking_identidad.py::test_convoy_en_fila_india_no_intercambia_identidad"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "tracking": [
+          "2aa03cea9d850e25",
+          null
+        ]
+      },
+      "segundos": 167.3
+    },
+    {
+      "id": "019",
+      "nombre": "candidatos filtrados solo por línea: se mezclan los dos sentidos",
+      "capa": "tracking",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_tracking_fragmentacion.py::test_flip_de_trayecto_en_cabecera_no_parte_la_trayectoria",
+        "tests/test_tracking_fragmentacion.py::test_la_alternancia_del_trayecto_se_corrige_al_sentido_real",
+        "tests/test_tracking_identidad.py::test_sentidos_opuestos_no_se_mezclan"
+      ],
+      "n_caidos": 3,
+      "esperados": [
+        "tests/test_tracking_identidad.py::test_sentidos_opuestos_no_se_mezclan"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "tracking": [
+          "2aa03cea9d850e25",
+          null
+        ]
+      },
+      "segundos": 172.4
+    },
+    {
+      "id": "020",
+      "nombre": "puente de huecos sin tope en segundos",
+      "capa": "tracking",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_tracking_fragmentacion.py::test_el_paso_inmediato_no_lo_acota_el_tope",
+        "tests/test_tracking_fragmentacion.py::test_el_puente_se_acota_en_segundos_y_no_en_sondeos"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_tracking_fragmentacion.py::test_el_puente_se_acota_en_segundos_y_no_en_sondeos"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "tracking": [
+          "2aa03cea9d850e25",
+          null
+        ]
+      },
+      "segundos": 180.7
+    },
+    {
+      "id": "021",
+      "nombre": "tolerar_hueco ignorado: solo compite el sondeo anterior",
+      "capa": "tracking",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_tracking_fragmentacion.py::test_el_puente_se_acota_en_segundos_y_no_en_sondeos",
+        "tests/test_tracking_fragmentacion.py::test_snapshot_parcial_no_parte_la_trayectoria"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_tracking_fragmentacion.py::test_snapshot_parcial_no_parte_la_trayectoria"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "tracking": [
+          "2aa03cea9d850e25",
+          null
+        ]
+      },
+      "segundos": 180.3
+    },
+    {
+      "id": "022",
+      "nombre": "velocidad máxima de 200 km/h",
+      "capa": "tracking",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_tracking_abscisa.py::test_la_puerta_fisica_sigue_mandando_con_abscisa",
+        "tests/test_tracking_identidad.py::test_el_suavizado_no_acepta_un_intercambio_fuera_de_la_puerta",
+        "tests/test_tracking_identidad.py::test_salto_imposible_rompe_la_cadena",
+        "tests/test_tracking_identidad.py::test_un_bus_cuyas_posiciones_llegan_con_retraso_no_se_parte"
+      ],
+      "n_caidos": 5,
+      "esperados": [
+        "tests/test_tracking_identidad.py::test_salto_imposible_rompe_la_cadena"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "tracking": [
+          "2aa03cea9d850e25",
+          null
+        ]
+      },
+      "segundos": 185.7
+    },
+    {
+      "id": "023",
+      "nombre": "un candidato emparejado sigue vivo y puede emparejar otra vez",
+      "capa": "tracking",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_etiquetado.py::test_el_retraso_de_salida_se_recupera_en_cada_parada",
+        "tests/test_etiquetado.py::test_un_viaje_programado_se_asigna_a_un_solo_bus",
+        "tests/test_tracking.py::test_la_metrica_por_posicion_no_delataria_el_fallo",
+        "tests/test_tracking_abscisa.py::test_el_adelantamiento_de_verdad_se_sigue_reconociendo",
+        "tests/test_tracking_abscisa.py::test_la_abscisa_de_unas_filas_y_no_de_otras_no_rompe_la_identidad",
+        "tests/test_tracking_abscisa.py::test_la_abscisa_resuelve_el_encuentro_que_las_coordenadas_no",
+        "tests/test_tracking_abscisa.py::test_la_puerta_fisica_sigue_mandando_con_abscisa",
+        "tests/test_tracking_abscisa.py::test_un_bus_que_arranca_no_se_intercambia_con_el_que_lo_sigue",
+        "tests/test_tracking_fragmentacion.py::test_coser_la_alternancia_no_mezcla_buses",
+        "tests/test_tracking_fragmentacion.py::test_flip_de_trayecto_en_cabecera_no_mezcla_identidades",
+        "tests/test_tracking_identidad.py::test_bus_que_entra_en_servicio_recibe_id_nuevo",
+        "tests/test_tracking_identidad.py::test_el_suavizado_mide_el_tiempo_con_el_reloj_de_sondeo",
+        "tests/test_tracking_identidad.py::test_parar_o_girar_en_un_encuentro_no_intercambia_identidad",
+        "tests/test_tracking_identidad.py::test_salto_imposible_rompe_la_cadena",
+        "tests/test_tracking_identidad.py::test_un_vehicle_id_no_se_repite_dentro_de_un_snapshot",
+        "tests/test_tracking_realismo.py::test_giros_realistas_no_intercambian_identidad",
+        "tests/test_tracking_realismo.py::test_paradas_realistas_no_intercambian_identidad"
+      ],
+      "n_caidos": 29,
+      "esperados": [
+        "tests/test_tracking_identidad.py::test_un_vehicle_id_no_se_repite_dentro_de_un_snapshot"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "tracking": [
+          "2aa03cea9d850e25",
+          null
+        ]
+      },
+      "segundos": 200.1
+    },
+    {
+      "id": "024",
+      "nombre": "dist_m medido desde la posición predicha y no la real",
+      "capa": "tracking",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_tracking.py::test_velocidades_dentro_del_rango_simulado",
+        "tests/test_tracking_realismo.py::test_las_paradas_simuladas_se_parecen_a_las_reales"
+      ],
+      "n_caidos": 2,
+      "esperados": [],
+      "esperado_cae": null,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "tracking": [
+          "2aa03cea9d850e25",
+          null
+        ]
+      },
+      "segundos": 188.1
+    },
+    {
+      "id": "025",
+      "nombre": "sondeos con el mismo instante se tratan como paso de 1 s",
+      "capa": "tracking",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_tracking_identidad.py::test_sondeos_con_el_mismo_instante_no_rompen_la_cadena"
+      ],
+      "n_caidos": 1,
+      "esperados": [],
+      "esperado_cae": null,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "tracking": [
+          "2aa03cea9d850e25",
+          null
+        ]
+      },
+      "segundos": 186.5
+    },
+    {
+      "id": "026",
+      "nombre": "vehículo que entra en servicio hereda el último id emitido",
+      "capa": "tracking",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_etiquetado.py::test_el_retraso_de_salida_se_recupera_en_cada_parada",
+        "tests/test_etiquetado.py::test_la_alternancia_del_trayecto_no_corta_el_viaje",
+        "tests/test_etiquetado.py::test_un_viaje_programado_se_asigna_a_un_solo_bus",
+        "tests/test_tracking_abscisa.py::test_la_puerta_fisica_sigue_mandando_con_abscisa",
+        "tests/test_tracking_fragmentacion.py::test_coser_la_alternancia_no_mezcla_buses",
+        "tests/test_tracking_fragmentacion.py::test_flip_de_trayecto_en_cabecera_no_mezcla_identidades",
+        "tests/test_tracking_fragmentacion.py::test_la_alternancia_del_trayecto_no_parte_la_trayectoria",
+        "tests/test_tracking_fragmentacion.py::test_la_alternancia_del_trayecto_se_corrige_al_sentido_real",
+        "tests/test_tracking_fragmentacion.py::test_la_fragmentacion_y_la_fusion_son_ejes_independientes",
+        "tests/test_tracking_identidad.py::test_bus_que_entra_en_servicio_recibe_id_nuevo",
+        "tests/test_tracking_identidad.py::test_el_suavizado_no_acepta_un_intercambio_fuera_de_la_puerta",
+        "tests/test_tracking_identidad.py::test_salto_imposible_rompe_la_cadena",
+        "tests/test_tracking_identidad.py::test_sentidos_opuestos_no_se_mezclan",
+        "tests/test_tracking_identidad.py::test_un_vehicle_id_no_se_repite_dentro_de_un_snapshot",
+        "tests/test_vivo.py::test_la_fila_fantasma_no_sale_en_los_pasos"
+      ],
+      "n_caidos": 20,
+      "esperados": [
+        "tests/test_tracking_identidad.py::test_bus_que_entra_en_servicio_recibe_id_nuevo"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "tracking": [
+          "2aa03cea9d850e25",
+          null
+        ]
+      },
+      "segundos": 181.9
+    },
+    {
+      "id": "027",
+      "nombre": "el colector parsea antes de guardar el crudo",
+      "capa": "persistencia",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_persistencia.py::test_el_crudo_se_guarda_aunque_el_parser_falle",
+        "tests/test_persistencia.py::test_un_parser_que_falla_no_espacia_el_crudo"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_persistencia.py::test_el_crudo_se_guarda_aunque_el_parser_falle"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "persistencia": [
+          "7563c63aff095b4a",
+          null
+        ]
+      },
+      "segundos": 185.6
+    },
+    {
+      "id": "028",
+      "nombre": "append_raw sobrescribe en vez de añadir",
+      "capa": "persistencia",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_completitud.py::test_un_payload_de_error_no_cuenta_como_sondeo",
+        "tests/test_persistencia.py::test_append_raw_anade_y_read_raw_devuelve_todo",
+        "tests/test_persistencia.py::test_el_error_posterior_al_ultimo_ok_se_informa",
+        "tests/test_persistencia.py::test_elegir_capturas_salta_un_miembro_corrupto_a_mitad_de_fichero",
+        "tests/test_persistencia.py::test_elegir_capturas_tolera_la_cola_a_medias",
+        "tests/test_persistencia.py::test_read_raw_cuenta_el_miembro_sustituido_por_ceros",
+        "tests/test_persistencia.py::test_read_raw_salta_el_relleno_de_ceros_entre_miembros",
+        "tests/test_persistencia.py::test_read_raw_salta_la_basura_no_nula_a_mitad_y_la_cuenta_como_cortado",
+        "tests/test_persistencia.py::test_read_raw_salta_un_miembro_cortado_a_mitad_de_fichero",
+        "tests/test_persistencia.py::test_reprocesar_completa_el_sondeo_que_llego_a_medias",
+        "tests/test_persistencia.py::test_reprocesar_deja_sus_cuentas_en_un_fichero",
+        "tests/test_persistencia.py::test_reprocesar_reconstruye_lo_mismo_que_el_colector",
+        "tests/test_persistencia.py::test_reprocesar_reconstruye_todos_los_dias",
+        "tests/test_persistencia.py::test_un_parser_que_falla_no_espacia_el_crudo",
+        "tests/test_vivo.py::test_el_crudo_posterior_a_ahora_no_entra_en_el_ciclo"
+      ],
+      "n_caidos": 20,
+      "esperados": [],
+      "esperado_cae": null,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "persistencia": [
+          "7563c63aff095b4a",
+          null
+        ]
+      },
+      "segundos": 188.7
+    },
+    {
+      "id": "029",
+      "nombre": "partición del crudo por reloj de pared, no por instante de captura",
+      "capa": "persistencia",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_persistencia.py::test_el_crudo_se_particiona_por_instante_de_captura",
+        "tests/test_vivo.py::test_el_crudo_posterior_a_ahora_no_entra_en_el_ciclo"
+      ],
+      "n_caidos": 2,
+      "esperados": [],
+      "esperado_cae": null,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "persistencia": [
+          "7563c63aff095b4a",
+          null
+        ]
+      },
+      "segundos": 185.5
+    },
+    {
+      "id": "030",
+      "nombre": "deduplicador desactivado: todo snapshot es nuevo",
+      "capa": "persistencia",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_persistencia.py::test_recordar_descarta_el_snapshot_repetido",
+        "tests/test_persistencia.py::test_recordar_olvida_lo_que_desaloja",
+        "tests/test_persistencia.py::test_reprocesar_completa_el_sondeo_que_llego_a_medias",
+        "tests/test_persistencia.py::test_reprocesar_reconstruye_lo_mismo_que_el_colector"
+      ],
+      "n_caidos": 7,
+      "esperados": [
+        "tests/test_persistencia.py::test_recordar_descarta_el_snapshot_repetido",
+        "tests/test_persistencia.py::test_reprocesar_reconstruye_lo_mismo_que_el_colector"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "persistencia": [
+          "7563c63aff095b4a",
+          null
+        ]
+      },
+      "segundos": 186.6
+    },
+    {
+      "id": "031",
+      "nombre": "deduplicador no olvida al desalojar: recuerda para siempre",
+      "capa": "persistencia",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_persistencia.py::test_recordar_olvida_lo_que_desaloja"
+      ],
+      "n_caidos": 1,
+      "esperados": [],
+      "esperado_cae": null,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "persistencia": [
+          "7563c63aff095b4a",
+          null
+        ]
+      },
+      "segundos": 170.5
+    },
+    {
+      "id": "032",
+      "nombre": "flush escribe la geometría de referencia con tramos repetidos",
+      "capa": "persistencia",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_persistencia.py::test_flush_guarda_la_geometria_una_vez_por_tramo"
+      ],
+      "n_caidos": 1,
+      "esperados": [],
+      "esperado_cae": null,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "persistencia": [
+          "7563c63aff095b4a",
+          null
+        ]
+      },
+      "segundos": 190.4
+    },
+    {
+      "id": "033",
+      "nombre": "reprocesar solo lee el primer día de crudo",
+      "capa": "persistencia",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_persistencia.py::test_reprocesar_deja_sus_cuentas_en_un_fichero",
+        "tests/test_persistencia.py::test_reprocesar_reconstruye_todos_los_dias"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_persistencia.py::test_reprocesar_reconstruye_todos_los_dias"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "persistencia": [
+          "7563c63aff095b4a",
+          null
+        ]
+      },
+      "segundos": 189.7
+    },
+    {
+      "id": "034",
+      "nombre": "reprocesar no cuenta los payloads que no parsean",
+      "capa": "persistencia",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_persistencia.py::test_reprocesar_cuenta_los_payloads_que_no_parsean",
+        "tests/test_persistencia.py::test_reprocesar_deja_sus_cuentas_en_un_fichero"
+      ],
+      "n_caidos": 2,
+      "esperados": [],
+      "esperado_cae": null,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "persistencia": [
+          "7563c63aff095b4a",
+          null
+        ]
+      },
+      "segundos": 191.3
+    },
+    {
+      "id": "035",
+      "nombre": "read_raw descarta el último payload",
+      "capa": "persistencia",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_completitud.py::test_un_payload_de_error_no_cuenta_como_sondeo",
+        "tests/test_persistencia.py::test_append_raw_anade_y_read_raw_devuelve_todo",
+        "tests/test_persistencia.py::test_el_error_posterior_al_ultimo_ok_se_informa",
+        "tests/test_persistencia.py::test_elegir_capturas_salta_un_miembro_corrupto_a_mitad_de_fichero",
+        "tests/test_persistencia.py::test_read_raw_cuenta_el_miembro_sustituido_por_ceros",
+        "tests/test_persistencia.py::test_read_raw_distingue_la_cola_del_relleno",
+        "tests/test_persistencia.py::test_read_raw_lee_entero_el_ultimo_miembro_sin_salto_de_linea_extra",
+        "tests/test_persistencia.py::test_read_raw_salta_el_relleno_de_ceros_entre_miembros",
+        "tests/test_persistencia.py::test_read_raw_salta_la_basura_no_nula_a_mitad_y_la_cuenta_como_cortado",
+        "tests/test_persistencia.py::test_read_raw_salta_un_miembro_cortado_a_mitad_de_fichero",
+        "tests/test_persistencia.py::test_reprocesar_completa_el_sondeo_que_llego_a_medias",
+        "tests/test_persistencia.py::test_reprocesar_cuenta_los_payloads_que_no_parsean",
+        "tests/test_persistencia.py::test_reprocesar_deja_sus_cuentas_en_un_fichero",
+        "tests/test_persistencia.py::test_reprocesar_reconstruye_lo_mismo_que_el_colector",
+        "tests/test_persistencia.py::test_reprocesar_reconstruye_todos_los_dias",
+        "tests/test_persistencia.py::test_sin_tolerar_la_cola_a_medias_falla",
+        "tests/test_persistencia.py::test_un_ok_despues_del_error_lo_borra"
+      ],
+      "n_caidos": 22,
+      "esperados": [],
+      "esperado_cae": null,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "persistencia": [
+          "7563c63aff095b4a",
+          null
+        ]
+      },
+      "segundos": 191.4
+    },
+    {
+      "id": "053",
+      "nombre": "reprocesar no deduplica los sondeos que el colector descarta",
+      "capa": "persistencia",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_persistencia.py::test_reprocesar_completa_el_sondeo_que_llego_a_medias",
+        "tests/test_persistencia.py::test_reprocesar_reconstruye_lo_mismo_que_el_colector"
+      ],
+      "n_caidos": 5,
+      "esperados": [
+        "tests/test_persistencia.py::test_reprocesar_reconstruye_lo_mismo_que_el_colector"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "persistencia": [
+          "7563c63aff095b4a",
+          null
+        ]
+      },
+      "segundos": 189.4
+    },
+    {
+      "id": "054",
+      "nombre": "la clave de sondeo es el instante de captura: nadie deduplica",
+      "capa": "persistencia",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_ingest.py::test_la_estacion_que_llega_tarde_es_un_sondeo_nuevo",
+        "tests/test_persistencia.py::test_reprocesar_completa_el_sondeo_que_llego_a_medias",
+        "tests/test_persistencia.py::test_reprocesar_reconstruye_lo_mismo_que_el_colector"
+      ],
+      "n_caidos": 6,
+      "esperados": [
+        "tests/test_persistencia.py::test_reprocesar_reconstruye_lo_mismo_que_el_colector"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "persistencia": [
+          "7563c63aff095b4a",
+          null
+        ]
+      },
+      "segundos": 188.9
+    },
+    {
+      "id": "055",
+      "nombre": "reprocesar se queda la primera captura del sondeo aunque venga a medias",
+      "capa": "persistencia",
+      "trampa": "011",
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_persistencia.py::test_reprocesar_completa_el_sondeo_que_llego_a_medias"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_persistencia.py::test_reprocesar_completa_el_sondeo_que_llego_a_medias"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": "tests/test_persistencia.py::test_reprocesar_completa_el_sondeo_que_llego_a_medias",
+      "guardia_ficha_cae": true,
+      "sondas": {
+        "persistencia": [
+          "7563c63aff095b4a",
+          null
+        ]
+      },
+      "segundos": 189.5
+    },
+    {
+      "id": "036",
+      "nombre": "suavizado de intercambios desactivado",
+      "capa": "tracking",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_etiquetado.py::test_la_alternancia_del_trayecto_no_corta_el_viaje",
+        "tests/test_tracking_abscisa.py::test_la_abscisa_de_unas_filas_y_no_de_otras_no_rompe_la_identidad",
+        "tests/test_tracking_fragmentacion.py::test_flip_de_trayecto_en_cabecera_no_mezcla_identidades",
+        "tests/test_tracking_fragmentacion.py::test_la_alternancia_del_trayecto_no_parte_la_trayectoria",
+        "tests/test_tracking_fragmentacion.py::test_la_alternancia_del_trayecto_se_corrige_al_sentido_real",
+        "tests/test_tracking_identidad.py::test_el_suavizado_no_acepta_un_intercambio_fuera_de_la_puerta",
+        "tests/test_tracking_identidad.py::test_parar_o_girar_en_un_encuentro_no_intercambia_identidad",
+        "tests/test_tracking_realismo.py::test_giros_realistas_no_intercambian_identidad",
+        "tests/test_tracking_realismo.py::test_paradas_realistas_no_intercambian_identidad"
+      ],
+      "n_caidos": 20,
+      "esperados": [
+        "tests/test_tracking_identidad.py::test_parar_o_girar_en_un_encuentro_no_intercambia_identidad"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "tracking": [
+          "2aa03cea9d850e25",
+          null
+        ]
+      },
+      "segundos": 180.4
+    },
+    {
+      "id": "037",
+      "nombre": "el suavizado acepta movimientos fuera de la puerta física",
+      "capa": "tracking",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_tracking_identidad.py::test_el_suavizado_no_acepta_un_intercambio_fuera_de_la_puerta"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_tracking_identidad.py::test_el_suavizado_no_acepta_un_intercambio_fuera_de_la_puerta"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "tracking": [
+          "2aa03cea9d850e25",
+          null
+        ]
+      },
+      "segundos": 189.8
+    },
+    {
+      "id": "038",
+      "nombre": "el suavizado mide el tiempo por fila y no por sondeo",
+      "capa": "tracking",
+      "trampa": "009",
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_etiquetado.py::test_cada_dia_de_servicio_se_procesa_entero_y_sus_claves_no_chocan",
+        "tests/test_etiquetado.py::test_el_bus_que_espera_pasada_la_primera_parada_no_la_cruza",
+        "tests/test_etiquetado.py::test_el_dia_del_cambio_de_hora_el_horario_va_con_el_reloj_de_la_calle",
+        "tests/test_etiquetado.py::test_el_feed_se_elige_por_fecha_de_servicio",
+        "tests/test_etiquetado.py::test_el_nocturno_pertenece_al_dia_de_servicio_anterior",
+        "tests/test_etiquetado.py::test_el_orden_de_las_filas_de_entrada_no_cambia_la_etiqueta",
+        "tests/test_etiquetado.py::test_el_retraso_de_salida_se_recupera_en_cada_parada",
+        "tests/test_etiquetado.py::test_el_retraso_que_se_acumula_por_el_camino_se_recupera",
+        "tests/test_etiquetado.py::test_en_punta_el_viaje_dudoso_no_se_etiqueta",
+        "tests/test_etiquetado.py::test_la_alternancia_del_trayecto_no_corta_el_viaje",
+        "tests/test_etiquetado.py::test_la_etiqueta_no_depende_de_shape_dist_traveled",
+        "tests/test_etiquetado.py::test_la_regulacion_en_cabecera_no_es_retraso",
+        "tests/test_etiquetado.py::test_la_variante_se_decide_por_viaje",
+        "tests/test_etiquetado.py::test_las_posiciones_sin_trayecto_se_descartan_y_se_cuentan",
+        "tests/test_etiquetado.py::test_paradas_del_viaje_coinciden_con_los_pasos_observados",
+        "tests/test_etiquetado.py::test_un_desvio_deja_sin_cruce_las_paradas_que_se_salta",
+        "tests/test_etiquetado.py::test_un_dia_excluido_no_se_etiqueta_y_se_cuenta",
+        "tests/test_etiquetado.py::test_un_dia_excluido_se_escribe_con_el_mismo_esquema",
+        "tests/test_etiquetado.py::test_un_dia_suprimido_en_calendar_dates_no_tiene_viajes",
+        "tests/test_etiquetado.py::test_un_hueco_de_sondeos_no_se_interpola",
+        "tests/test_etiquetado.py::test_un_refuerzo_fuera_de_horario_no_se_asigna",
+        "tests/test_etiquetado.py::test_un_viaje_programado_se_asigna_a_un_solo_bus",
+        "tests/test_tracking.py::test_captura_larga_no_esconde_saltos",
+        "tests/test_tracking.py::test_el_hueco_discrimina_de_verdad",
+        "tests/test_tracking.py::test_predictivo_mejora_al_ingenuo",
+        "tests/test_tracking.py::test_reconstruye_una_trayectoria_por_bus",
+        "tests/test_tracking.py::test_sin_saltos_de_identidad",
+        "tests/test_tracking.py::test_tasa_de_emparejamiento_por_encima_del_95",
+        "tests/test_tracking.py::test_tracker_predictivo_identidad_correcta",
+        "tests/test_tracking.py::test_un_sondeo_que_falta_no_rompe_la_identidad",
+        "tests/test_tracking.py::test_velocidades_dentro_del_rango_simulado",
+        "tests/test_tracking_abscisa.py::test_el_adelantamiento_de_verdad_se_sigue_reconociendo",
+        "tests/test_tracking_abscisa.py::test_la_abscisa_de_unas_filas_y_no_de_otras_no_rompe_la_identidad",
+        "tests/test_tracking_abscisa.py::test_la_abscisa_resuelve_el_encuentro_que_las_coordenadas_no",
+        "tests/test_tracking_abscisa.py::test_la_puerta_fisica_sigue_mandando_con_abscisa",
+        "tests/test_tracking_abscisa.py::test_sin_abscisa_ese_mismo_encuentro_se_intercambia",
+        "tests/test_tracking_abscisa.py::test_sin_penalizar_el_adelantamiento_ese_arranque_se_intercambia",
+        "tests/test_tracking_abscisa.py::test_un_bus_que_arranca_no_se_intercambia_con_el_que_lo_sigue",
+        "tests/test_tracking_abscisa.py::test_una_columna_de_abscisa_toda_nula_no_cambia_nada",
+        "tests/test_tracking_fragmentacion.py::test_coser_la_alternancia_no_mezcla_buses",
+        "tests/test_tracking_fragmentacion.py::test_el_paso_inmediato_no_lo_acota_el_tope",
+        "tests/test_tracking_fragmentacion.py::test_el_puente_se_acota_en_segundos_y_no_en_sondeos",
+        "tests/test_tracking_fragmentacion.py::test_flip_de_trayecto_en_cabecera_no_mezcla_identidades",
+        "tests/test_tracking_fragmentacion.py::test_la_alternancia_del_trayecto_no_parte_la_trayectoria",
+        "tests/test_tracking_fragmentacion.py::test_la_alternancia_del_trayecto_se_corrige_al_sentido_real",
+        "tests/test_tracking_fragmentacion.py::test_la_flota_limpia_no_se_fragmenta",
+        "tests/test_tracking_fragmentacion.py::test_la_fragmentacion_y_la_fusion_son_ejes_independientes",
+        "tests/test_tracking_fragmentacion.py::test_snapshot_parcial_no_parte_la_trayectoria",
+        "tests/test_tracking_fragmentacion.py::test_tolerar_hueco_es_lo_que_arregla_el_parcial",
+        "tests/test_tracking_identidad.py::test_alcance_no_intercambia_identidad",
+        "tests/test_tracking_identidad.py::test_bus_que_entra_en_servicio_recibe_id_nuevo",
+        "tests/test_tracking_identidad.py::test_bus_que_sale_de_servicio_no_cede_su_id",
+        "tests/test_tracking_identidad.py::test_convoy_en_fila_india_no_intercambia_identidad",
+        "tests/test_tracking_identidad.py::test_cruce_frontal_no_intercambia_identidad",
+        "tests/test_tracking_identidad.py::test_el_convoy_discrimina_entre_predictivo_e_ingenuo",
+        "tests/test_tracking_identidad.py::test_el_suavizado_mide_el_tiempo_con_el_reloj_de_sondeo",
+        "tests/test_tracking_identidad.py::test_el_suavizado_no_acepta_un_intercambio_fuera_de_la_puerta",
+        "tests/test_tracking_identidad.py::test_la_puerta_fisica_se_respeta_en_la_flota_simulada",
+        "tests/test_tracking_identidad.py::test_la_puerta_fisica_se_respeta_tras_sondeos_perdidos",
+        "tests/test_tracking_identidad.py::test_lineas_distintas_no_se_mezclan",
+        "tests/test_tracking_identidad.py::test_ningun_desplazamiento_supera_la_puerta_fisica",
+        "tests/test_tracking_identidad.py::test_parar_o_girar_en_un_encuentro_no_intercambia_identidad",
+        "tests/test_tracking_identidad.py::test_rastrear_no_reordena_filas_dentro_del_sondeo",
+        "tests/test_tracking_identidad.py::test_resultado_invariante_al_orden_de_las_filas",
+        "tests/test_tracking_identidad.py::test_salto_imposible_rompe_la_cadena",
+        "tests/test_tracking_identidad.py::test_sentidos_opuestos_no_se_mezclan",
+        "tests/test_tracking_identidad.py::test_sondeos_con_el_mismo_instante_no_rompen_la_cadena",
+        "tests/test_tracking_identidad.py::test_un_bus_cuyas_posiciones_llegan_con_retraso_no_se_parte",
+        "tests/test_tracking_identidad.py::test_un_vehicle_id_no_se_repite_dentro_de_un_snapshot",
+        "tests/test_tracking_identidad.py::test_un_vehicle_id_no_se_repite_en_la_flota_simulada",
+        "tests/test_tracking_realismo.py::test_giros_realistas_no_intercambian_identidad",
+        "tests/test_tracking_realismo.py::test_las_paradas_simuladas_se_parecen_a_las_reales",
+        "tests/test_tracking_realismo.py::test_paradas_realistas_no_intercambian_identidad",
+        "tests/test_tracking_realismo.py::test_sin_paradas_ni_giros_las_mismas_semillas_no_fallan",
+        "tests/test_vivo.py::test_la_fila_fantasma_no_sale_en_los_pasos",
+        "tests/test_vivo.py::test_un_paso_sabido_en_el_prefijo_lo_es_igual_con_el_dia_completo"
+      ],
+      "n_caidos": 109,
+      "esperados": [
+        "tests/test_tracking_identidad.py::test_el_suavizado_mide_el_tiempo_con_el_reloj_de_sondeo"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": "tests/test_tracking.py::test_un_sondeo_que_falta_no_rompe_la_identidad",
+      "guardia_ficha_cae": true,
+      "sondas": {
+        "tracking": [
+          "2aa03cea9d850e25",
+          null
+        ]
+      },
+      "segundos": 145.9
+    },
+    {
+      "id": "039",
+      "nombre": "el suavizado solo prueba el intercambio de un sondeo, nunca el de colas",
+      "capa": "tracking",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_tracking_abscisa.py::test_la_abscisa_de_unas_filas_y_no_de_otras_no_rompe_la_identidad",
+        "tests/test_tracking_identidad.py::test_el_suavizado_no_acepta_un_intercambio_fuera_de_la_puerta",
+        "tests/test_tracking_realismo.py::test_paradas_realistas_no_intercambian_identidad"
+      ],
+      "n_caidos": 4,
+      "esperados": [],
+      "esperado_cae": null,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "tracking": [
+          "2aa03cea9d850e25",
+          null
+        ]
+      },
+      "segundos": 189.2
+    },
+    {
+      "id": "040",
+      "nombre": "el suavizado acepta mejoras del orden del ruido de posición",
+      "capa": "tracking",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_tracking_abscisa.py::test_un_bus_que_arranca_no_se_intercambia_con_el_que_lo_sigue"
+      ],
+      "n_caidos": 1,
+      "esperados": [],
+      "esperado_cae": null,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "tracking": [
+          "2aa03cea9d850e25",
+          null
+        ]
+      },
+      "segundos": 189.6
+    },
+    {
+      "id": "041",
+      "nombre": "shape_pt_sequence se ordena como texto",
+      "capa": "etiquetado",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_mapmatching.py::test_el_sentido_lo_decide_el_movimiento_y_no_la_distancia",
+        "tests/test_mapmatching.py::test_la_abscisa_es_geometria_y_no_shape_dist_traveled",
+        "tests/test_mapmatching.py::test_la_abscisa_recupera_la_verdad_con_ruido_gps",
+        "tests/test_mapmatching.py::test_la_distancia_al_trazado_es_la_lateral",
+        "tests/test_mapmatching.py::test_la_secuencia_del_trazado_se_ordena_como_numero",
+        "tests/test_mapmatching.py::test_los_buses_fuera_de_la_ruta_no_deciden_el_trazado",
+        "tests/test_mapmatching.py::test_posicion_lejos_del_trazado_es_fuera_de_ruta"
+      ],
+      "n_caidos": 7,
+      "esperados": [
+        "tests/test_mapmatching.py::test_la_secuencia_del_trazado_se_ordena_como_numero"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "mapmatching": [
+          "e883a1ad3d8c9f11",
+          null
+        ]
+      },
+      "segundos": 189.7
+    },
+    {
+      "id": "042",
+      "nombre": "la abscisa usa shape_dist_traveled en vez de la geometria",
+      "capa": "etiquetado",
+      "trampa": "010",
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_etiquetado.py::test_cada_dia_de_servicio_se_procesa_entero_y_sus_claves_no_chocan",
+        "tests/test_etiquetado.py::test_el_bus_que_espera_pasada_la_primera_parada_no_la_cruza",
+        "tests/test_etiquetado.py::test_el_dia_del_cambio_de_hora_el_horario_va_con_el_reloj_de_la_calle",
+        "tests/test_etiquetado.py::test_el_feed_se_elige_por_fecha_de_servicio",
+        "tests/test_etiquetado.py::test_el_nocturno_pertenece_al_dia_de_servicio_anterior",
+        "tests/test_etiquetado.py::test_el_retraso_de_salida_se_recupera_en_cada_parada",
+        "tests/test_etiquetado.py::test_el_retraso_que_se_acumula_por_el_camino_se_recupera",
+        "tests/test_etiquetado.py::test_en_punta_el_viaje_dudoso_no_se_etiqueta",
+        "tests/test_etiquetado.py::test_la_alternancia_del_trayecto_no_corta_el_viaje",
+        "tests/test_etiquetado.py::test_la_etiqueta_no_depende_de_shape_dist_traveled",
+        "tests/test_etiquetado.py::test_la_regulacion_en_cabecera_no_es_retraso",
+        "tests/test_etiquetado.py::test_la_variante_se_decide_por_viaje",
+        "tests/test_etiquetado.py::test_las_posiciones_sin_trayecto_se_descartan_y_se_cuentan",
+        "tests/test_etiquetado.py::test_paradas_del_viaje_coinciden_con_los_pasos_observados",
+        "tests/test_etiquetado.py::test_un_desvio_deja_sin_cruce_las_paradas_que_se_salta",
+        "tests/test_etiquetado.py::test_un_dia_excluido_no_se_etiqueta_y_se_cuenta",
+        "tests/test_etiquetado.py::test_un_dia_excluido_se_escribe_con_el_mismo_esquema",
+        "tests/test_etiquetado.py::test_un_hueco_de_sondeos_no_se_interpola",
+        "tests/test_etiquetado.py::test_un_refuerzo_fuera_de_horario_no_se_asigna",
+        "tests/test_etiquetado.py::test_un_viaje_programado_se_asigna_a_un_solo_bus",
+        "tests/test_mapmatching.py::test_el_sentido_lo_decide_el_movimiento_y_no_la_distancia",
+        "tests/test_mapmatching.py::test_la_abscisa_es_geometria_y_no_shape_dist_traveled",
+        "tests/test_mapmatching.py::test_la_abscisa_recupera_la_verdad_con_ruido_gps",
+        "tests/test_mapmatching.py::test_la_distancia_al_trazado_es_la_lateral",
+        "tests/test_mapmatching.py::test_la_secuencia_del_trazado_se_ordena_como_numero",
+        "tests/test_mapmatching.py::test_los_buses_fuera_de_la_ruta_no_deciden_el_trazado",
+        "tests/test_vivo.py::test_la_fila_fantasma_no_sale_en_los_pasos",
+        "tests/test_vivo.py::test_un_paso_sabido_en_el_prefijo_lo_es_igual_con_el_dia_completo"
+      ],
+      "n_caidos": 29,
+      "esperados": [
+        "tests/test_mapmatching.py::test_la_abscisa_es_geometria_y_no_shape_dist_traveled"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": "tests/test_mapmatching.py::test_la_abscisa_es_geometria_y_no_shape_dist_traveled",
+      "guardia_ficha_cae": true,
+      "sondas": {
+        "mapmatching": [
+          "e883a1ad3d8c9f11",
+          null
+        ]
+      },
+      "segundos": 174.3
+    },
+    {
+      "id": "043",
+      "nombre": "el sentido no cuenta: se elige solo por distancia",
+      "capa": "etiquetado",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_mapmatching.py::test_el_sentido_lo_decide_el_movimiento_y_no_la_distancia",
+        "tests/test_mapmatching.py::test_los_buses_fuera_de_la_ruta_no_deciden_el_trazado"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_mapmatching.py::test_el_sentido_lo_decide_el_movimiento_y_no_la_distancia"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "mapmatching": [
+          "e883a1ad3d8c9f11",
+          null
+        ]
+      },
+      "segundos": 188.6
+    },
+    {
+      "id": "044",
+      "nombre": "las posiciones en cochera cuentan para elegir el trazado",
+      "capa": "etiquetado",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_mapmatching.py::test_los_buses_fuera_de_la_ruta_no_deciden_el_trazado"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_mapmatching.py::test_los_buses_fuera_de_la_ruta_no_deciden_el_trazado"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "mapmatching": [
+          "e883a1ad3d8c9f11",
+          null
+        ]
+      },
+      "segundos": 189.2
+    },
+    {
+      "id": "045",
+      "nombre": "fuera de ruta por caja geografica ademas de por distancia",
+      "capa": "etiquetado",
+      "trampa": "006",
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_mapmatching.py::test_lejos_del_centro_pero_sobre_la_ruta_no_se_descarta"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_mapmatching.py::test_lejos_del_centro_pero_sobre_la_ruta_no_se_descarta"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": "tests/test_mapmatching.py::test_lejos_del_centro_pero_sobre_la_ruta_no_se_descarta",
+      "guardia_ficha_cae": true,
+      "sondas": {
+        "mapmatching": [
+          "e883a1ad3d8c9f11",
+          null
+        ]
+      },
+      "segundos": 189.2
+    },
+    {
+      "id": "046",
+      "nombre": "ninguna proyeccion se marca ambigua",
+      "capa": "etiquetado",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_mapmatching.py::test_el_cierre_de_una_circular_es_ambiguo"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_mapmatching.py::test_el_cierre_de_una_circular_es_ambiguo"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "mapmatching": [
+          "e883a1ad3d8c9f11",
+          null
+        ]
+      },
+      "segundos": 190.2
+    },
+    {
+      "id": "047",
+      "nombre": "las posiciones sin trayecto no se marcan",
+      "capa": "etiquetado",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_mapmatching.py::test_posicion_sin_trayecto_queda_marcada"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_mapmatching.py::test_posicion_sin_trayecto_queda_marcada"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "mapmatching": [
+          "e883a1ad3d8c9f11",
+          null
+        ]
+      },
+      "segundos": 190.0
+    },
+    {
+      "id": "048",
+      "nombre": "el coste ignora la abscisa y vuelve al plano",
+      "capa": "tracking",
+      "trampa": null,
+      "veredicto": "equivalente",
+      "caidos": [],
+      "n_caidos": 0,
+      "esperados": [],
+      "esperado_cae": null,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "tracking": [
+          "2aa03cea9d850e25",
+          "2aa03cea9d850e25"
+        ]
+      },
+      "segundos": 222.8
+    },
+    {
+      "id": "049",
+      "nombre": "sin hipotesis de parada sobre el recorrido",
+      "capa": "tracking",
+      "trampa": null,
+      "veredicto": "equivalente",
+      "caidos": [],
+      "n_caidos": 0,
+      "esperados": [],
+      "esperado_cae": null,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "tracking": [
+          "2aa03cea9d850e25",
+          "2aa03cea9d850e25"
+        ]
+      },
+      "segundos": 209.9
+    },
+    {
+      "id": "050",
+      "nombre": "los adelantamientos salen gratis",
+      "capa": "tracking",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_tracking_abscisa.py::test_un_bus_que_arranca_no_se_intercambia_con_el_que_lo_sigue"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_tracking_abscisa.py::test_un_bus_que_arranca_no_se_intercambia_con_el_que_lo_sigue"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "tracking": [
+          "2aa03cea9d850e25",
+          null
+        ]
+      },
+      "segundos": 179.3
+    },
+    {
+      "id": "051",
+      "nombre": "la penalizacion de cruce se come los adelantamientos reales",
+      "capa": "tracking",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_tracking_abscisa.py::test_el_adelantamiento_de_verdad_se_sigue_reconociendo"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_tracking_abscisa.py::test_el_adelantamiento_de_verdad_se_sigue_reconociendo"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "tracking": [
+          "2aa03cea9d850e25",
+          null
+        ]
+      },
+      "segundos": 173.1
+    },
+    {
+      "id": "052",
+      "nombre": "el suavizado ignora la abscisa y mide en el plano",
+      "capa": "tracking",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_tracking_abscisa.py::test_el_adelantamiento_de_verdad_se_sigue_reconociendo",
+        "tests/test_tracking_abscisa.py::test_la_abscisa_de_unas_filas_y_no_de_otras_no_rompe_la_identidad",
+        "tests/test_tracking_abscisa.py::test_la_abscisa_resuelve_el_encuentro_que_las_coordenadas_no"
+      ],
+      "n_caidos": 3,
+      "esperados": [],
+      "esperado_cae": null,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "tracking": [
+          "2aa03cea9d850e25",
+          null
+        ]
+      },
+      "segundos": 177.4
+    },
+    {
+      "id": "056",
+      "nombre": "el paso por parada se toma a la llegada, no a la salida",
+      "capa": "etiquetado",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_etiquetado.py::test_cada_dia_de_servicio_se_procesa_entero_y_sus_claves_no_chocan",
+        "tests/test_etiquetado.py::test_el_cruce_se_toma_a_la_salida_de_la_parada",
+        "tests/test_etiquetado.py::test_el_dia_del_cambio_de_hora_el_horario_va_con_el_reloj_de_la_calle",
+        "tests/test_etiquetado.py::test_el_retraso_de_salida_se_recupera_en_cada_parada",
+        "tests/test_etiquetado.py::test_la_alternancia_del_trayecto_no_corta_el_viaje",
+        "tests/test_etiquetado.py::test_la_regulacion_en_cabecera_no_es_retraso",
+        "tests/test_vivo.py::test_la_fila_fantasma_no_sale_en_los_pasos",
+        "tests/test_vivo.py::test_un_paso_sabido_en_el_prefijo_lo_es_igual_con_el_dia_completo"
+      ],
+      "n_caidos": 9,
+      "esperados": [
+        "tests/test_etiquetado.py::test_la_regulacion_en_cabecera_no_es_retraso",
+        "tests/test_etiquetado.py::test_el_cruce_se_toma_a_la_salida_de_la_parada"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 163.8
+    },
+    {
+      "id": "057",
+      "nombre": "el cruce se busca sobre la abscisa cruda, sin máximo acumulado",
+      "capa": "etiquetado",
+      "trampa": null,
+      "veredicto": "equivalente",
+      "caidos": [],
+      "n_caidos": 0,
+      "esperados": [],
+      "esperado_cae": null,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 177.6
+    },
+    {
+      "id": "058",
+      "nombre": "se interpola el paso a través de un hueco de sondeos",
+      "capa": "etiquetado",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_etiquetado.py::test_un_desvio_deja_sin_cruce_las_paradas_que_se_salta",
+        "tests/test_etiquetado.py::test_un_hueco_de_sondeos_no_se_interpola"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_etiquetado.py::test_un_hueco_de_sondeos_no_se_interpola",
+        "tests/test_etiquetado.py::test_un_desvio_deja_sin_cruce_las_paradas_que_se_salta"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 179.1
+    },
+    {
+      "id": "059",
+      "nombre": "las paradas se proyectan al punto más cercano, sin orden",
+      "capa": "etiquetado",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_etiquetado.py::test_las_paradas_de_un_bucle_se_proyectan_en_orden"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_etiquetado.py::test_las_paradas_de_un_bucle_se_proyectan_en_orden"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 173.4
+    },
+    {
+      "id": "060",
+      "nombre": "se asigna el viaje aunque el segundo candidato esté igual de cerca",
+      "capa": "etiquetado",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_etiquetado.py::test_en_punta_el_viaje_dudoso_no_se_etiqueta"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_etiquetado.py::test_en_punta_el_viaje_dudoso_no_se_etiqueta"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 178.9
+    },
+    {
+      "id": "061",
+      "nombre": "un viaje programado puede quedarse con dos tramos observados",
+      "capa": "etiquetado",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_etiquetado.py::test_un_viaje_programado_se_asigna_a_un_solo_bus"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_etiquetado.py::test_un_viaje_programado_se_asigna_a_un_solo_bus"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 177.3
+    },
+    {
+      "id": "062",
+      "nombre": "la variante se decide por grupo y no por viaje",
+      "capa": "etiquetado",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_etiquetado.py::test_la_variante_se_decide_por_viaje"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_etiquetado.py::test_la_variante_se_decide_por_viaje"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 195.3
+    },
+    {
+      "id": "063",
+      "nombre": "la madrugada pertenece al mismo día de servicio",
+      "capa": "etiquetado",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_etiquetado.py::test_cada_dia_de_servicio_se_procesa_entero_y_sus_claves_no_chocan",
+        "tests/test_etiquetado.py::test_el_nocturno_pertenece_al_dia_de_servicio_anterior",
+        "tests/test_etiquetado.py::test_la_ventana_de_servicio_va_de_corte_a_corte_en_hora_local",
+        "tests/test_vivo.py::test_de_madrugada_se_leen_dos_fechas"
+      ],
+      "n_caidos": 6,
+      "esperados": [
+        "tests/test_etiquetado.py::test_el_nocturno_pertenece_al_dia_de_servicio_anterior"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 192.2
+    },
+    {
+      "id": "064",
+      "nombre": "con dos versiones vigentes manda la más antigua",
+      "capa": "etiquetado",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_etiquetado.py::test_el_feed_se_elige_por_fecha_de_servicio"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_etiquetado.py::test_el_feed_se_elige_por_fecha_de_servicio"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 192.1
+    },
+    {
+      "id": "065",
+      "nombre": "calendar_dates no suprime servicios",
+      "capa": "etiquetado",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_etiquetado.py::test_un_dia_suprimido_en_calendar_dates_no_tiene_viajes"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_etiquetado.py::test_un_dia_suprimido_en_calendar_dates_no_tiene_viajes"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 173.8
+    },
+    {
+      "id": "066",
+      "nombre": "las posiciones sin trayecto entran en el tracker",
+      "capa": "etiquetado",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_etiquetado.py::test_las_posiciones_sin_trayecto_se_descartan_y_se_cuentan"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_etiquetado.py::test_las_posiciones_sin_trayecto_se_descartan_y_se_cuentan"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 188.5
+    },
+    {
+      "id": "067",
+      "nombre": "la parada terminal se trata como las demás y nunca se cruza",
+      "capa": "etiquetado",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_etiquetado.py::test_cada_dia_de_servicio_se_procesa_entero_y_sus_claves_no_chocan",
+        "tests/test_etiquetado.py::test_el_retraso_de_salida_se_recupera_en_cada_parada",
+        "tests/test_etiquetado.py::test_la_alternancia_del_trayecto_no_corta_el_viaje",
+        "tests/test_etiquetado.py::test_la_variante_se_decide_por_viaje",
+        "tests/test_vivo.py::test_la_fila_fantasma_no_sale_en_los_pasos",
+        "tests/test_vivo.py::test_un_paso_sabido_en_el_prefijo_lo_es_igual_con_el_dia_completo"
+      ],
+      "n_caidos": 6,
+      "esperados": [
+        "tests/test_etiquetado.py::test_el_retraso_de_salida_se_recupera_en_cada_parada",
+        "tests/test_etiquetado.py::test_la_variante_se_decide_por_viaje"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 176.6
+    },
+    {
+      "id": "068",
+      "nombre": "no hay tope de desfase: el refuerzo se asigna al viaje más cercano",
+      "capa": "etiquetado",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_etiquetado.py::test_un_refuerzo_fuera_de_horario_no_se_asigna"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_etiquetado.py::test_un_refuerzo_fuera_de_horario_no_se_asigna"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 192.0
+    },
+    {
+      "id": "069",
+      "nombre": "columnas de la entrada pegadas por posición a la salida de rastrear",
+      "capa": "etiquetado",
+      "trampa": "012",
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_etiquetado.py::test_el_orden_de_las_filas_de_entrada_no_cambia_la_etiqueta",
+        "tests/test_vivo.py::test_la_fila_fantasma_no_sale_en_los_pasos",
+        "tests/test_vivo.py::test_un_paso_sabido_en_el_prefijo_lo_es_igual_con_el_dia_completo"
+      ],
+      "n_caidos": 3,
+      "esperados": [
+        "tests/test_etiquetado.py::test_el_orden_de_las_filas_de_entrada_no_cambia_la_etiqueta"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": "tests/test_etiquetado.py::test_el_orden_de_las_filas_de_entrada_no_cambia_la_etiqueta",
+      "guardia_ficha_cae": true,
+      "sondas": {},
+      "segundos": 179.4
+    },
+    {
+      "id": "070",
+      "nombre": "los días sin horario que los describa se etiquetan igual",
+      "capa": "etiquetado",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_etiquetado.py::test_un_dia_excluido_no_se_etiqueta_y_se_cuenta"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_etiquetado.py::test_un_dia_excluido_no_se_etiqueta_y_se_cuenta"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 190.9
+    },
+    {
+      "id": "071",
+      "nombre": "el parser normaliza la línea: C1, C2 y C3 dejan de casar con el GTFS",
+      "capa": "fuentes",
+      "trampa": null,
+      "veredicto": "hueco",
+      "caidos": [],
+      "n_caidos": 0,
+      "esperados": [],
+      "esperado_cae": null,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "parsers": [
+          "f6b9146174924e65",
+          "f69d2aa73c27e59c"
+        ]
+      },
+      "segundos": 193.6
+    },
+    {
+      "id": "072",
+      "nombre": "la puerta física baja a 40 km/h",
+      "capa": "tracking",
+      "trampa": "013",
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_tracking_identidad.py::test_el_suavizado_no_acepta_un_intercambio_fuera_de_la_puerta",
+        "tests/test_tracking_identidad.py::test_un_bus_cuyas_posiciones_llegan_con_retraso_no_se_parte"
+      ],
+      "n_caidos": 3,
+      "esperados": [
+        "tests/test_tracking_identidad.py::test_un_bus_cuyas_posiciones_llegan_con_retraso_no_se_parte"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": "tests/test_tracking_identidad.py::test_un_bus_cuyas_posiciones_llegan_con_retraso_no_se_parte",
+      "guardia_ficha_cae": true,
+      "sondas": {
+        "tracking": [
+          "2aa03cea9d850e25",
+          null
+        ]
+      },
+      "segundos": 192.5
+    },
+    {
+      "id": "073",
+      "nombre": "la trayectoria nunca se corta en viajes",
+      "capa": "etiquetado",
+      "trampa": null,
+      "veredicto": "equivalente",
+      "caidos": [],
+      "n_caidos": 0,
+      "esperados": [],
+      "esperado_cae": null,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 194.2
+    },
+    {
+      "id": "074",
+      "nombre": "prepare vuelve a cortar por día UTC, no por día de servicio",
+      "capa": "etiquetado",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_etiquetado.py::test_cada_dia_de_servicio_se_procesa_entero_y_sus_claves_no_chocan",
+        "tests/test_etiquetado.py::test_la_ventana_de_servicio_va_de_corte_a_corte_en_hora_local"
+      ],
+      "n_caidos": 5,
+      "esperados": [
+        "tests/test_etiquetado.py::test_cada_dia_de_servicio_se_procesa_entero_y_sus_claves_no_chocan",
+        "tests/test_etiquetado.py::test_la_ventana_de_servicio_va_de_corte_a_corte_en_hora_local"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 194.5
+    },
+    {
+      "id": "075",
+      "nombre": "la puerta vuelve a medir el tiempo solo con el reloj del sondeo",
+      "capa": "tracking",
+      "trampa": "013",
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_tracking_identidad.py::test_el_suavizado_mide_el_tiempo_con_el_reloj_de_sondeo",
+        "tests/test_tracking_identidad.py::test_un_bus_cuyas_posiciones_llegan_con_retraso_no_se_parte"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_tracking_identidad.py::test_un_bus_cuyas_posiciones_llegan_con_retraso_no_se_parte",
+        "tests/test_tracking_identidad.py::test_el_suavizado_mide_el_tiempo_con_el_reloj_de_sondeo"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": "tests/test_tracking_identidad.py::test_un_bus_cuyas_posiciones_llegan_con_retraso_no_se_parte",
+      "guardia_ficha_cae": true,
+      "sondas": {
+        "tracking": [
+          "2aa03cea9d850e25",
+          null
+        ]
+      },
+      "segundos": 195.9
+    },
+    {
+      "id": "076",
+      "nombre": "no se cose la alternancia del trayecto",
+      "capa": "tracking",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_etiquetado.py::test_la_alternancia_del_trayecto_no_corta_el_viaje",
+        "tests/test_tracking_fragmentacion.py::test_el_cosido_no_acepta_un_fragmento_desviado",
+        "tests/test_tracking_fragmentacion.py::test_la_alternancia_del_trayecto_no_parte_la_trayectoria",
+        "tests/test_tracking_fragmentacion.py::test_la_alternancia_del_trayecto_se_corrige_al_sentido_real"
+      ],
+      "n_caidos": 4,
+      "esperados": [
+        "tests/test_tracking_fragmentacion.py::test_la_alternancia_del_trayecto_no_parte_la_trayectoria",
+        "tests/test_tracking_fragmentacion.py::test_la_alternancia_del_trayecto_se_corrige_al_sentido_real",
+        "tests/test_etiquetado.py::test_la_alternancia_del_trayecto_no_corta_el_viaje"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "tracking": [
+          "2aa03cea9d850e25",
+          null
+        ]
+      },
+      "segundos": 193.9
+    },
+    {
+      "id": "077",
+      "nombre": "el cosido acepta un A que tiene filas dentro de F",
+      "capa": "tracking",
+      "trampa": null,
+      "veredicto": "equivalente",
+      "caidos": [],
+      "n_caidos": 0,
+      "esperados": [],
+      "esperado_cae": null,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "tracking": [
+          "2aa03cea9d850e25",
+          "2aa03cea9d850e25"
+        ]
+      },
+      "segundos": 224.3
+    },
+    {
+      "id": "078",
+      "nombre": "el cosido admite cualquier rodeo",
+      "capa": "tracking",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_tracking_fragmentacion.py::test_el_cosido_no_acepta_un_fragmento_desviado"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_tracking_fragmentacion.py::test_el_cosido_no_acepta_un_fragmento_desviado"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {
+        "tracking": [
+          "2aa03cea9d850e25",
+          null
+        ]
+      },
+      "segundos": 192.9
+    },
+    {
+      "id": "079",
+      "nombre": "el estado de la línea incluye los pasos en el mismo instante t",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_el_estado_de_la_linea_solo_ve_el_pasado_y_otros_viajes"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_features.py::test_el_estado_de_la_linea_solo_ve_el_pasado_y_otros_viajes"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 192.3
+    },
+    {
+      "id": "080",
+      "nombre": "el bus anterior puede haber pasado en el mismo instante t",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_con_h_2_el_bus_anterior_no_es_el_propio_paso_objetivo",
+        "tests/test_features.py::test_el_bus_anterior_es_el_ultimo_que_paso_por_la_parada_objetivo_antes_de_t"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_features.py::test_el_bus_anterior_es_el_ultimo_que_paso_por_la_parada_objetivo_antes_de_t"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 194.0
+    },
+    {
+      "id": "081",
+      "nombre": "el estado de la línea cuenta los pasos del propio viaje",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_el_estado_de_la_linea_solo_ve_el_pasado_y_otros_viajes"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_features.py::test_el_estado_de_la_linea_solo_ve_el_pasado_y_otros_viajes"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 194.7
+    },
+    {
+      "id": "082",
+      "nombre": "la tabla conserva los diagnósticos de la asignación del viaje",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_la_tabla_no_lleva_diagnosticos_que_miran_el_futuro_y_trae_sus_variables"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_features.py::test_la_tabla_no_lleva_diagnosticos_que_miran_el_futuro_y_trae_sus_variables"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 179.1
+    },
+    {
+      "id": "083",
+      "nombre": "la flota cuenta los tramos que acaban justo en t",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_con_h_2_la_flota_del_tramo_no_ve_el_tramo_del_propio_viaje",
+        "tests/test_features.py::test_el_tramo_aguas_abajo_lo_miden_otros_buses_antes_de_t"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_features.py::test_el_tramo_aguas_abajo_lo_miden_otros_buses_antes_de_t"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 179.5
+    },
+    {
+      "id": "084",
+      "nombre": "la flota usa la media y no la mediana",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_el_tramo_aguas_abajo_lo_miden_otros_buses_antes_de_t"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_features.py::test_el_tramo_aguas_abajo_lo_miden_otros_buses_antes_de_t"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 178.7
+    },
+    {
+      "id": "085",
+      "nombre": "la flota estima con un solo bus",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_el_tramo_sin_soporte_suficiente_no_se_estima"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_features.py::test_el_tramo_sin_soporte_suficiente_no_se_estima"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 179.9
+    },
+    {
+      "id": "086",
+      "nombre": "la flota solo cuenta la propia línea",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_el_tramo_aguas_abajo_lo_miden_otros_buses_antes_de_t"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_features.py::test_el_tramo_aguas_abajo_lo_miden_otros_buses_antes_de_t"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 179.7
+    },
+    {
+      "id": "087",
+      "nombre": "el horario se mide desde la medianoche local y no desde mediodía menos 12 h",
+      "capa": "etiquetado",
+      "trampa": "015",
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_etiquetado.py::test_el_dia_del_cambio_de_hora_el_horario_va_con_el_reloj_de_la_calle"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_etiquetado.py::test_el_dia_del_cambio_de_hora_el_horario_va_con_el_reloj_de_la_calle"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": "tests/test_etiquetado.py::test_el_dia_del_cambio_de_hora_el_horario_va_con_el_reloj_de_la_calle",
+      "guardia_ficha_cae": true,
+      "sondas": {},
+      "segundos": 177.9
+    },
+    {
+      "id": "088",
+      "nombre": "el soporte de una línea no exige días distintos",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_el_soporte_de_una_linea_se_cuenta_en_viajes_y_dias"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_features.py::test_el_soporte_de_una_linea_se_cuenta_en_viajes_y_dias"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 179.8
+    },
+    {
+      "id": "089",
+      "nombre": "el soporte de una línea se cuenta en filas y no en viajes",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_el_soporte_de_una_linea_se_cuenta_en_viajes_y_dias",
+        "tests/test_features.py::test_los_baselines_traen_el_soporte_y_los_grupos"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_features.py::test_el_soporte_de_una_linea_se_cuenta_en_viajes_y_dias"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 178.4
+    },
+    {
+      "id": "090",
+      "nombre": "el soporte va a las métricas sin convertir a entero",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_los_baselines_traen_el_soporte_y_los_grupos"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_features.py::test_los_baselines_traen_el_soporte_y_los_grupos"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 177.0
+    },
+    {
+      "id": "091",
+      "nombre": "el predictor lejano del medidor de soporte es la propia persistencia",
+      "fichero": "src/project/analysis/medir_soporte.py",
+      "veredicto": "ausente"
+    },
+    {
+      "id": "092",
+      "nombre": "prepare escribe cada día con las columnas que traiga",
+      "capa": "pipeline",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_etiquetado.py::test_un_dia_excluido_se_escribe_con_el_mismo_esquema"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_etiquetado.py::test_un_dia_excluido_se_escribe_con_el_mismo_esquema"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 178.2
+    },
+    {
+      "id": "093",
+      "nombre": "la cola de la asignación se estima sin corregir el truncamiento",
+      "fichero": "src/project/analysis/medir_asignacion.py",
+      "veredicto": "ausente"
+    },
+    {
+      "id": "094",
+      "nombre": "la estimación calibrada es la cota bruta",
+      "fichero": "src/project/analysis/medir_asignacion.py",
+      "veredicto": "ausente"
+    },
+    {
+      "id": "095",
+      "nombre": "cada viaje asignado cuenta por uno, sin la probabilidad inversa",
+      "fichero": "src/project/analysis/medir_asignacion.py",
+      "veredicto": "ausente"
+    },
+    {
+      "id": "096",
+      "nombre": "el sesgo del tramo cuenta los días anteriores por fecha, no por hora de fin",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_el_sesgo_del_dia_solo_cuenta_lo_que_se_sabia_al_empezarlo",
+        "tests/test_features.py::test_el_sesgo_del_tramo_solo_ve_lo_acabado_antes_del_dia"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_features.py::test_el_sesgo_del_tramo_solo_ve_lo_acabado_antes_del_dia"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 189.5
+    },
+    {
+      "id": "097",
+      "nombre": "el sesgo del tramo cuenta lo acabado antes del final del día",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_el_sesgo_del_tramo_solo_ve_lo_acabado_antes_del_dia",
+        "tests/test_features.py::test_la_fila_en_vivo_ve_lo_mismo_que_la_del_entrenamiento"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_features.py::test_el_sesgo_del_tramo_solo_ve_lo_acabado_antes_del_dia"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 186.5
+    },
+    {
+      "id": "098",
+      "nombre": "el sesgo del tramo mezcla versiones del horario",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_el_sesgo_del_tramo_solo_ve_lo_acabado_antes_del_dia"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_features.py::test_el_sesgo_del_tramo_solo_ve_lo_acabado_antes_del_dia"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 185.6
+    },
+    {
+      "id": "099",
+      "nombre": "linea pasa a categórica con las categorías que vea cada tabla",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_las_categorias_de_linea_se_fijan_con_el_entrenamiento",
+        "tests/test_modelo.py::test_el_clasificador_ve_las_variables_de_la_regresion_sin_la_192",
+        "tests/test_modelo.py::test_el_modelo_final_se_reajusta_con_los_dias_de_validacion",
+        "tests/test_modelo.py::test_predict_reutiliza_las_categorias_guardadas_con_el_modelo",
+        "tests/test_servicio.py::test_explicar_cierra_la_cuenta",
+        "tests/test_servicio.py::test_un_vector_con_nulos_y_una_linea_no_vista_predice"
+      ],
+      "n_caidos": 6,
+      "esperados": [
+        "tests/test_features.py::test_las_categorias_de_linea_se_fijan_con_el_entrenamiento"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 183.7
+    },
+    {
+      "id": "100",
+      "nombre": "el tercer baseline es la persistencia",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_los_baselines_traen_el_soporte_y_los_grupos"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_features.py::test_los_baselines_traen_el_soporte_y_los_grupos"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 183.1
+    },
+    {
+      "id": "101",
+      "nombre": "train escribe sus columnas y deja fuera las de la flota",
+      "capa": "modelo",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_modelo.py::test_el_clasificador_ve_las_variables_de_la_regresion_sin_la_192",
+        "tests/test_modelo.py::test_el_modelo_ve_exactamente_las_variables_de_features",
+        "tests/test_servicio.py::test_el_ejemplo_de_swagger_son_las_variables_del_modelo",
+        "tests/test_servicio.py::test_enteros_y_decimales_dan_lo_mismo",
+        "tests/test_servicio.py::test_un_modelo_que_falta_no_tumba_el_arranque",
+        "tests/test_servicio.py::test_un_vector_con_nulos_y_una_linea_no_vista_predice"
+      ],
+      "n_caidos": 6,
+      "esperados": [
+        "tests/test_modelo.py::test_el_modelo_ve_exactamente_las_variables_de_features"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 186.9
+    },
+    {
+      "id": "102",
+      "nombre": "la validación de la parada temprana son los primeros días",
+      "capa": "modelo",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_modelo.py::test_el_umbral_de_decision_sale_de_la_validacion",
+        "tests/test_modelo.py::test_la_validacion_son_los_ultimos_dias_del_entrenamiento"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_modelo.py::test_la_validacion_son_los_ultimos_dias_del_entrenamiento"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 185.0
+    },
+    {
+      "id": "103",
+      "nombre": "el modelo guardado no se reajusta con los días de validación",
+      "capa": "modelo",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_modelo.py::test_el_modelo_final_se_reajusta_con_los_dias_de_validacion"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_modelo.py::test_el_modelo_final_se_reajusta_con_los_dias_de_validacion"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 184.7
+    },
+    {
+      "id": "104",
+      "nombre": "predict recalcula las categorías de linea con la tabla que recibe",
+      "capa": "modelo",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_modelo.py::test_predict_reutiliza_las_categorias_guardadas_con_el_modelo",
+        "tests/test_servicio.py::test_explicar_cierra_la_cuenta",
+        "tests/test_servicio.py::test_un_vector_con_nulos_y_una_linea_no_vista_predice"
+      ],
+      "n_caidos": 3,
+      "esperados": [
+        "tests/test_modelo.py::test_predict_reutiliza_las_categorias_guardadas_con_el_modelo"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 186.6
+    },
+    {
+      "id": "105",
+      "nombre": "el intervalo de la diferencia remuestrea filas",
+      "capa": "modelo",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_modelo.py::test_el_intervalo_por_dias_recoge_lo_que_cambia_de_un_dia_a_otro",
+        "tests/test_modelo.py::test_el_intervalo_remuestrea_viajes_y_no_filas"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_modelo.py::test_el_intervalo_remuestrea_viajes_y_no_filas"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 185.9
+    },
+    {
+      "id": "106",
+      "nombre": "el intervalo de paso cuenta las llegadas a la cabecera",
+      "capa": "modelo",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_modelo.py::test_el_intervalo_de_paso_es_el_de_los_que_salen_de_la_cabecera"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_modelo.py::test_el_intervalo_de_paso_es_el_de_los_que_salen_de_la_cabecera"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 193.0
+    },
+    {
+      "id": "107",
+      "nombre": "el GTFS se guarda en cada comprobación aunque no haya cambiado",
+      "capa": "persistencia",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_persistencia.py::test_cada_version_del_gtfs_se_guarda_una_vez_y_fuera_del_etiquetado",
+        "tests/test_persistencia.py::test_una_comprobacion_sin_version_nueva_fecha_la_vida_del_gtfs"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_persistencia.py::test_cada_version_del_gtfs_se_guarda_una_vez_y_fuera_del_etiquetado"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 191.2
+    },
+    {
+      "id": "108",
+      "nombre": "el GTFS capturado va al directorio del que el etiquetado elige horario",
+      "capa": "persistencia",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_persistencia.py::test_cada_version_del_gtfs_se_guarda_una_vez_y_fuera_del_etiquetado"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_persistencia.py::test_cada_version_del_gtfs_se_guarda_una_vez_y_fuera_del_etiquetado"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 190.9
+    },
+    {
+      "id": "109",
+      "nombre": "se guarda como GTFS un zip sin horario",
+      "capa": "persistencia",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_persistencia.py::test_lo_que_no_es_un_gtfs_no_se_guarda"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_persistencia.py::test_lo_que_no_es_un_gtfs_no_se_guarda"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 190.7
+    },
+    {
+      "id": "110",
+      "nombre": "predict devuelve el residuo de un modelo de residuo",
+      "capa": "modelo",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_explicar.py::test_las_contribuciones_suman_la_salida_del_modelo",
+        "tests/test_modelo.py::test_el_modelo_de_residuo_predice_el_retraso_y_no_el_residuo",
+        "tests/test_servicio.py::test_explicar_cierra_la_cuenta"
+      ],
+      "n_caidos": 3,
+      "esperados": [
+        "tests/test_modelo.py::test_el_modelo_de_residuo_predice_el_retraso_y_no_el_residuo"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 192.0
+    },
+    {
+      "id": "111",
+      "nombre": "tramo_sesgo_soporte vuelve a las variables del modelo",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_explicar.py::test_el_resumen_solo_cuenta_la_poblacion",
+        "tests/test_explicar.py::test_toda_variable_cae_en_un_solo_grupo",
+        "tests/test_features.py::test_el_sesgo_del_tramo_solo_ve_lo_acabado_antes_del_dia",
+        "tests/test_servicio.py::test_el_ejemplo_de_swagger_son_las_variables_del_modelo",
+        "tests/test_servicio.py::test_enteros_y_decimales_dan_lo_mismo",
+        "tests/test_servicio.py::test_un_modelo_que_falta_no_tumba_el_arranque"
+      ],
+      "n_caidos": 6,
+      "esperados": [
+        "tests/test_features.py::test_el_sesgo_del_tramo_solo_ve_lo_acabado_antes_del_dia"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 192.1
+    },
+    {
+      "id": "112",
+      "nombre": "la elección del brazo ignora el empate con los más simples",
+      "capa": "modelo",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_modelo.py::test_si_no_se_distingue_gana_el_de_menos_cambios_y_entre_iguales_el_mae"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_modelo.py::test_si_no_se_distingue_gana_el_de_menos_cambios_y_entre_iguales_el_mae"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 190.5
+    },
+    {
+      "id": "113",
+      "nombre": "el intervalo por días remuestrea viajes",
+      "capa": "modelo",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_modelo.py::test_el_intervalo_por_dias_recoge_lo_que_cambia_de_un_dia_a_otro"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_modelo.py::test_el_intervalo_por_dias_recoge_lo_que_cambia_de_un_dia_a_otro"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 190.7
+    },
+    {
+      "id": "114",
+      "nombre": "las ventanas de la línea miran cuándo ocurrió el paso, no cuándo llegó",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_la_ventana_de_la_linea_solo_cuenta_lo_que_ya_habia_llegado"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_features.py::test_la_ventana_de_la_linea_solo_cuenta_lo_que_ya_habia_llegado"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 190.4
+    },
+    {
+      "id": "115",
+      "nombre": "la flota del tramo cuenta a quien acabó el tramo aunque aún no se supiera",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_el_tramo_solo_lo_miden_los_que_se_sabe_que_lo_acabaron"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_features.py::test_el_tramo_solo_lo_miden_los_que_se_sabe_que_lo_acabaron"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 191.4
+    },
+    {
+      "id": "116",
+      "nombre": "el bus anterior se elige por cuándo pasó, no por cuándo se supo",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_con_h_2_el_bus_anterior_no_es_el_propio_paso_objetivo",
+        "tests/test_features.py::test_el_bus_anterior_es_el_ultimo_que_se_sabe_que_paso"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_features.py::test_el_bus_anterior_es_el_ultimo_que_se_sabe_que_paso"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 213.5
+    },
+    {
+      "id": "117",
+      "nombre": "el paso se da por sabido con la posición de antes del cruce",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_el_paso_se_sabe_cuando_llega_la_ultima_posicion_que_usa_cruces"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_features.py::test_el_paso_se_sabe_cuando_llega_la_ultima_posicion_que_usa_cruces"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 184.6
+    },
+    {
+      "id": "118",
+      "nombre": "el sesgo del día cuenta lo que acabó antes aunque se supiera después",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_el_sesgo_del_dia_solo_cuenta_lo_que_se_sabia_al_empezarlo"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_features.py::test_el_sesgo_del_dia_solo_cuenta_lo_que_se_sabia_al_empezarlo"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 198.8
+    },
+    {
+      "id": "119",
+      "nombre": "el horizonte útil se mide desde que ocurrió el paso",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_el_horizonte_util_es_lo_que_queda_cuando_se_sabe_el_paso"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_features.py::test_el_horizonte_util_es_lo_que_queda_cuando_se_sabe_el_paso"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 183.8
+    },
+    {
+      "id": "120",
+      "nombre": "el paso se da por sabido con k1 aunque cruces use también k1+1",
+      "capa": "features",
+      "trampa": "017",
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_el_paso_se_sabe_cuando_llega_la_ultima_posicion_que_usa_cruces",
+        "tests/test_features.py::test_t_disp_no_es_anterior_a_ninguna_posicion_que_usa_cruces_de_verdad"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_features.py::test_el_paso_se_sabe_cuando_llega_la_ultima_posicion_que_usa_cruces",
+        "tests/test_features.py::test_t_disp_no_es_anterior_a_ninguna_posicion_que_usa_cruces_de_verdad"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": "tests/test_features.py::test_t_disp_no_es_anterior_a_ninguna_posicion_que_usa_cruces_de_verdad",
+      "guardia_ficha_cae": true,
+      "sondas": {},
+      "segundos": 196.2
+    },
+    {
+      "id": "121",
+      "nombre": "el retraso de las primeras paradas se da por sabido antes de asignar el viaje",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_el_retraso_de_las_primeras_paradas_se_sabe_al_asignar_el_viaje"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_features.py::test_el_retraso_de_las_primeras_paradas_se_sabe_al_asignar_el_viaje"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 208.2
+    },
+    {
+      "id": "122",
+      "nombre": "el horizonte previsto mira el paso siguiente real",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_el_horizonte_previsto_solo_usa_lo_que_se_sabe_al_predecir",
+        "tests/test_features.py::test_solo_cuenta_el_ultimo_paso_conocido_del_viaje"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_features.py::test_el_horizonte_previsto_solo_usa_lo_que_se_sabe_al_predecir"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 196.3
+    },
+    {
+      "id": "123",
+      "nombre": "la población incluye el nowcast",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_solo_cuenta_el_ultimo_paso_conocido_del_viaje",
+        "tests/test_modelo.py::test_el_clasificador_se_compara_con_los_listones_en_los_estratos_del_adr_025",
+        "tests/test_modelo.py::test_la_comparacion_del_trafico_separa_los_estratos_del_adr_024"
+      ],
+      "n_caidos": 3,
+      "esperados": [
+        "tests/test_features.py::test_solo_cuenta_el_ultimo_paso_conocido_del_viaje"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 186.9
+    },
+    {
+      "id": "124",
+      "nombre": "con k1+1 manda su llegada aunque k1 llegara después",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_si_k1_mas_1_llego_antes_que_k1_manda_la_llegada_mas_tardia"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_features.py::test_si_k1_mas_1_llego_antes_que_k1_manda_la_llegada_mas_tardia"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 206.4
+    },
+    {
+      "id": "125",
+      "nombre": "el objetivo es el siguiente paso observado aunque se salte paradas",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_el_objetivo_a_h_paradas_no_exige_haber_visto_las_intermedias",
+        "tests/test_features.py::test_el_objetivo_es_la_parada_siguiente_del_horario_no_el_siguiente_paso_visto"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_features.py::test_el_objetivo_es_la_parada_siguiente_del_horario_no_el_siguiente_paso_visto",
+        "tests/test_features.py::test_el_objetivo_a_h_paradas_no_exige_haber_visto_las_intermedias"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 200.3
+    },
+    {
+      "id": "126",
+      "nombre": "todos los horizontes escriben en las rutas del de params",
+      "capa": "pipeline",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_cada_horizonte_escribe_en_su_sitio_y_el_de_params_en_el_de_siempre"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_features.py::test_cada_horizonte_escribe_en_su_sitio_y_el_de_params_en_el_de_siempre"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 201.2
+    },
+    {
+      "id": "127",
+      "nombre": "la disponibilidad se pega a los pasos por posición de fila",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_la_disponibilidad_se_une_a_los_pasos_por_clave_y_no_por_posicion"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_features.py::test_la_disponibilidad_se_une_a_los_pasos_por_clave_y_no_por_posicion"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 212.4
+    },
+    {
+      "id": "128",
+      "nombre": "un paso que se sabe a la vez que el siguiente cuenta como último conocido",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_solo_cuenta_el_ultimo_paso_conocido_del_viaje"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_features.py::test_solo_cuenta_el_ultimo_paso_conocido_del_viaje"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 215.2
+    },
+    {
+      "id": "129",
+      "nombre": "la población no exige el último paso conocido",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_explicar.py::test_el_resumen_solo_cuenta_la_poblacion",
+        "tests/test_features.py::test_solo_cuenta_el_ultimo_paso_conocido_del_viaje"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_features.py::test_solo_cuenta_el_ultimo_paso_conocido_del_viaje"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 216.7
+    },
+    {
+      "id": "130",
+      "nombre": "el bus anterior admite el paso que se sabe a la vez que la fila",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_con_h_2_el_bus_anterior_no_es_el_propio_paso_objetivo",
+        "tests/test_features.py::test_el_bus_anterior_es_el_ultimo_que_paso_por_la_parada_objetivo_antes_de_t"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_features.py::test_con_h_2_el_bus_anterior_no_es_el_propio_paso_objetivo"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 215.3
+    },
+    {
+      "id": "131",
+      "nombre": "la flota del tramo admite lo que acabó justo en el ahora",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_con_h_2_la_flota_del_tramo_no_ve_el_tramo_del_propio_viaje",
+        "tests/test_features.py::test_el_tramo_aguas_abajo_lo_miden_otros_buses_antes_de_t"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_features.py::test_con_h_2_la_flota_del_tramo_no_ve_el_tramo_del_propio_viaje"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 209.2
+    },
+    {
+      "id": "132",
+      "nombre": "el tráfico usa el sondeo que llega justo en el ahora",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_trafico.py::test_la_congestion_es_la_del_ultimo_sondeo_llegado_antes_del_ahora"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_trafico.py::test_la_congestion_es_la_del_ultimo_sondeo_llegado_antes_del_ahora"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 216.8
+    },
+    {
+      "id": "133",
+      "nombre": "cortado y fallo del servicio cuentan como tráfico fluido",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_trafico.py::test_cortado_y_fallo_del_servicio_no_son_observaciones"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_trafico.py::test_cortado_y_fallo_del_servicio_no_son_observaciones"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 216.4
+    },
+    {
+      "id": "134",
+      "nombre": "un sondeo de horas antes sigue valiendo como estado del tráfico",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_trafico.py::test_sin_sondeo_reciente_o_sin_sensor_no_hay_congestion"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_trafico.py::test_sin_sondeo_reciente_o_sin_sensor_no_hay_congestion"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 209.7
+    },
+    {
+      "id": "135",
+      "nombre": "un tramo que cruza la ruta cuenta como recorrerla",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_trafico.py::test_un_tramo_corto_o_que_cruza_no_cubre"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_trafico.py::test_un_tramo_corto_o_que_cruza_no_cubre"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 214.2
+    },
+    {
+      "id": "136",
+      "nombre": "el modelo ve el tráfico aunque incluir_trafico esté apagado",
+      "capa": "modelo",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_modelo.py::test_el_clasificador_ve_las_variables_de_la_regresion_sin_la_192",
+        "tests/test_modelo.py::test_el_modelo_ve_exactamente_las_variables_de_features",
+        "tests/test_modelo.py::test_la_pareja_del_clasificador_es_la_regresion_del_mismo_entrenamiento",
+        "tests/test_modelo.py::test_la_pareja_del_trafico_es_el_mismo_modelo_salvo_la_capa_192",
+        "tests/test_servicio.py::test_el_ejemplo_de_swagger_son_las_variables_del_modelo",
+        "tests/test_servicio.py::test_el_vector_trae_exactamente_las_variables",
+        "tests/test_servicio.py::test_enteros_y_decimales_dan_lo_mismo",
+        "tests/test_servicio.py::test_un_modelo_que_falta_no_tumba_el_arranque"
+      ],
+      "n_caidos": 8,
+      "esperados": [
+        "tests/test_modelo.py::test_el_modelo_ve_exactamente_las_variables_de_features"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 201.2
+    },
+    {
+      "id": "137",
+      "nombre": "la prueba no tiene tope: entra lo que traiga pull_data.sh después del 19/10",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_el_split_deja_fuera_los_dias_partidos_y_lo_posterior_a_la_prueba"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_features.py::test_el_split_deja_fuera_los_dias_partidos_y_lo_posterior_a_la_prueba"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 199.1
+    },
+    {
+      "id": "138",
+      "nombre": "el entrenamiento llega hasta la prueba: el 06/10 parcial mueve la validación",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_el_split_deja_fuera_los_dias_partidos_y_lo_posterior_a_la_prueba"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_features.py::test_el_split_deja_fuera_los_dias_partidos_y_lo_posterior_a_la_prueba"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 197.3
+    },
+    {
+      "id": "139",
+      "nombre": "el estrato con sensor admite el 75 % justo",
+      "capa": "modelo",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_modelo.py::test_la_comparacion_del_trafico_separa_los_estratos_del_adr_024"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_modelo.py::test_la_comparacion_del_trafico_separa_los_estratos_del_adr_024"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 195.1
+    },
+    {
+      "id": "140",
+      "nombre": "la comparación del tráfico cuenta filas que ya no llegan a tiempo",
+      "capa": "modelo",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_modelo.py::test_la_comparacion_del_trafico_separa_los_estratos_del_adr_024"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_modelo.py::test_la_comparacion_del_trafico_separa_los_estratos_del_adr_024"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 194.1
+    },
+    {
+      "id": "141",
+      "nombre": "la comparación acepta dos modelos cruzados o de entrenamientos distintos",
+      "capa": "modelo",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_modelo.py::test_la_pareja_del_trafico_es_el_mismo_modelo_salvo_la_capa_192"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_modelo.py::test_la_pareja_del_trafico_es_el_mismo_modelo_salvo_la_capa_192"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 198.7
+    },
+    {
+      "id": "142",
+      "nombre": "el modelo con tráfico se guarda encima del de sin tráfico",
+      "capa": "modelo",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_cada_horizonte_escribe_en_su_sitio_y_el_de_params_en_el_de_siempre",
+        "tests/test_modelo.py::test_el_modelo_con_trafico_no_pisa_al_de_sin_trafico"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_modelo.py::test_el_modelo_con_trafico_no_pisa_al_de_sin_trafico"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 196.5
+    },
+    {
+      "id": "143",
+      "nombre": "la comparación acepta que el modelo sin tráfico también lleve la capa 192",
+      "capa": "modelo",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_modelo.py::test_la_pareja_del_trafico_es_el_mismo_modelo_salvo_la_capa_192"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_modelo.py::test_la_pareja_del_trafico_es_el_mismo_modelo_salvo_la_capa_192"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 181.3
+    },
+    {
+      "id": "144",
+      "nombre": "curar escribe sus métricas sin las cuentas de ninguna fuente",
+      "capa": "persistencia",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_persistencia.py::test_reprocesar_deja_sus_cuentas_en_un_fichero"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_persistencia.py::test_reprocesar_deja_sus_cuentas_en_un_fichero"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 198.6
+    },
+    {
+      "id": "145",
+      "nombre": "redactar deja vacío el hueco que no tiene cifra",
+      "fichero": "src/project/analysis/dashboard_ingesta/paradas.py",
+      "veredicto": "ausente"
+    },
+    {
+      "id": "146",
+      "nombre": "el cotejo da por buena cualquier cifra",
+      "fichero": "src/project/analysis/dashboard_ingesta/paradas.py",
+      "veredicto": "ausente"
+    },
+    {
+      "id": "147",
+      "nombre": "la prueba llega a la página sin las claves que necesita",
+      "fichero": "src/project/analysis/dashboard_ingesta/paradas.py",
+      "veredicto": "ausente"
+    },
+    {
+      "id": "151",
+      "nombre": "una anotación fuera del rango de la serie se acepta",
+      "fichero": "src/project/analysis/dashboard_ingesta/paradas.py",
+      "veredicto": "ausente"
+    },
+    {
+      "id": "148",
+      "nombre": "la alternancia cuenta capturas, no sondeos",
+      "fichero": "src/project/analysis/dashboard_ingesta/extraer.py",
+      "veredicto": "ausente"
+    },
+    {
+      "id": "149",
+      "nombre": "el gid se compara entre capturas seguidas y no entre sondeos distintos",
+      "fichero": "src/project/analysis/dashboard_ingesta/extraer.py",
+      "veredicto": "ausente"
+    },
+    {
+      "id": "150",
+      "nombre": "un día sin crudo desaparece de la serie en vez de valer 0",
+      "fichero": "src/project/analysis/dashboard_ingesta/extraer.py",
+      "veredicto": "ausente"
+    },
+    {
+      "id": "152",
+      "nombre": "el último día del crudo se dibuja aunque el colector siga escribiéndolo",
+      "fichero": "src/project/analysis/dashboard_ingesta/extraer.py",
+      "veredicto": "ausente"
+    },
+    {
+      "id": "153",
+      "nombre": "la repetición idéntica de un sondeo pasa por bloque a medias",
+      "fichero": "src/project/analysis/dashboard_ingesta/extraer.py",
+      "veredicto": "ausente"
+    },
+    {
+      "id": "154",
+      "nombre": "el porcentaje de sondeos posibles cuenta sondeos y pasa del cien por cien",
+      "fichero": "src/project/analysis/dashboard_ingesta/foto.py",
+      "veredicto": "ausente"
+    },
+    {
+      "id": "155",
+      "nombre": "sin las cuentas de curar el exportador revienta sin decir qué ejecutar",
+      "fichero": "src/project/analysis/dashboard_ingesta/foto.py",
+      "veredicto": "ausente"
+    },
+    {
+      "id": "156",
+      "nombre": "la foto se escribe aunque pase del límite de tamaño",
+      "fichero": "src/project/analysis/dashboard_ingesta/paradas.py",
+      "veredicto": "ausente"
+    },
+    {
+      "id": "157",
+      "nombre": "una prueba de pares con un solo registro llega a la página",
+      "fichero": "src/project/analysis/dashboard_ingesta/paradas.py",
+      "veredicto": "ausente"
+    },
+    {
+      "id": "158",
+      "nombre": "una serie con menos valores que días llega a la página",
+      "fichero": "src/project/analysis/dashboard_ingesta/paradas.py",
+      "veredicto": "ausente"
+    },
+    {
+      "id": "159",
+      "nombre": "la serie de tramos une con una recta los días sin datos",
+      "fichero": "src/project/analysis/dashboard_ingesta/foto.py",
+      "veredicto": "ausente"
+    },
+    {
+      "id": "160",
+      "nombre": "la serie de tramos llega hasta la prueba del ADR-024",
+      "fichero": "src/project/analysis/dashboard_ingesta/foto.py",
+      "veredicto": "ausente"
+    },
+    {
+      "id": "161",
+      "nombre": "sin crudo de la EMT el exportador cae con un IndexError que no dice qué traer",
+      "fichero": "src/project/analysis/dashboard_ingesta/extraer.py",
+      "veredicto": "ausente"
+    },
+    {
+      "id": "162",
+      "nombre": "las filas desplazadas cuentan la convención mayoritaria y no la minoritaria",
+      "fichero": "src/project/analysis/dashboard_ingesta/extraer.py",
+      "veredicto": "ausente"
+    },
+    {
+      "id": "163",
+      "nombre": "τ maximiza la sensibilidad y no F1: avisa a todos",
+      "capa": "modelo",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_modelo.py::test_el_umbral_de_decision_es_el_de_mejor_f1"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_modelo.py::test_el_umbral_de_decision_es_el_de_mejor_f1"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 198.3
+    },
+    {
+      "id": "164",
+      "nombre": "τ sale de los días de ajuste y no de la validación",
+      "capa": "modelo",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_modelo.py::test_el_umbral_de_decision_sale_de_la_validacion"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_modelo.py::test_el_umbral_de_decision_sale_de_la_validacion"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 203.0
+    },
+    {
+      "id": "165",
+      "nombre": "el clasificador ve la capa 192 si params.yaml la activa",
+      "capa": "modelo",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_modelo.py::test_el_clasificador_ve_las_variables_de_la_regresion_sin_la_192"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_modelo.py::test_el_clasificador_ve_las_variables_de_la_regresion_sin_la_192"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 204.5
+    },
+    {
+      "id": "166",
+      "nombre": "los listones avisan con 300 s justos",
+      "capa": "modelo",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_modelo.py::test_el_clasificador_se_compara_con_los_listones_en_los_estratos_del_adr_025"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_modelo.py::test_el_clasificador_se_compara_con_los_listones_en_los_estratos_del_adr_025"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 185.7
+    },
+    {
+      "id": "167",
+      "nombre": "el titular del clasificador incluye la banda de 8-15 min",
+      "capa": "modelo",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_modelo.py::test_el_clasificador_se_compara_con_los_listones_en_los_estratos_del_adr_025"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_modelo.py::test_el_clasificador_se_compara_con_los_listones_en_los_estratos_del_adr_025"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 196.3
+    },
+    {
+      "id": "168",
+      "nombre": "la comparación del clasificador cuenta filas que ya no llegan a tiempo",
+      "capa": "modelo",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_modelo.py::test_el_clasificador_se_compara_con_los_listones_en_los_estratos_del_adr_025"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_modelo.py::test_el_clasificador_se_compara_con_los_listones_en_los_estratos_del_adr_025"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 197.5
+    },
+    {
+      "id": "169",
+      "nombre": "el intervalo de F1 remuestrea filas y no viajes",
+      "capa": "modelo",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_modelo.py::test_la_diferencia_de_f1_remuestrea_viajes_y_no_filas"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_modelo.py::test_la_diferencia_de_f1_remuestrea_viajes_y_no_filas"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 203.3
+    },
+    {
+      "id": "170",
+      "nombre": "la comparación acepta un clasificador y una regresión de entrenamientos distintos",
+      "capa": "modelo",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_modelo.py::test_la_pareja_del_clasificador_es_la_regresion_del_mismo_entrenamiento"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_modelo.py::test_la_pareja_del_clasificador_es_la_regresion_del_mismo_entrenamiento"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 206.4
+    },
+    {
+      "id": "171",
+      "nombre": "el clasificador se guarda encima de la regresión",
+      "capa": "modelo",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_cada_horizonte_escribe_en_su_sitio_y_el_de_params_en_el_de_siempre",
+        "tests/test_modelo.py::test_el_clasificador_no_pisa_a_la_regresion"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_modelo.py::test_el_clasificador_no_pisa_a_la_regresion"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 196.3
+    },
+    {
+      "id": "172",
+      "nombre": "«ya tarde» incluye los 300 s justos",
+      "capa": "modelo",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_modelo.py::test_el_clasificador_se_compara_con_los_listones_en_los_estratos_del_adr_025"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_modelo.py::test_el_clasificador_se_compara_con_los_listones_en_los_estratos_del_adr_025"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 194.7
+    },
+    {
+      "id": "173",
+      "nombre": "el clasificador no avisa con P igual a τ",
+      "capa": "modelo",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_modelo.py::test_el_clasificador_se_compara_con_los_listones_en_los_estratos_del_adr_025"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_modelo.py::test_el_clasificador_se_compara_con_los_listones_en_los_estratos_del_adr_025"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 198.7
+    },
+    {
+      "id": "174",
+      "nombre": "sin positivos en la validación sale un τ arbitrario",
+      "capa": "modelo",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_modelo.py::test_sin_positivos_en_la_validacion_no_hay_umbral"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_modelo.py::test_sin_positivos_en_la_validacion_no_hay_umbral"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 197.0
+    },
+    {
+      "id": "175",
+      "nombre": "el servicio acepta variables de más",
+      "capa": "serving",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_servicio.py::test_el_vector_trae_exactamente_las_variables"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_servicio.py::test_el_vector_trae_exactamente_las_variables"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 193.0
+    },
+    {
+      "id": "176",
+      "nombre": "la API no avisa con P igual a τ",
+      "capa": "serving",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_servicio.py::test_p_igual_a_tau_llega_tarde"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_servicio.py::test_p_igual_a_tau_llega_tarde"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 199.5
+    },
+    {
+      "id": "177",
+      "nombre": "el vector llega a XGBoost con columnas object",
+      "capa": "serving",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_servicio.py::test_explicar_cierra_la_cuenta",
+        "tests/test_servicio.py::test_un_vector_con_nulos_y_una_linea_no_vista_predice"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_servicio.py::test_un_vector_con_nulos_y_una_linea_no_vista_predice"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 199.0
+    },
+    {
+      "id": "178",
+      "nombre": "un modelo que falta tumba el arranque de la API",
+      "capa": "serving",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_servicio.py::test_sin_ningun_modelo_la_api_arranca",
+        "tests/test_servicio.py::test_un_modelo_que_falta_no_tumba_el_arranque"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_servicio.py::test_un_modelo_que_falta_no_tumba_el_arranque"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 199.9
+    },
+    {
+      "id": "179",
+      "nombre": "la API predice sin el retraso de ahora",
+      "capa": "serving",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_servicio.py::test_sin_retraso_actual_no_hay_prediccion"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_servicio.py::test_sin_retraso_actual_no_hay_prediccion"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 195.0
+    },
+    {
+      "id": "180",
+      "nombre": "el servicio acepta un tipo equivocado",
+      "capa": "serving",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_servicio.py::test_el_vector_trae_exactamente_las_variables"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_servicio.py::test_el_vector_trae_exactamente_las_variables"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 199.0
+    },
+    {
+      "id": "181",
+      "nombre": "la API predice con un infinito",
+      "capa": "serving",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_servicio.py::test_un_infinito_no_se_predice"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_servicio.py::test_un_infinito_no_se_predice"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 199.2
+    },
+    {
+      "id": "182",
+      "nombre": "un día descartado por el criterio de día útil entra en la prueba",
+      "capa": "features",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_un_dia_excluido_no_entra_en_ninguna_tabla"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_features.py::test_un_dia_excluido_no_entra_en_ninguna_tabla"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 200.4
+    },
+    {
+      "id": "183",
+      "nombre": "un payload de error cuenta como sondeo en la completitud",
+      "capa": "fuentes",
+      "trampa": "018",
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_completitud.py::test_un_payload_de_error_no_cuenta_como_sondeo"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_completitud.py::test_un_payload_de_error_no_cuenta_como_sondeo"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": "tests/test_completitud.py::test_un_payload_de_error_no_cuenta_como_sondeo",
+      "guardia_ficha_cae": true,
+      "sondas": {},
+      "segundos": 192.1
+    },
+    {
+      "id": "184",
+      "nombre": "el latido del colector cuenta solo sondeos",
+      "fichero": "src/project/analysis/dashboard_ingesta/extraer.py",
+      "veredicto": "ausente"
+    },
+    {
+      "id": "185",
+      "nombre": "P10 nombra como caídos los días útiles de la prueba",
+      "fichero": "src/project/analysis/dashboard_ingesta/foto.py",
+      "veredicto": "ausente"
+    },
+    {
+      "id": "186",
+      "nombre": "la serie de Renfe en P5 cuenta solo sondeos",
+      "fichero": "src/project/analysis/dashboard_ingesta/foto.py",
+      "veredicto": "ausente"
+    },
+    {
+      "id": "187",
+      "nombre": "--status decide solo por el latido",
+      "capa": "persistencia",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_persistencia.py::test_gtfs_se_juzga_por_su_ultima_comprobacion",
+        "tests/test_persistencia.py::test_la_fuente_que_arranca_devolviendo_errores_sale_caida",
+        "tests/test_persistencia.py::test_renfe_callada_de_madrugada_no_es_una_caida",
+        "tests/test_persistencia.py::test_status_no_dice_vivo_con_el_latido_al_dia_y_una_fuente_callada"
+      ],
+      "n_caidos": 7,
+      "esperados": [
+        "tests/test_persistencia.py::test_status_no_dice_vivo_con_el_latido_al_dia_y_una_fuente_callada",
+        "tests/test_persistencia.py::test_renfe_callada_de_madrugada_no_es_una_caida",
+        "tests/test_persistencia.py::test_la_fuente_que_arranca_devolviendo_errores_sale_caida"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 207.3
+    },
+    {
+      "id": "188",
+      "nombre": "Renfe sin tregua de madrugada",
+      "capa": "persistencia",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_persistencia.py::test_el_silencio_legitimo_mas_largo_medido_no_es_una_caida",
+        "tests/test_persistencia.py::test_renfe_callada_de_madrugada_no_es_una_caida"
+      ],
+      "n_caidos": 3,
+      "esperados": [
+        "tests/test_persistencia.py::test_renfe_callada_de_madrugada_no_es_una_caida"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 205.7
+    },
+    {
+      "id": "189",
+      "nombre": "la tolerancia de madrugada de Renfe vale todo el día",
+      "capa": "persistencia",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_persistencia.py::test_renfe_callada_de_madrugada_no_es_una_caida"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_persistencia.py::test_renfe_callada_de_madrugada_no_es_una_caida"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 205.4
+    },
+    {
+      "id": "190",
+      "nombre": "una fuente caída tapa al colector parado",
+      "capa": "persistencia",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_persistencia.py::test_el_colector_parado_no_se_tapa_con_una_fuente_callada"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_persistencia.py::test_el_colector_parado_no_se_tapa_con_una_fuente_callada"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 204.0
+    },
+    {
+      "id": "191",
+      "nombre": "la fuente que no ha dado nada no sale en el latido",
+      "capa": "persistencia",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_persistencia.py::test_la_fuente_que_arranca_devolviendo_errores_sale_caida"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_persistencia.py::test_la_fuente_que_arranca_devolviendo_errores_sale_caida"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 204.6
+    },
+    {
+      "id": "192",
+      "nombre": "sin ningún sondeo bueno la fuente no cuenta como callada",
+      "capa": "persistencia",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_persistencia.py::test_la_fuente_que_arranca_devolviendo_errores_sale_caida"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_persistencia.py::test_la_fuente_que_arranca_devolviendo_errores_sale_caida"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 205.5
+    },
+    {
+      "id": "193",
+      "nombre": "la madrugada de Renfe se cuenta en UTC",
+      "capa": "persistencia",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_persistencia.py::test_renfe_callada_de_madrugada_no_es_una_caida"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_persistencia.py::test_renfe_callada_de_madrugada_no_es_una_caida"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 205.1
+    },
+    {
+      "id": "194",
+      "nombre": "la EMT tolera N periodos sin sondeo bueno",
+      "capa": "persistencia",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_persistencia.py::test_el_silencio_legitimo_mas_largo_medido_no_es_una_caida"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_persistencia.py::test_el_silencio_legitimo_mas_largo_medido_no_es_una_caida"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 204.4
+    },
+    {
+      "id": "195",
+      "nombre": "Renfe sin una clave en toda la flota tumba el sondeo",
+      "capa": "fuentes",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_ingest.py::test_renfe_tolera_trenes_de_valencia_sin_una_clave"
+      ],
+      "n_caidos": 13,
+      "esperados": [
+        "tests/test_ingest.py::test_renfe_tolera_trenes_de_valencia_sin_una_clave"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 212.0
+    },
+    {
+      "id": "196",
+      "nombre": "Renfe sin núcleo en toda la flota da 0 filas sin error",
+      "capa": "fuentes",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_ingest.py::test_renfe_sin_nucleo_en_toda_la_flota_falla"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_ingest.py::test_renfe_sin_nucleo_en_toda_la_flota_falla"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 201.4
+    },
+    {
+      "id": "197",
+      "nombre": "Renfe sin hora de llegada da TypeError",
+      "capa": "fuentes",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_ingest.py::test_renfe_tolera_trenes_de_valencia_sin_una_clave"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_ingest.py::test_renfe_tolera_trenes_de_valencia_sin_una_clave"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 201.8
+    },
+    {
+      "id": "198",
+      "nombre": "la explicación olvida que el modelo es de residuo",
+      "capa": "serving",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_servicio.py::test_explicar_cierra_la_cuenta"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_servicio.py::test_explicar_cierra_la_cuenta"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 205.6
+    },
+    {
+      "id": "199",
+      "nombre": "las contribuciones SHAP se pegan por posición y no por índice",
+      "capa": "modelo",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_explicar.py::test_las_contribuciones_suman_la_salida_del_modelo"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_explicar.py::test_las_contribuciones_suman_la_salida_del_modelo"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 204.1
+    },
+    {
+      "id": "200",
+      "nombre": "el resumen SHAP cuenta filas fuera de la población",
+      "capa": "modelo",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_explicar.py::test_el_resumen_solo_cuenta_la_poblacion"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_explicar.py::test_el_resumen_solo_cuenta_la_poblacion"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 204.2
+    },
+    {
+      "id": "201",
+      "nombre": "una variable se queda sin grupo en el resumen SHAP",
+      "capa": "modelo",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_explicar.py::test_el_resumen_solo_cuenta_la_poblacion",
+        "tests/test_explicar.py::test_toda_variable_cae_en_un_solo_grupo"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_explicar.py::test_toda_variable_cae_en_un_solo_grupo"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 204.7
+    },
+    {
+      "id": "202",
+      "nombre": "las figuras SHAP dejan de ser deterministas",
+      "capa": "modelo",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_explicar.py::test_las_figuras_son_deterministas"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_explicar.py::test_las_figuras_son_deterministas"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 202.9
+    },
+    {
+      "id": "203",
+      "nombre": "la estación que llega tarde se deduplica por el máximo",
+      "capa": "fuentes",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_ingest.py::test_la_estacion_que_llega_tarde_es_un_sondeo_nuevo"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_ingest.py::test_la_estacion_que_llega_tarde_es_un_sondeo_nuevo"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 204.2
+    },
+    {
+      "id": "204",
+      "nombre": "la capa 157 se convierte con desfase fijo",
+      "capa": "fuentes",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_ingest.py::test_meteo_de_aemet_en_hora_local_no_se_lee_como_utc",
+        "tests/test_ingest.py::test_meteo_servida_en_hora_local_da_los_mismos_ts_utc",
+        "tests/test_ingest.py::test_meteo_sin_las_municipales_sale_dudosa"
+      ],
+      "n_caidos": 3,
+      "esperados": [
+        "tests/test_ingest.py::test_meteo_servida_en_hora_local_da_los_mismos_ts_utc"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 205.1
+    },
+    {
+      "id": "205",
+      "nombre": "la capa 157 decide la convención por la mediana",
+      "capa": "fuentes",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_ingest.py::test_meteo_con_w02_parada_decide_la_municipal_mas_fresca"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_ingest.py::test_meteo_con_w02_parada_decide_la_municipal_mas_fresca"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 190.5
+    },
+    {
+      "id": "206",
+      "nombre": "la clave por estación salta también con el tráfico",
+      "capa": "fuentes",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_ingest.py::test_la_clave_del_trafico_sigue_siendo_el_instante_de_captura"
+      ],
+      "n_caidos": 2,
+      "esperados": [
+        "tests/test_ingest.py::test_la_clave_del_trafico_sigue_siendo_el_instante_de_captura"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 203.7
+    },
+    {
+      "id": "207",
+      "nombre": "la capa 157 decide la convención con todas las estaciones",
+      "capa": "fuentes",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_ingest.py::test_meteo_de_aemet_en_hora_local_no_se_lee_como_utc"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_ingest.py::test_meteo_de_aemet_en_hora_local_no_se_lee_como_utc"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 199.8
+    },
+    {
+      "id": "208",
+      "nombre": "el GTFS se juzga por su última versión nueva",
+      "capa": "persistencia",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_persistencia.py::test_el_silencio_legitimo_mas_largo_medido_no_es_una_caida",
+        "tests/test_persistencia.py::test_gtfs_se_juzga_por_su_ultima_comprobacion",
+        "tests/test_persistencia.py::test_la_columna_del_ultimo_ok_no_hace_pasar_el_arranque_por_un_ok",
+        "tests/test_persistencia.py::test_renfe_callada_de_madrugada_no_es_una_caida"
+      ],
+      "n_caidos": 13,
+      "esperados": [
+        "tests/test_persistencia.py::test_gtfs_se_juzga_por_su_ultima_comprobacion"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 198.6
+    },
+    {
+      "id": "209",
+      "nombre": "solo una versión nueva fecha la comprobación",
+      "capa": "persistencia",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_persistencia.py::test_una_comprobacion_sin_version_nueva_fecha_la_vida_del_gtfs"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_persistencia.py::test_una_comprobacion_sin_version_nueva_fecha_la_vida_del_gtfs"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 198.3
+    },
+    {
+      "id": "210",
+      "nombre": "un intento fallido cuenta como comprobación",
+      "capa": "persistencia",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_persistencia.py::test_una_comprobacion_que_falla_no_fecha_la_vida_del_gtfs"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_persistencia.py::test_una_comprobacion_que_falla_no_fecha_la_vida_del_gtfs"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 198.8
+    },
+    {
+      "id": "211",
+      "nombre": "la tolerancia del GTFS es un solo periodo",
+      "capa": "persistencia",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_persistencia.py::test_gtfs_se_juzga_por_su_ultima_comprobacion"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_persistencia.py::test_gtfs_se_juzga_por_su_ultima_comprobacion"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 198.0
+    },
+    {
+      "id": "212",
+      "nombre": "la columna enseña el arranque como un ok",
+      "capa": "persistencia",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_persistencia.py::test_la_columna_del_ultimo_ok_no_hace_pasar_el_arranque_por_un_ok"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_persistencia.py::test_la_columna_del_ultimo_ok_no_hace_pasar_el_arranque_por_un_ok"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 198.0
+    },
+    {
+      "id": "213",
+      "nombre": "recién arrancado y sin comprobar sale caído",
+      "capa": "persistencia",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_persistencia.py::test_gtfs_se_juzga_por_su_ultima_comprobacion"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_persistencia.py::test_gtfs_se_juzga_por_su_ultima_comprobacion"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 195.7
+    },
+    {
+      "id": "214",
+      "nombre": "la lectura del crudo no tolera la cola a medias",
+      "capa": "persistencia",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_persistencia.py::test_elegir_capturas_tolera_la_cola_a_medias"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_persistencia.py::test_elegir_capturas_tolera_la_cola_a_medias"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 199.5
+    },
+    {
+      "id": "215",
+      "nombre": "un ok posterior no borra el último error",
+      "capa": "persistencia",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_persistencia.py::test_un_ok_despues_del_error_lo_borra"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_persistencia.py::test_un_ok_despues_del_error_lo_borra"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 198.6
+    },
+    {
+      "id": "216",
+      "nombre": "paradas_del_viaje devuelve el horario del primer viaje del patrón",
+      "capa": "etiquetado",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_etiquetado.py::test_paradas_del_viaje_coinciden_con_los_pasos_observados"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_etiquetado.py::test_paradas_del_viaje_coinciden_con_los_pasos_observados"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 196.3
+    },
+    {
+      "id": "217",
+      "nombre": "construir filtra siempre las filas sin objetivo",
+      "capa": "pipeline",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_features.py::test_la_fila_en_vivo_ve_lo_mismo_que_la_del_entrenamiento",
+        "tests/test_features.py::test_sin_objetivo_la_fila_solo_se_queda_si_se_pide",
+        "tests/test_vivo.py::test_el_vector_son_las_columnas_del_modelo_en_tipos_nativos",
+        "tests/test_vivo.py::test_la_fila_del_ciclo_no_ve_el_paso_que_no_se_sabe",
+        "tests/test_vivo.py::test_lo_congelado_se_verifica_cuando_llega_el_paso_sabido",
+        "tests/test_vivo.py::test_no_congela_hacia_la_ultima_parada_del_viaje"
+      ],
+      "n_caidos": 6,
+      "esperados": [
+        "tests/test_features.py::test_sin_objetivo_la_fila_solo_se_queda_si_se_pide"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 199.3
+    },
+    {
+      "id": "218",
+      "nombre": "separar da por sabido todo paso con t_disp_utc, sin compararlo con ahora",
+      "capa": "serving",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_vivo.py::test_la_fila_del_ciclo_no_ve_el_paso_que_no_se_sabe",
+        "tests/test_vivo.py::test_lo_congelado_se_verifica_cuando_llega_el_paso_sabido",
+        "tests/test_vivo.py::test_un_paso_que_aun_no_se_sabe_queda_pendiente",
+        "tests/test_vivo.py::test_un_viaje_sin_pasos_sabidos_no_entra"
+      ],
+      "n_caidos": 4,
+      "esperados": [
+        "tests/test_vivo.py::test_un_paso_que_aun_no_se_sabe_queda_pendiente"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 201.8
+    },
+    {
+      "id": "219",
+      "nombre": "h cuenta los pasos observados en vez de las posiciones del horario",
+      "capa": "serving",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_vivo.py::test_el_horizonte_se_cuenta_en_el_horario"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_vivo.py::test_el_horizonte_se_cuenta_en_el_horario"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 204.1
+    },
+    {
+      "id": "220",
+      "nombre": "congelar sustituye la predicción anterior en vez de conservar la primera",
+      "capa": "serving",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_vivo.py::test_la_primera_prediccion_queda_congelada"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_vivo.py::test_la_primera_prediccion_queda_congelada"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 203.9
+    },
+    {
+      "id": "221",
+      "nombre": "ficheros_del_dia lee solo la primera fecha UTC del día de servicio",
+      "capa": "serving",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_vivo.py::test_de_madrugada_se_leen_dos_fechas"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_vivo.py::test_de_madrugada_se_leen_dos_fechas"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 204.5
+    },
+    {
+      "id": "222",
+      "nombre": "la fila fantasma lleva el reloj de las líneas recortadas, no el de todas",
+      "capa": "serving",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_vivo.py::test_el_recorte_conserva_el_reloj_y_los_sondeos_de_todas_las_lineas"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_vivo.py::test_el_recorte_conserva_el_reloj_y_los_sondeos_de_todas_las_lineas"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 201.0
+    },
+    {
+      "id": "223",
+      "nombre": "el candidato no exige que por horario aún no haya llegado a la parada",
+      "capa": "serving",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_vivo.py::test_el_bus_que_por_horario_ya_debia_haber_llegado_no_va_en_camino"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_vivo.py::test_el_bus_que_por_horario_ya_debia_haber_llegado_no_va_en_camino"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 203.3
+    },
+    {
+      "id": "224",
+      "nombre": "el historial del ciclo trae los días desde el de hoy en vez de los anteriores",
+      "capa": "serving",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_vivo.py::test_el_historial_solo_trae_lo_que_ya_se_sabia"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_vivo.py::test_el_historial_solo_trae_lo_que_ya_se_sabia"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 204.5
+    },
+    {
+      "id": "225",
+      "nombre": "el ciclo conserva los payloads del crudo que llegaron después de ahora",
+      "capa": "serving",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_vivo.py::test_el_crudo_posterior_a_ahora_no_entra_en_el_ciclo"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_vivo.py::test_el_crudo_posterior_a_ahora_no_entra_en_el_ciclo"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 200.7
+    },
+    {
+      "id": "226",
+      "nombre": "el historial del ciclo conserva pasos que aún no se sabían en ahora",
+      "capa": "serving",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_vivo.py::test_el_historial_solo_trae_lo_que_ya_se_sabia"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_vivo.py::test_el_historial_solo_trae_lo_que_ya_se_sabia"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 201.8
+    },
+    {
+      "id": "227",
+      "nombre": "el marcador califica un paso sabido sin retraso",
+      "capa": "serving",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_vivo.py::test_un_paso_sabido_sin_retraso_no_verifica"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_vivo.py::test_un_paso_sabido_sin_retraso_no_verifica"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 203.2
+    },
+    {
+      "id": "228",
+      "nombre": "el ciclo da por sabido el paso cuyo k1 es la última posición del viaje",
+      "capa": "serving",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_vivo.py::test_un_paso_sabido_en_el_prefijo_lo_es_igual_con_el_dia_completo"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_vivo.py::test_un_paso_sabido_en_el_prefijo_lo_es_igual_con_el_dia_completo"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 187.7
+    },
+    {
+      "id": "229",
+      "nombre": "la columna «Regla simple» enseña la regla de ahora y no la congelada",
+      "capa": "serving",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_ui.py::test_la_regla_es_la_de_la_congelada_que_puntua_el_marcador"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_ui.py::test_la_regla_es_la_de_la_congelada_que_puntua_el_marcador"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 199.6
+    },
+    {
+      "id": "230",
+      "nombre": "la regla simple de una fila sin retraso sale como a tiempo",
+      "capa": "serving",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_vivo.py::test_un_ultimo_paso_sin_retraso_sale_sin_modelo_y_no_tumba_la_parada"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_vivo.py::test_un_ultimo_paso_sin_retraso_sale_sin_modelo_y_no_tumba_la_parada"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 193.8
+    },
+    {
+      "id": "231",
+      "nombre": "la lista de paradas espera al cerrojo del ciclo",
+      "capa": "serving",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_vivo.py::test_las_paradas_no_esperan_al_ciclo_en_curso"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_vivo.py::test_las_paradas_no_esperan_al_ciclo_en_curso"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 208.2
+    },
+    {
+      "id": "232",
+      "nombre": "el crudo con un miembro gzip corrupto a mitad de fichero tumba el ciclo",
+      "capa": "serving",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_persistencia.py::test_elegir_capturas_salta_un_miembro_corrupto_a_mitad_de_fichero",
+        "tests/test_persistencia.py::test_read_raw_salta_la_basura_no_nula_a_mitad_y_la_cuenta_como_cortado",
+        "tests/test_persistencia.py::test_read_raw_salta_un_miembro_cortado_a_mitad_de_fichero"
+      ],
+      "n_caidos": 3,
+      "esperados": [
+        "tests/test_persistencia.py::test_elegir_capturas_salta_un_miembro_corrupto_a_mitad_de_fichero"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 202.5
+    },
+    {
+      "id": "233",
+      "nombre": "la fila fantasma va en (0, 0) y desplaza la latitud media del frame",
+      "capa": "serving",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_vivo.py::test_la_fila_fantasma_no_desplaza_la_posicion_media_del_frame"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_vivo.py::test_la_fila_fantasma_no_desplaza_la_posicion_media_del_frame"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 199.3
+    },
+    {
+      "id": "234",
+      "nombre": "un timeout de la API se pinta como API no disponible",
+      "capa": "serving",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_ui.py::test_un_timeout_dice_que_la_api_esta_ocupada"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_ui.py::test_un_timeout_dice_que_la_api_esta_ocupada"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 195.7
+    },
+    {
+      "id": "235",
+      "nombre": "la edad del dato se mide contra el ahora del ciclo y no contra el reloj",
+      "capa": "serving",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_ui.py::test_la_edad_del_dato_se_mide_contra_el_reloj_no_contra_el_ciclo"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_ui.py::test_la_edad_del_dato_se_mide_contra_el_reloj_no_contra_el_ciclo"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 200.8
+    },
+    {
+      "id": "236",
+      "nombre": "la hora del último sondeo bueno sale en UTC y no en local",
+      "capa": "serving",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_ui.py::test_el_error_enseña_la_hora_local_del_ultimo_sondeo_bueno"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_ui.py::test_el_error_enseña_la_hora_local_del_ultimo_sondeo_bueno"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 199.0
+    },
+    {
+      "id": "237",
+      "nombre": "la edad de la caché cuenta desde el final del ciclo y no desde el principio",
+      "capa": "serving",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_vivo.py::test_la_cache_cuenta_desde_que_empieza_el_ciclo"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_vivo.py::test_la_cache_cuenta_desde_que_empieza_el_ciclo"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 172.3
+    },
+    {
+      "id": "238",
+      "nombre": "un parser que falla espacia el sondeo como una fuente caída",
+      "capa": "persistencia",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_persistencia.py::test_un_parser_que_falla_no_espacia_el_crudo"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_persistencia.py::test_un_parser_que_falla_no_espacia_el_crudo"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 187.9
+    },
+    {
+      "id": "239",
+      "nombre": "sin retroceso ante una fuente caída",
+      "capa": "persistencia",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_persistencia.py::test_un_parser_que_falla_no_espacia_el_crudo"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_persistencia.py::test_un_parser_que_falla_no_espacia_el_crudo"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 191.5
+    },
+    {
+      "id": "240",
+      "nombre": "el medidor del marcador verifica sin mirar la visita a la parada",
+      "fichero": "src/project/analysis/medir_marcador_vivo.py",
+      "veredicto": "ausente"
+    },
+    {
+      "id": "241",
+      "nombre": "una respuesta que no es JSON lanza en vez de pintar el error",
+      "capa": "serving",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_ui.py::test_una_respuesta_que_no_es_json_es_un_error_y_no_una_excepcion"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_ui.py::test_una_respuesta_que_no_es_json_es_un_error_y_no_una_excepcion"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 197.5
+    },
+    {
+      "id": "242",
+      "nombre": "read_raw vuelve a gzip.open sobre el fichero entero",
+      "capa": "persistencia",
+      "trampa": "023",
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_persistencia.py::test_elegir_capturas_salta_un_miembro_corrupto_a_mitad_de_fichero",
+        "tests/test_persistencia.py::test_read_raw_cuenta_el_miembro_sustituido_por_ceros",
+        "tests/test_persistencia.py::test_read_raw_salta_la_basura_no_nula_a_mitad_y_la_cuenta_como_cortado",
+        "tests/test_persistencia.py::test_read_raw_salta_un_miembro_cortado_a_mitad_de_fichero"
+      ],
+      "n_caidos": 4,
+      "esperados": [
+        "tests/test_persistencia.py::test_read_raw_salta_un_miembro_cortado_a_mitad_de_fichero"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": "tests/test_persistencia.py::test_read_raw_salta_un_miembro_cortado_a_mitad_de_fichero",
+      "guardia_ficha_cae": true,
+      "sondas": {},
+      "segundos": 194.5
+    },
+    {
+      "id": "243",
+      "nombre": "una ruta relativa del .env vuelve a resolverse contra el cwd",
+      "capa": "pipeline",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_config.py::test_las_rutas_relativas_se_resuelven_contra_la_raiz_y_no_contra_el_cwd"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_config.py::test_las_rutas_relativas_se_resuelven_contra_la_raiz_y_no_contra_el_cwd"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 179.4
+    },
+    {
+      "id": "244",
+      "nombre": "la demo vuelve a congelar la predicción hacia la última parada del viaje",
+      "capa": "serving",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_vivo.py::test_no_congela_hacia_la_ultima_parada_del_viaje"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_vivo.py::test_no_congela_hacia_la_ultima_parada_del_viaje"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 190.7
+    },
+    {
+      "id": "245",
+      "nombre": "la UI enseña «⏳» hacia la parada final aunque no se vaya a verificar",
+      "capa": "serving",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_ui.py::test_hacia_el_final_del_viaje_no_se_espera_verificacion"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_ui.py::test_hacia_el_final_del_viaje_no_se_espera_verificacion"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 197.3
+    },
+    {
+      "id": "246",
+      "nombre": "no_borrados da siempre vacío: main podría llevar ediciones sin que nadie lo vea",
+      "capa": "pipeline",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_publicar_main.py::test_no_borrados"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_publicar_main.py::test_no_borrados"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 183.6
+    },
+    {
+      "id": "247",
+      "nombre": "`**` casa con exactamente un segmento, no con cero o más",
+      "capa": "pipeline",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_publicar_main.py::test_incluido"
+      ],
+      "n_caidos": 3,
+      "esperados": [
+        "tests/test_publicar_main.py::test_incluido"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 190.3
+    },
+    {
+      "id": "248",
+      "nombre": "la huella ignora el blob: un cambio de contenido no la mueve",
+      "capa": "pipeline",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_publicar_main.py::test_huella"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_publicar_main.py::test_huella"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 131.2
+    },
+    {
+      "id": "249",
+      "nombre": "enlaces_rotos no comprueba los ficheros existentes",
+      "capa": "pipeline",
+      "trampa": null,
+      "veredicto": "detectado",
+      "caidos": [
+        "tests/test_publicar_main.py::test_enlaces_rotos"
+      ],
+      "n_caidos": 1,
+      "esperados": [
+        "tests/test_publicar_main.py::test_enlaces_rotos"
+      ],
+      "esperado_cae": true,
+      "guardia_ficha": null,
+      "guardia_ficha_cae": null,
+      "sondas": {},
+      "segundos": 140.7
+    }
+  ]
+}
