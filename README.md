@@ -70,7 +70,8 @@ calidad medida sobre captura real en
 | Fuente | Contenido | Papel |
 |---|---|---|
 | EMT · `Seguimiento_EMT/384` | posición GPS de la flota, refresco ~29 s | fuente principal |
-| Tráfico · capas `192` y `188` | estado de congestión (410 tramos) e intensidad | variables explicativas |
+| Tráfico · capa `192` | estado de congestión (410 tramos) | variables explicativas |
+| Tráfico · capa `188` | intensidad | capturada; el modelo no la usa |
 | Renfe Cercanías · núcleo 40 | posición y retraso ya calculado | validación cruzada |
 | Valenbisi · `228`, clima · `157` | disponibilidad, estaciones meteorológicas | contexto |
 | GTFS estático de la EMT | rutas, paradas, horarios teóricos | referencia de horario |
@@ -115,8 +116,65 @@ con su guardia en [`.claude/trampas/`](.claude/trampas/README.md):
 El registro completo son 23 fichas (índice en
 [`.claude/trampas/README.md`](.claude/trampas/README.md)). Lo medido, descartado o
 aceptado durante el desarrollo, con la cifra y el comando que la reproduce, está
-en la [bitácora](docs/bitacora/README.md) (69 entradas): es la mejor puerta de
+en la [bitácora](docs/bitacora/README.md) (70 entradas): es la mejor puerta de
 entrada para seguir el razonamiento.
+
+### El recorrido de los datos
+
+De la captura al servicio, con el código de cada etapa (rutas relativas a
+[`src/project/`](src/project)) y las trampas que resuelve. Las cajas discontinuas quedan fuera del
+pipeline de DVC; los cilindros son datos. Las 23 trampas están repartidas entre las
+etapas donde se arreglan.
+
+```mermaid
+flowchart TD
+    fuentes[/"Fuentes en vivo<br/>buses EMT · tráfico municipal · Valenbisi · Renfe · meteorología"/]
+
+    captura["<b>1 · Captura</b><br/>ingest/collect.py · ingest/sources.py<br/>guarda el crudo antes de interpretarlo<br/><i>3 trampas</i>"]:::fuera
+    crudo[("crudo")]:::dato
+    gtfs[("GTFS<br/>horario y trazados")]:::dato
+    meteo[("meteorología<br/>solo en el crudo, aún no es variable")]:::dato
+
+    subgraph dvc["Pipeline reproducible (DVC)"]
+        curado["<b>2 · Curado</b><br/>ingest/reprocesar.py · ingest/sources.py<br/>interpreta y deduplica cada sondeo<br/><i>8 trampas</i>"]
+        buses[("posiciones de bus<br/>sin identidad")]:::dato
+        trafico[("estado del tráfico")]:::dato
+        etiquetado["<b>3 · Identidad y etiquetado</b><br/>prepare.py · tracking.py<br/>gtfs.py · mapmatching.py · etiquetado.py<br/>reconstruye cada bus, lo sitúa en su ruta<br/>y mide el retraso en cada parada<br/><i>10 trampas</i>"]
+        pasos[("paso por parada<br/>con su retraso")]:::dato
+        disponibilidad["<b>4 · Disponibilidad y cobertura</b><br/>features.py · trafico.py<br/>cuándo se supo cada paso<br/>y qué sensores cubren cada ruta<br/><i>1 trampa</i>"]
+        variables["<b>5 · Variables</b><br/>features.py · trafico.py<br/>solo lo que ya se sabía<br/>partición temporal por días"]
+        tablas[("entrenamiento · prueba")]:::dato
+        modelos["<b>6 · Entrenamiento y evaluación</b><br/>train.py · predict.py · evaluate.py · explicar.py<br/>XGBoost sin tráfico, con tráfico y más de 5 min<br/>frente a los baselines, IC 95 % por viajes y por días<br/>explicación SHAP"]
+    end
+
+    servicio["<b>7 · Servicio</b><br/>services/ · api/ · ui/app.py<br/>API REST: retraso y más de 5 min<br/>interfaz web sobre la API<br/>demo en vivo por parada, que no es un resultado<br/><i>1 trampa</i>"]:::fuera
+
+    fuentes --> captura
+    captura --> crudo --> curado
+    captura -.->|revisado a mano| gtfs
+    captura -.-> meteo
+    crudo -.->|el de hoy, cada 40 s| servicio
+    curado --> buses --> etiquetado
+    curado --> trafico
+    gtfs --> etiquetado
+    etiquetado --> pasos --> disponibilidad
+    buses -->|hora de llegada| disponibilidad
+    gtfs --> disponibilidad
+    captura -.->|geometría de los tramos| disponibilidad
+    pasos --> variables
+    disponibilidad --> variables
+    trafico --> variables
+    variables --> tablas --> modelos
+    gtfs -->|frecuencia de paso| modelos
+    modelos -- modelos --> servicio
+    gtfs -.->|copia propia de la demo| servicio
+
+    classDef dato fill:#fff8e1,stroke:#b8860b,color:#5a4500
+    classDef fuera stroke-dasharray:5 4
+```
+
+Renfe, Valenbisi y la capa 188 se capturan y se curan, pero ninguna variable del
+modelo sale de ellas.
 
 ---
 

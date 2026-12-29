@@ -85,7 +85,7 @@
 <main>
 
 <h1>Flujo de datos del TFM</h1>
-<p class="sub">Desde las APIs del Ajuntament hasta el endpoint de predicción: qué entra y qué sale de cada etapa, qué función lo hace y qué lo protege. Sacado del código el 28/10/2026 (commit <code>9fb9b5f</code>) y actualizado el 15/11/2026 sobre <code>02df6ae</code>: capa 157 y demo en vivo.</p>
+<p class="sub">Desde las APIs del Ajuntament hasta el endpoint de predicción: qué entra y qué sale de cada etapa, qué función lo hace y qué lo protege. Sacado del código el 28/10/2026 (commit <code>9fb9b5f</code>) y actualizado el 29/12/2026 sobre <code>ae4c211</code>.</p>
 
 <div class="leer">
   <p><span class="chip trampa">trampa</span> un bug que no da la cara: no lanza excepción y deja un resultado plausible pero falso. Ficha en <code>.claude/trampas/</code>. A su lado, en <span class="t">azul</span>, el test que la vigila.</p>
@@ -107,7 +107,7 @@ flowchart TD
     meteo[("meteorología&lt;br/&gt;solo en el crudo, aún no es variable")]:::dato
 
     subgraph dvc["Pipeline reproducible (DVC)"]
-        curado["&lt;b&gt;2 · Curado&lt;/b&gt;&lt;br/&gt;interpreta y deduplica cada sondeo&lt;br/&gt;&lt;i&gt;7 trampas&lt;/i&gt;"]
+        curado["&lt;b&gt;2 · Curado&lt;/b&gt;&lt;br/&gt;interpreta y deduplica cada sondeo&lt;br/&gt;&lt;i&gt;8 trampas&lt;/i&gt;"]
         buses[("posiciones de bus&lt;br/&gt;sin identidad")]:::dato
         trafico[("estado del tráfico")]:::dato
         etiquetado["&lt;b&gt;3 · Identidad y etiquetado&lt;/b&gt;&lt;br/&gt;reconstruye cada bus, lo sitúa en su ruta&lt;br/&gt;y mide el retraso en cada parada&lt;br/&gt;&lt;i&gt;10 trampas&lt;/i&gt;"]
@@ -115,10 +115,10 @@ flowchart TD
         disponibilidad["&lt;b&gt;4 · Disponibilidad y cobertura&lt;/b&gt;&lt;br/&gt;cuándo se supo cada paso&lt;br/&gt;y qué sensores cubren cada ruta&lt;br/&gt;&lt;i&gt;1 trampa&lt;/i&gt;"]
         variables["&lt;b&gt;5 · Variables&lt;/b&gt;&lt;br/&gt;solo lo que ya se sabía&lt;br/&gt;partición temporal por días"]
         tablas[("entrenamiento · prueba")]:::dato
-        modelos["&lt;b&gt;6 · Entrenamiento y evaluación&lt;/b&gt;&lt;br/&gt;XGBoost frente a los baselines&lt;br/&gt;IC 95 % por viajes y por días"]
+        modelos["&lt;b&gt;6 · Entrenamiento y evaluación&lt;/b&gt;&lt;br/&gt;XGBoost sin tráfico, con tráfico y más de 5 min&lt;br/&gt;frente a los baselines, IC 95 % por viajes y por días&lt;br/&gt;explicación SHAP"]
     end
 
-    servicio["&lt;b&gt;7 · Servicio&lt;/b&gt;&lt;br/&gt;API REST: retraso y más de 5 min&lt;br/&gt;demo en vivo por parada, que no es un resultado&lt;br/&gt;&lt;i&gt;1 trampa&lt;/i&gt;"]:::fuera
+    servicio["&lt;b&gt;7 · Servicio&lt;/b&gt;&lt;br/&gt;API REST: retraso y más de 5 min&lt;br/&gt;interfaz web sobre la API&lt;br/&gt;demo en vivo por parada, que no es un resultado&lt;br/&gt;&lt;i&gt;1 trampa&lt;/i&gt;"]:::fuera
 
     fuentes --&gt; captura
     captura --&gt; crudo --&gt; curado
@@ -129,11 +129,16 @@ flowchart TD
     curado --&gt; trafico
     gtfs --&gt; etiquetado
     etiquetado --&gt; pasos --&gt; disponibilidad
+    buses --&gt;|hora de llegada| disponibilidad
     gtfs --&gt; disponibilidad
+    captura -.-&gt;|geometría de los tramos| disponibilidad
+    pasos --&gt; variables
     disponibilidad --&gt; variables
     trafico --&gt; variables
     variables --&gt; tablas --&gt; modelos
+    gtfs --&gt;|frecuencia de paso| modelos
     modelos -- modelos --&gt; servicio
+    gtfs -.-&gt;|copia propia de la demo| servicio
 
     classDef dato fill:#fff8e1,stroke:#b8860b,color:#5a4500
     classDef fuera stroke-dasharray:5 4
@@ -152,7 +157,7 @@ flowchart TD
 </figure>
 <nav class="tira" hidden>
   <a href="#captura"><b>1 · Captura</b><span>3 trampas · fuera de DVC</span></a>
-  <a href="#curar"><b>2 · Curar</b><span>7 trampas</span></a>
+  <a href="#curar"><b>2 · Curar</b><span>8 trampas</span></a>
   <a href="#prepare"><b>3 · Prepare</b><span>10 trampas</span></a>
   <a href="#disponibilidad"><b>4 · Disponibilidad</b><span>1 trampa</span></a>
   <a href="#features"><b>5 · Features</b><span>reglas</span></a>
@@ -229,6 +234,7 @@ flowchart TD
     <div class="tr"><div class="id">005</div><div>34 filas de la capa 192 llegan sin tramo, sin geometría y sin estado: no son tramos. <span class="t">test_filas_hueco_de_trafico_se_descartan</span></div></div>
     <div class="tr"><div class="id">011</div><div>La primera captura de un sondeo puede ser el bloque a medio reinsertar; quedarse la primera tira 109.063 posiciones. <span class="t">test_reprocesar_completa_el_sondeo_que_llego_a_medias</span></div></div>
     <div class="tr"><div class="id">018</div><div>Un <code>{"error": …}</code> no es un sondeo: contar líneas dio por completo un día con 3 h 45 min sin posiciones. Se mide en <code>analysis/medir_completitud.instantes</code> y decide <code>features.excluir_dias</code>. <span class="t">test_un_payload_de_error_no_cuenta_como_sondeo</span></div></div>
+    <div class="tr"><div class="id">023</div><div>Un corte de luz deja un miembro gzip cortado a mitad de fichero: leído de un tirón, se pierde el resto del día. Se lee miembro a miembro y se cuenta en <code>metrics/curar.json</code>. <span class="t">test_read_raw_salta_un_miembro_cortado_a_mitad_de_fichero</span></div></div>
   </div></div>
   <div class="r"><div class="k">reglas</div><div>
     <div class="rg"><span class="chip regla">el curated del pipeline es este; el del colector es vista previa</span> <span class="t">test_reprocesar_reconstruye_lo_mismo_que_el_colector</span></div>
@@ -420,7 +426,7 @@ ui/app                                habla con la API por HTTP (requests); REFR
 
 <h2 class="aparte">Guardias que cubren todo el flujo</h2>
 <div class="trans">
-  <div class="r"><div class="k">mutantes</div><div><code>auditoria/mutar.py</code> rompe a propósito cada invariante y exige que algún test caiga (ADR-011). Un test en verde no demuestra que guarde nada; un mutante en rojo, sí. <code>uv run python auditoria/mutar.py</code> (~40 min).</div></div>
+  <div class="r"><div class="k">mutantes</div><div><code>auditoria/mutar.py</code> rompe a propósito cada invariante y exige que algún test caiga (ADR-011). Un test en verde no demuestra que guarde nada; un mutante en rojo, sí. <code>uv run python auditoria/mutar.py</code> (~8 h).</div></div>
   <div class="r"><div class="k">DVC</div><div>Cada stage declara sus <code>deps</code>, <code>params</code> y <code>outs</code> en <code>dvc.yaml</code>: si cambia un fichero o un parámetro, <code>uv run dvc repro</code> rehace esa etapa y las de debajo, y nada más.</div></div>
   <div class="r"><div class="k">fronteras</div><div>La dirección de dependencias de <code>CLAUDE.md</code>: ingest no mira aguas abajo, ui solo habla HTTP, services es lo único que carga modelos. Se audita con <code>/check-fronteras</code>.</div></div>
   <div class="r"><div class="k">trampas</div><div><code>uv run pytest .claude/tests</code> comprueba que cada trampa cerrada cita un test que existe.</div></div>
