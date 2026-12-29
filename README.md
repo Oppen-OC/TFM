@@ -172,7 +172,7 @@ flowchart TD
     variables --> tablas --> modelos
     gtfs -->|frecuencia de paso| modelos
     modelos -- modelos --> servicio
-    gtfs -.->|copia propia de la demo| servicio
+    gtfs -.-> servicio
 
     classDef dato fill:#fff8e1,stroke:#b8860b,color:#5a4500
     classDef fuera stroke-dasharray:5 4
@@ -185,26 +185,22 @@ modelo sale de ellas.
 
 ## 4. Cómo se fabrica la etiqueta
 
-Es el núcleo del trabajo. La EMT no publica identificador de vehículo ni
-`trip_id`; el ETL reconstruye:
+La etiqueta es el retraso real de cada autobús en cada parada, lo que el modelo aprende a
+predecir. La EMT no publica ni qué autobús es cada uno ni qué viaje está haciendo, así que
+hay que deducirlo:
 
-1. **Identidad** ([`tracking.py`](src/project/tracking.py)): empareja posiciones
-   entre sondeos con un coste con predicción y una puerta física de velocidad.
-2. **Viajes y paso por parada** ([`etiquetado.py`](src/project/etiquetado.py)):
-   proyecta cada posición sobre la geometría del trazado
-   ([`mapmatching.py`](src/project/mapmatching.py)) e interpola el instante de
-   paso por cada parada. La abscisa se proyecta: el `shape_dist_traveled` del feed
-   no es distancia sino el horario reescalado (trampa 010).
-3. **Viaje programado y retraso:** se elige la versión del GTFS por fecha de
-   servicio ([`gtfs.py`](src/project/gtfs.py), [docs/09_gtfs_emt.md](docs/09_gtfs_emt.md))
-   y el retraso es el paso observado menos el programado.
-4. **El «ahora» de una fila** es cuándo se supo su retraso (`t_disp`, unos 81 s
-   después del paso, mediana), no cuándo ocurrió. Ninguna variable cuenta lo que
-   aún no había llegado (trampa 017, ADR-022).
+1. **Seguir a cada autobús.** Se unen las posiciones que pueden ser del mismo vehículo,
+   según la distancia y la velocidad posible.
+2. **Calcular cuándo pasa por cada parada.** Se sitúan las posiciones sobre la ruta y se
+   estima la hora de paso entre una posición y la siguiente.
+3. **Encontrar su viaje en el horario.** El retraso es la hora de paso menos la prevista.
+   Si hay dos viajes posibles demasiado parecidos, se descarta.
+4. **Anotar cuándo se supo.** El retraso se conoce unos 81 segundos después del paso. El
+   modelo solo usa lo que ya se sabía en ese momento, para no hacer trampa con el futuro.
 
-Cada etapa se valida contra una flota simulada con verdad conocida
-([`tests/conftest.py`](tests/conftest.py)): sin verdad conocida no se distingue
-«60 trayectorias» de «60 trayectorias correctas».
+De los recorridos con longitud suficiente y horario válido, el 88 % se relaciona con un
+viaje. Como no hay datos reales con los que comprobarlo, el método se valida con una flota
+simulada de la que sí se conoce la respuesta.
 
 ---
 
