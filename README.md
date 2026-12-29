@@ -14,22 +14,20 @@ leído en su fuente (`metrics/*.json` o una entrada de la
 
 ## 1. Qué es
 
-**Pregunta de investigación:** ¿cuánto del retraso de un autobús urbano se explica
-por la congestión medida aguas abajo de su ruta, y con cuánta antelación puede
-anticiparse?
+**Pregunta de investigación:** ¿cuánto del retraso de un autobús urbano se explica por la
+congestión que tiene por delante, y con cuánta antelación puede anticiparse?
 
-La EMT publica la posición GPS de su flota y el Ajuntament el estado de congestión
-de 410 tramos viarios. Combinar GPS de autobuses y tráfico tiene antecedentes en otras
-ciudades; no hemos encontrado ningún trabajo que lo haga en València para predecir el
-retraso ([bitácora 071](docs/bitacora/071-cruzar-gps-de-autobuses-y-trafico-no-es-nuevo-en-valencia-no-se-ha-encontrado.md)).
-Ninguna de las dos fuentes guarda histórico: lo que no se captura se pierde. Por eso el
-trabajo empieza capturando (desde el 15/08/2026) y sigue con un pipeline reproducible
-(DVC + MLflow), un modelo XGBoost servido por FastAPI y una UI NiceGUI.
+La EMT publica la posición GPS de sus autobuses y el Ajuntament, el estado del tráfico en
+410 tramos de calle. Ninguno guarda el pasado, así que el trabajo empieza grabando ambas
+fuentes, desde el 15/08/2026. Con esos datos se calcula el retraso en cada parada, se
+entrena un modelo (XGBoost) que predice cuántos segundos tarde llegará el autobús y se
+sirve con una API y una web.
 
-**Objetivo:** segundos de retraso en la siguiente parada (regresión), con una
-variante binaria `retraso > 5 min` para la API. Alcance, riesgos y plan B en
-[docs/00_tema_y_alcance.md](docs/00_tema_y_alcance.md); decisiones cerradas, con
-sus consecuencias, en [docs/07_decisiones.md](docs/07_decisiones.md).
+Combinar GPS y tráfico tiene antecedentes en otras ciudades. En València no hemos
+encontrado ningún trabajo que lo haga para predecir el retraso
+([bitácora 071](docs/bitacora/071-cruzar-gps-de-autobuses-y-trafico-no-es-nuevo-en-valencia-no-se-ha-encontrado.md)).
+Alcance: [docs/00](docs/00_tema_y_alcance.md). Decisiones:
+[docs/07](docs/07_decisiones.md).
 
 ---
 
@@ -95,68 +93,35 @@ calidad medida sobre captura real en
 
 | Fuente original | Contenido | Papel | Licencia |
 |---|---|---|---|
-| [EMT, capa `384`](https://geoportal.valencia.es/server/rest/services/EMT/Seguimiento_EMT/MapServer/384) | posición GPS de la flota, refresco ~29 s | fuente principal | no publicada (1) |
+| [EMT, capa `384`](https://geoportal.valencia.es/server/rest/services/EMT/Seguimiento_EMT/MapServer/384) | posición GPS de la flota, refresco ~29 s | fuente principal | no publicada |
 | [Tráfico, capa `192`](https://geoportal.valencia.es/server/rest/services/OPENDATA/Trafico/MapServer/192) | estado de congestión (410 tramos) | variables explicativas | [CC BY 4.0](https://opendata.vlci.valencia.es/dataset/estat-transit-temps-real-estado-trafico-tiempo-real) |
 | [Tráfico, capa `188`](https://geoportal.valencia.es/server/rest/services/OPENDATA/Trafico/MapServer/188) | intensidad | capturada; el modelo no la usa | [CC BY 4.0](https://opendata.vlci.valencia.es/dataset/intensitat-transit-trams-intensidad-trafico-tramos) |
 | [GTFS estático de la EMT](https://opendata.vlci.valencia.es/dataset/google-transit-lines-stops-bus-schedules) | rutas, paradas, horarios teóricos | referencia de horario | [CC BY 4.0](https://opendata.vlci.valencia.es/dataset/google-transit-lines-stops-bus-schedules) |
-| [Renfe Cercanías, `flota.json`](https://tiempo-real.renfe.com/renfe-visor/flota.json), núcleo 40 | posición y retraso ya calculado | respaldo (plan B); sin uso en los resultados | no publicada (2) |
+| [Renfe Cercanías, `flota.json`](https://tiempo-real.renfe.com/renfe-visor/flota.json), núcleo 40 | posición y retraso ya calculado | respaldo (plan B); sin uso en los resultados | no publicada |
 | [Valenbisi, capa `228`](https://geoportal.valencia.es/server/rest/services/OPENDATA/Trafico/MapServer/228) | disponibilidad de bicicletas | contexto | [CC BY 4.0](https://opendata.vlci.valencia.es/dataset/valenbisi-disponibilitat-valenbisi-dsiponibilidad) |
 | [Clima, capa `157`](https://geoportal.valencia.es/server/rest/services/OPENDATA/MedioAmbiente/MapServer/157) | estaciones meteorológicas | contexto | [CC BY 4.0](https://opendata.vlci.valencia.es/dataset/estacions-atmosferiques-estaciones-atmosfericas) |
 
-Los enlaces abren la fuente, no los datos del trabajo: las capas en tiempo real muestran
-lo que hay ahora, y el portal del GTFS, la versión vigente. Para ver los datos de una
-capa se le añade una consulta; por ejemplo, [los autobuses en este
-momento](https://geoportal.valencia.es/server/rest/services/EMT/Seguimiento_EMT/MapServer/384/query?where=1%3D1&outFields=*&outSR=4326&f=json).
+Licencias consultadas el 29/12/2026. La EMT (capa `384`) y Renfe (`flota.json`) ofrecen
+sus datos con acceso público, pero no indican licencia.
 
-Licencias consultadas el 29/12/2026 en la ficha oficial de cada conjunto de datos.
-(1) El servicio es público, pero no declara licencia ni aparece con ficha propia en el
-portal de datos abiertos. (2) Es el fichero que alimenta el
-[mapa de trenes de Renfe](https://tiempo-real.renfe.com/) y no declara licencia; su portal
-de datos sí publica la [ubicación de los vehículos](https://data.renfe.com/dataset/ubicacion-vehiculos)
-con CC BY 4.0, en otro formato.
-
-**Volumen:** captura continua desde el 15/08. El pipeline prepara **121 días,
-29,5 M de posiciones y 3,12 M de pasos por parada** (`metrics/prepare.json`); el
-corpus entero son 31,7 M de filas en 57 días (bitácora 056; medidor solo en
-`develop`). Los datos van
-versionados con DVC, **que en `main` no tiene remoto**: se puede leer el código y
-ejecutar los tests, no `dvc repro`. En `develop`, en la copia con datos, `uv run dvc
-status` daba `Data and pipelines are up to date.` en `develop@7d3ab3b`, el
-21/12/2026.
+**Volumen:** 121 días de captura desde el 15/08, con 29,5 millones de posiciones de
+autobús y 3,12 millones de pasos por parada. Los datos no están en GitHub: en `main` se
+puede leer el código y ejecutar los tests, pero no repetir el entrenamiento.
 
 ### Lo que las fuentes hacen mal
 
-Es la parte menos visible del trabajo y la que más cifras cambia. Un fallo de
-estas capas no lanza excepción: da resultados plausibles. Cada uno tiene una ficha
-con su guardia en [`.claude/trampas/`](.claude/trampas/README.md):
+Las fuentes tienen fallos que no dan ningún error: los datos parecen correctos y no lo
+son. Los tres que más afectaban:
 
-- **`gid` no identifica al vehículo** (trampa 001). La tabla de la EMT se trunca y
-  se reinserta entera en cada refresco, así que la intersección de `gid` entre dos
-  sondeos es cero. Agrupar por `gid` da 65.000 trayectorias de un punto. La
-  identidad de cada bus hay que inferirla.
-- **La convención horaria alterna** (002). El sello de tiempo de la EMT viene a
-  veces en UTC y a veces en hora local sellada como UTC, de un sondeo al
-  siguiente: 342 alternancias en las primeras 10 h 40 min de captura (1.236
-  sondeos). Corregir con un desfase fijo arregla el 79 % y deja el 21 % restante
-  desplazado 2 h.
-- **El payload de error parecía un sondeo** (018). El geoportal responde
-  `{"error": …}` y el colector, que guarda siempre el crudo antes de parsear, lo
-  escribe como uno más. Contando líneas, el 13/10 salía completo con 3 h 45 min sin
-  posiciones, y el día entró en la prueba.
-- **Un corte de luz deja gzip cortado** (023). El crudo es un miembro gzip por
-  sondeo: un corte a mitad de escritura deja cinco ficheros cortados entre el 36 y
-  el 45 % del día, y 25 bloques a ceros, inocuos pero cuyo sondeo se perdía sin
-  que nadie lo contase. Se lee miembro a
-  miembro y se cuenta en `metrics/curar.json`.
-- **El trayecto alterna a mitad de ruta** (014). La capa publica durante 1-4
-  sondeos el trayecto contrario para un bus que sigue su marcha (entre el 6,9 y el 9,0 %
-  de los pasos de la 25, en agosto) y parte cada trayectoria en tres.
+- **No se sabe qué autobús es cada uno.** La EMT no publica un identificador estable, así
+  que hay que deducir qué posiciones pertenecen al mismo autobús.
+- **La hora cambia de formato.** Unas veces llega en hora UTC y otras en hora local. Sin
+  corregirlo bien, una de cada cinco posiciones quedaba desplazada 2 horas.
+- **Los errores del servidor parecían datos.** El 13/10 parecía completo y le faltaban
+  3 h 45 min de posiciones, así que se excluyó de la prueba.
 
-El registro completo son 23 fichas (índice en
-[`.claude/trampas/README.md`](.claude/trampas/README.md)). Lo medido, descartado o
-aceptado durante el desarrollo, con la cifra y el comando que la reproduce, está
-en la [bitácora](docs/bitacora/README.md) (71 entradas): es la mejor puerta de
-entrada para seguir el razonamiento.
+Lista completa: [fallos conocidos](.claude/trampas/README.md). Las mediciones y
+decisiones del desarrollo están en la [bitácora](docs/bitacora/README.md).
 
 ### El recorrido de los datos
 
