@@ -94,9 +94,9 @@ calidad medida sobre captura real en
 | Fuente original | Contenido | Papel | Licencia |
 |---|---|---|---|
 | [EMT, capa `384`](https://geoportal.valencia.es/server/rest/services/EMT/Seguimiento_EMT/MapServer/384) | posición GPS de la flota, refresco ~29 s | fuente principal | no publicada |
-| [Tráfico, capa `192`](https://geoportal.valencia.es/server/rest/services/OPENDATA/Trafico/MapServer/192) | estado de congestión (410 tramos) | variables explicativas | [CC BY 4.0](https://opendata.vlci.valencia.es/dataset/estat-transit-temps-real-estado-trafico-tiempo-real) |
+| [Tráfico, capa `192`](https://geoportal.valencia.es/server/rest/services/OPENDATA/Trafico/MapServer/192) | estado de congestión y geometría de 410 tramos de calle | variables explicativas | [CC BY 4.0](https://opendata.vlci.valencia.es/dataset/estat-transit-temps-real-estado-trafico-tiempo-real) |
 | [Tráfico, capa `188`](https://geoportal.valencia.es/server/rest/services/OPENDATA/Trafico/MapServer/188) | intensidad | capturada; el modelo no la usa | [CC BY 4.0](https://opendata.vlci.valencia.es/dataset/intensitat-transit-trams-intensidad-trafico-tramos) |
-| [GTFS estático de la EMT](https://opendata.vlci.valencia.es/dataset/google-transit-lines-stops-bus-schedules) | rutas, paradas, horarios teóricos | referencia de horario | [CC BY 4.0](https://opendata.vlci.valencia.es/dataset/google-transit-lines-stops-bus-schedules) |
+| [GTFS estático de la EMT](https://opendata.vlci.valencia.es/dataset/google-transit-lines-stops-bus-schedules) | rutas y su geometría, paradas, horarios teóricos | referencia de horario | [CC BY 4.0](https://opendata.vlci.valencia.es/dataset/google-transit-lines-stops-bus-schedules) |
 | [Renfe Cercanías, `flota.json`](https://tiempo-real.renfe.com/renfe-visor/flota.json), núcleo 40 | posición y retraso ya calculado | respaldo (plan B); sin uso en los resultados | no publicada |
 | [Valenbisi, capa `228`](https://geoportal.valencia.es/server/rest/services/OPENDATA/Trafico/MapServer/228) | disponibilidad de bicicletas | contexto | [CC BY 4.0](https://opendata.vlci.valencia.es/dataset/valenbisi-disponibilitat-valenbisi-dsiponibilidad) |
 | [Clima, capa `157`](https://geoportal.valencia.es/server/rest/services/OPENDATA/MedioAmbiente/MapServer/157) | estaciones meteorológicas | contexto | [CC BY 4.0](https://opendata.vlci.valencia.es/dataset/estacions-atmosferiques-estaciones-atmosfericas) |
@@ -120,43 +120,43 @@ son. Los tres que más afectaban:
 - **Los errores del servidor parecían datos.** El 13/10 parecía completo y le faltaban
   3 h 45 min de posiciones, así que se excluyó de la prueba.
 
-Lista completa: [fallos conocidos](.claude/trampas/README.md). Las mediciones y
+Lista completa: [23 fallos conocidos](.claude/trampas/README.md), que en el proyecto
+llamamos *trampas*. Las mediciones y
 decisiones del desarrollo están en la [bitácora](docs/bitacora/README.md).
 
 ### El recorrido de los datos
 
 De la captura al servicio, con el código de cada etapa (rutas relativas a
-[`src/project/`](src/project)) y las trampas que resuelve. Las cajas discontinuas quedan fuera del
-pipeline de DVC; los cilindros son datos. Las 23 trampas están repartidas entre las
-etapas donde se arreglan.
+[`src/project/`](src/project)). Las cajas discontinuas quedan fuera del pipeline de DVC;
+los cilindros son datos.
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 450, "nodeSpacing": 60, "rankSpacing": 48}}}%%
 flowchart TD
     fuentes[/"Fuentes en vivo<br/>buses EMT · tráfico municipal · Valenbisi · Renfe · meteorología"/]
 
-    captura["<b>1 · Captura</b><br/>ingest/collect.py · ingest/sources.py<br/>guarda el crudo antes de interpretarlo<br/><i>3 trampas</i>"]:::fuera
+    captura["<b>1 · Captura</b><br/>ingest/collect.py · ingest/sources.py<br/>guarda el crudo antes de interpretarlo"]:::fuera
     crudo[("crudo")]:::dato
     gtfs[("GTFS<br/>horario y trazados")]:::dato
     meteo[("meteorología<br/>solo en el crudo, aún no es variable")]:::dato
 
     subgraph dvc["Pipeline reproducible (DVC)"]
-        curado["<b>2 · Curado</b><br/>ingest/reprocesar.py · ingest/sources.py<br/>interpreta y deduplica cada sondeo<br/><i>8 trampas</i>"]
+        curado["<b>2 · Curado</b><br/>ingest/reprocesar.py · ingest/sources.py<br/>interpreta y deduplica cada sondeo"]
         buses[("posiciones de bus<br/>sin identidad")]:::dato
         trafico[("estado del tráfico")]:::dato
-        etiquetado["<b>3 · Identidad y etiquetado</b><br/>prepare.py · tracking.py<br/>gtfs.py · mapmatching.py · etiquetado.py<br/>reconstruye cada bus, lo sitúa en su ruta<br/>y mide el retraso en cada parada<br/><i>10 trampas</i>"]
+        etiquetado["<b>3 · Identidad y etiquetado</b><br/>prepare.py · tracking.py<br/>gtfs.py · mapmatching.py · etiquetado.py<br/>reconstruye cada bus, lo sitúa en su ruta<br/>y mide el retraso en cada parada"]
         pasos[("paso por parada<br/>con su retraso")]:::dato
-        disponibilidad["<b>4 · Disponibilidad y cobertura</b><br/>features.py · trafico.py<br/>cuándo se supo cada paso<br/>y qué sensores cubren cada ruta<br/><i>1 trampa</i>"]
+        disponibilidad["<b>4 · Disponibilidad y cobertura</b><br/>features.py · trafico.py<br/>cuándo se supo cada paso<br/>y qué sensores cubren cada ruta"]
         variables["<b>5 · Variables</b><br/>features.py · trafico.py<br/>solo lo que ya se sabía<br/>partición temporal por días"]
         tablas[("entrenamiento · prueba")]:::dato
         modelos["<b>6 · Entrenamiento y evaluación</b><br/>train.py · predict.py · evaluate.py · explicar.py<br/>XGBoost sin tráfico, con tráfico y más de 5 min<br/>frente a los baselines, IC 95 % por viajes y por días<br/>explicación SHAP"]
     end
 
-    servicio["<b>7 · Servicio</b><br/>services/ · api/ · ui/app.py<br/>API REST: retraso y más de 5 min<br/>interfaz web sobre la API<br/>demo en vivo por parada, que no es un resultado<br/><i>1 trampa</i>"]:::fuera
+    servicio["<b>7 · Servicio</b><br/>services/ · api/ · ui/app.py<br/>API REST: retraso y más de 5 min<br/>interfaz web sobre la API<br/>demo en vivo por parada, que no es un resultado"]:::fuera
 
     fuentes --> captura
     captura --> crudo --> curado
-    captura -.->|revisado a mano| gtfs
+    captura -.-> gtfs
     captura -.-> meteo
     crudo -.->|el de hoy, cada 40 s| servicio
     curado --> buses --> etiquetado
