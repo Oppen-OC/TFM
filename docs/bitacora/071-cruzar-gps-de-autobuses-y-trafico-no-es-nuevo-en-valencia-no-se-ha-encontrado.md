@@ -64,16 +64,20 @@ la desmiente con una búsqueda. Sí se sostienen el caso de València, la etique
 reconstruida sin identificador de vehículo y la medida del aporte del tráfico
 sobre un listón que ya conoce el retraso del propio autobús.
 
-Además, los trabajos con ablación encuentran que el tráfico ayuda, y aquí no
-(ADR-024, bitácora 057). No es una contradicción directa: BusTr está pensado para
+Además, BusTr encuentra que el tráfico ayuda, y aquí no (ADR-024, bitácora 057).
+Pero Mazloumi et al. (2009), cuyos dos modelos conocen el retraso del autobús,
+obtienen una mejora menor y en un tramo ninguna: el resultado de aquí tiene
+precedente (corregido el 29/12/2026 tras leer el texto). No es una contradicción directa: BusTr está pensado para
 redes **sin** seguimiento en tiempo real, donde el tráfico es la única señal del
 día. Que la diferencia se deba a eso es una hipótesis, no algo medido.
 
 ## Qué se hizo / qué queda abierto
 
 - El README ya no dice «nadie había cruzado las dos fuentes».
-- Pendiente: leer el TFG de Rubio y el artículo de A Coruña completos, y repetir
-  la búsqueda en Scopus o Web of Science con el acceso de la universidad.
+- Leído casi completo el mismo día, el artículo de A Coruña explica y no anticipa. El TFG
+  de Rubio es de acceso cerrado y no se ha podido leer.
+- Repetida el mismo día en OpenAlex, Crossref, Google Scholar y RiuNet: tampoco aparece
+  ninguno para València. Scopus y Web of Science siguen sin consultar, por falta de acceso.
 - Pendiente: `docs/00` dice que la fusión «no está publicada para València». Se
   sostiene como «no se ha encontrado».
 
