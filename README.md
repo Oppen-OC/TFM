@@ -4,10 +4,11 @@
 para la predicción de retrasos del transporte público: el caso de la EMT de
 València.** Trabajo de Fin de Máster, Máster en Big Data.
 
-Este README es para quien conoce el aprendizaje automático y no el proyecto. Dice
-qué se pregunta, qué se encontró, qué hay detrás de los datos, cómo se comprobó y
-qué no funciona todavía. Cada cifra se ha leído en su fuente (`metrics/*.json` o
-una entrada de la [bitácora](docs/bitacora/README.md)) antes de escribirla.
+Este README presenta el proyecto a quien no lo conoce; da por sabidos los conceptos
+básicos de aprendizaje automático. Dice qué se pregunta, qué se encontró, qué hay
+detrás de los datos, cómo se comprobó y qué no funciona todavía. Cada cifra se ha
+leído en su fuente (`metrics/*.json` o una entrada de la
+[bitácora](docs/bitacora/README.md)) antes de escribirla.
 
 ---
 
@@ -18,21 +19,23 @@ por la congestión medida aguas abajo de su ruta, y con cuánta antelación pued
 anticiparse?
 
 La EMT publica la posición GPS de su flota y el Ajuntament el estado de congestión
-de 410 tramos viarios. Nadie había cruzado las dos fuentes, y ninguna guarda
-histórico: lo que no se captura se pierde. Por eso el trabajo empieza capturando
-(desde el 15/08/2026) y sigue con un pipeline reproducible (DVC + MLflow), un
-modelo XGBoost servido por FastAPI y una UI NiceGUI.
+de 410 tramos viarios. Combinar GPS de autobuses y tráfico tiene antecedentes en otras
+ciudades; no hemos encontrado ningún trabajo que lo haga en València para predecir el
+retraso ([bitácora 071](docs/bitacora/071-cruzar-gps-de-autobuses-y-trafico-no-es-nuevo-en-valencia-no-se-ha-encontrado.md)).
+Ninguna de las dos fuentes guarda histórico: lo que no se captura se pierde. Por eso el
+trabajo empieza capturando (desde el 15/08/2026) y sigue con un pipeline reproducible
+(DVC + MLflow), un modelo XGBoost servido por FastAPI y una UI NiceGUI.
 
 **Objetivo:** segundos de retraso en la siguiente parada (regresión), con una
 variante binaria `retraso > 5 min` para la API. Alcance, riesgos y plan B en
 [docs/00_tema_y_alcance.md](docs/00_tema_y_alcance.md); decisiones cerradas, con
 sus consecuencias, en [docs/07_decisiones.md](docs/07_decisiones.md).
 
-**Aportación:** la etiqueta no existe y hay que fabricarla (apartado 4).
-
 ---
 
-## 2. El resultado, en pocas líneas
+## 2. Resultados y aportaciones
+
+### El resultado, en pocas líneas
 
 Todo sobre la prueba: 12 días, del 07 al 19/10/2026 sin el 13/10 (3 h 45 min sin
 posiciones; trampa 018), evaluada una vez con el protocolo fijado antes
@@ -58,6 +61,20 @@ posiciones; trampa 018), evaluada una vez con el protocolo fijado antes
 
 Todo análisis posterior sobre la prueba es exploratorio.
 
+### Aportaciones
+
+1. **Una etiqueta de retraso que la fuente no da.** La EMT no publica identificador de
+   vehículo, viaje ni retraso. Se reconstruyen con las posiciones y el GTFS, y el
+   método se valida con una flota simulada de verdad conocida (apartado 4).
+2. **Una medida de cuánto añade el tráfico** a un modelo que ya conoce el retraso del
+   propio autobús, con el criterio fijado antes de evaluar: no aporta una mejora
+   demostrable. Un resultado negativo también responde a la pregunta.
+3. **Un corpus que no se puede volver a descargar:** posiciones y tráfico desde el
+   15/08/2026, con la respuesta original de cada fuente guardada (apartado 3).
+4. **Un registro de fallos silenciosos de las fuentes y del proceso:** 23 fichas de
+   errores que dan resultados creíbles pero falsos, 22 de ellas con un test que las
+   vigila (apartados 3 y 5).
+
 ---
 
 ## 3. Los datos
@@ -74,9 +91,14 @@ calidad medida sobre captura real en
 | [Tráfico, capa `192`](https://geoportal.valencia.es/server/rest/services/OPENDATA/Trafico/MapServer/192) | estado de congestión (410 tramos) | variables explicativas | [CC BY 4.0](https://opendata.vlci.valencia.es/dataset/estat-transit-temps-real-estado-trafico-tiempo-real) |
 | [Tráfico, capa `188`](https://geoportal.valencia.es/server/rest/services/OPENDATA/Trafico/MapServer/188) | intensidad | capturada; el modelo no la usa | [CC BY 4.0](https://opendata.vlci.valencia.es/dataset/intensitat-transit-trams-intensidad-trafico-tramos) |
 | [GTFS estático de la EMT](https://opendata.vlci.valencia.es/dataset/google-transit-lines-stops-bus-schedules) | rutas, paradas, horarios teóricos | referencia de horario | [CC BY 4.0](https://opendata.vlci.valencia.es/dataset/google-transit-lines-stops-bus-schedules) |
-| [Renfe Cercanías, `flota.json`](https://tiempo-real.renfe.com/renfe-visor/flota.json), núcleo 40 | posición y retraso ya calculado | validación cruzada | no publicada (2) |
+| [Renfe Cercanías, `flota.json`](https://tiempo-real.renfe.com/renfe-visor/flota.json), núcleo 40 | posición y retraso ya calculado | respaldo (plan B); sin uso en los resultados | no publicada (2) |
 | [Valenbisi, capa `228`](https://geoportal.valencia.es/server/rest/services/OPENDATA/Trafico/MapServer/228) | disponibilidad de bicicletas | contexto | [CC BY 4.0](https://opendata.vlci.valencia.es/dataset/valenbisi-disponibilitat-valenbisi-dsiponibilidad) |
 | [Clima, capa `157`](https://geoportal.valencia.es/server/rest/services/OPENDATA/MedioAmbiente/MapServer/157) | estaciones meteorológicas | contexto | [CC BY 4.0](https://opendata.vlci.valencia.es/dataset/estacions-atmosferiques-estaciones-atmosfericas) |
+
+Los enlaces abren la fuente, no los datos del trabajo: las capas en tiempo real muestran
+lo que hay ahora, y el portal del GTFS, la versión vigente. Para ver los datos de una
+capa se le añade una consulta; por ejemplo, [los autobuses en este
+momento](https://geoportal.valencia.es/server/rest/services/EMT/Seguimiento_EMT/MapServer/384/query?where=1%3D1&outFields=*&outSR=4326&f=json).
 
 Licencias consultadas el 29/12/2026 en la ficha oficial de cada conjunto de datos.
 (1) El servicio es público, pero no declara licencia ni aparece con ficha propia en el
@@ -125,7 +147,7 @@ con su guardia en [`.claude/trampas/`](.claude/trampas/README.md):
 El registro completo son 23 fichas (índice en
 [`.claude/trampas/README.md`](.claude/trampas/README.md)). Lo medido, descartado o
 aceptado durante el desarrollo, con la cifra y el comando que la reproduce, está
-en la [bitácora](docs/bitacora/README.md) (70 entradas): es la mejor puerta de
+en la [bitácora](docs/bitacora/README.md) (71 entradas): es la mejor puerta de
 entrada para seguir el razonamiento.
 
 ### El recorrido de los datos
