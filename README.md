@@ -37,47 +37,36 @@ sus consecuencias, en [docs/07_decisiones.md](docs/07_decisiones.md).
 
 ### El resultado, en pocas líneas
 
-Todo sobre la prueba: 12 días, del 07 al 19/10/2026 sin el 13/10 (3 h 45 min sin
-posiciones; trampa 018), evaluada una vez con el protocolo fijado antes
-([ADR-021](docs/07_decisiones.md), [ADR-024](docs/07_decisiones.md)).
+Prueba de 12 días (07-19/10/2026, sin el 13/10 por un corte de la fuente), evaluada una
+vez con el protocolo fijado antes ([ADR-021 y ADR-024](docs/07_decisiones.md)). El error
+es la diferencia media, en segundos, entre el retraso previsto y el real.
 
-- **El modelo predice mejor que la mejor regla simple.** Esa regla supone que el autobús
-  mantendrá su retraso actual, ajustado con lo que su línea suele ganar o perder entre la
-  parada actual y la de destino (*persistencia más sesgo del tramo*, «el listón»). El
-  modelo (v2) se equivoca de media **entre un 5 y un 6 % menos**, con cualquier distancia:
+**1. Modelo frente a la mejor regla simple** (el retraso actual más lo que la línea suele
+ganar o perder hasta la parada de destino):
 
-  | Paradas por delante | Antelación típica | Error de la regla | Error del modelo | Mejora (IC del 95 %) |
-  |---|---|---|---|---|
-  | 1 | menos de 1 min | 25,7 s | 24,3 s | 1,5 s (1,4 a 1,5) · 5,7 % |
-  | 2 | 1,5 min | 34,1 s | 32,3 s | 1,8 s (1,7 a 1,9) · 5,3 % |
-  | 3 | 3 min | 43,0 s | 40,6 s | 2,4 s (2,2 a 2,6) · 5,6 % |
-  | **5** | **6 min** | **58,4 s** | **55,0 s** | **3,4 s (2,9 a 3,8) · 5,8 %** |
-  | 10 | 13,5 min | 90,5 s | 84,9 s | 5,6 s (4,6 a 6,5) · 6,1 % |
+| Paradas por delante | Antelación típica | Error de la regla | Error del modelo | Mejora (IC del 95 %) |
+|---|---|---|---|---|
+| 1 | menos de 1 min | 25,7 s | 24,3 s | 1,5 s (1,4 a 1,5) · 5,7 % |
+| 2 | 1,5 min | 34,1 s | 32,3 s | 1,8 s (1,7 a 1,9) · 5,3 % |
+| 3 | 3 min | 43,0 s | 40,6 s | 2,4 s (2,2 a 2,6) · 5,6 % |
+| 5 | 6 min | 58,4 s | 55,0 s | 3,4 s (2,9 a 3,8) · 5,8 % |
+| 10 | 13,5 min | 90,5 s | 84,9 s | 5,6 s (4,6 a 6,5) · 6,1 % |
 
-  Cuanto más lejos está la parada, más difícil es acertar para los dos. La mejora es
-  pequeña, pero estable entre días. A una parada apenas hay antelación: en la validación,
-  esa ventaja venía sobre todo de autobuses que ya habían pasado cuando llegó el dato.
-  Solo cuentan las predicciones que, según lo previsto, llegan antes que el autobús.
-- **Añadir el tráfico no mejora la predicción en general, pero sí cuando hay congestión.**
-  Comparamos el mismo modelo con y sin los datos de tráfico del Ayuntamiento (capa 192),
-  cinco paradas por delante:
-  - **En general, sin mejora demostrable.** En los recorridos bien cubiertos por sensores,
-    el error medio baja solo 0,13 s, de unos 56 s, y puede ser casualidad (IC del 95 %:
-    entre 0,30 s mejor y 0,01 s peor). En los recorridos sin sensores baja lo mismo
-    (0,12 s). Esta era la comparación decisiva, fijada antes de ver los resultados.
-  - **Con congestión a la vista, el error baja casi un 5 %** (de 98,0 a 93,2 s), pero
-    son solo el 3,2 % de las predicciones: muy pocas para mover la media. Es un dato
-    descriptivo, que no cambia la conclusión anterior.
+El modelo se equivoca entre un 5 y un 6 % menos: una mejora pequeña, pero estable entre días.
 
-  ([ADR-024](docs/07_decisiones.md), bitácora 057)
-- **También avisa de si un autobús llegará más de 5 minutos tarde.** Es un segundo modelo
-  que, en vez de segundos de retraso, da la probabilidad de superar los 5 minutos, y se
-  puede consultar en la API. A partir de dos paradas por delante acierta algo más que la
-  regla simple, pero en general no mejora lo que ya se obtiene mirando si el retraso
-  previsto por el modelo principal pasa de 5 minutos. Por eso se ofrece como
-  complemento, no como un resultado del trabajo (ADR-025).
+**2. Modelo con y sin los datos de tráfico municipal**, cinco paradas por delante:
 
-Todo análisis posterior sobre la prueba es exploratorio.
+| Predicciones | Parte del total | Error sin tráfico | Error con tráfico | Mejora (IC del 95 %) |
+|---|---|---|---|---|
+| Recorrido con sensores (comparación decisiva) | 81,4 % | 56,0 s | 55,9 s | 0,13 s (−0,01 a 0,30) |
+| Recorrido sin sensores (control) | 7,0 % | 46,1 s | 46,0 s | 0,12 s (0,00 a 0,25) |
+| Con congestión a la vista (descriptivo) | 3,2 % | 98,0 s | 93,2 s | 4,85 s (2,98 a 7,32) |
+
+En general, el tráfico no aporta una mejora demostrable. Con congestión el error baja casi
+un 5 %, pero son muy pocos casos para mover la media.
+
+La API ofrece además la probabilidad de llegar más de 5 minutos tarde. Es un complemento:
+en general no mejora lo que ya se deduce del modelo principal (ADR-025).
 
 ### Aportaciones
 
