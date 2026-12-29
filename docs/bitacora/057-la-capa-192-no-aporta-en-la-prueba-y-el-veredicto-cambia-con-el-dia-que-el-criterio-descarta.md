@@ -81,7 +81,8 @@ uv run python -m project.analysis.primaria_sin_redondeo --horizonte 5
 - `evaluate.diferencia` redondea a dos decimales, y el extremo por días salía
   `-0.0` con 13 días y `0.01` con 12. Los extremos exactos salen de
   `project.analysis.primaria_sin_redondeo`: repite `comparacion_trafico` con la
-  semilla 0 y 1.000 réplicas y reproduce `trafico.json`.
+  semilla 0 y 1.000 réplicas y reproduce `trafico.json`. Ese medidor solo está en la
+  rama `develop`; en `main` quedan las cifras redondeadas de `metrics/`.
 - Antes de evaluar se comprobó:
   - que `validacion.dias` = 28/09-04/10 en los 15 `.pkl`;
   - que `dias.test` = 12;
