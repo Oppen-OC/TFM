@@ -62,19 +62,28 @@ Todo análisis posterior sobre la prueba es exploratorio.
 
 ## 3. Los datos
 
-Todas las fuentes son abiertas y sin clave. Viabilidad de cada una en
+Todas las fuentes son de acceso público y sin clave; cada enlace lleva a la original.
+Viabilidad de cada una en
 [docs/01_viabilidad_fuentes_valencia.md](docs/01_viabilidad_fuentes_valencia.md);
 calidad medida sobre captura real en
 [docs/05_hallazgos_primera_captura.md](docs/05_hallazgos_primera_captura.md).
 
-| Fuente | Contenido | Papel |
-|---|---|---|
-| EMT · `Seguimiento_EMT/384` | posición GPS de la flota, refresco ~29 s | fuente principal |
-| Tráfico · capa `192` | estado de congestión (410 tramos) | variables explicativas |
-| Tráfico · capa `188` | intensidad | capturada; el modelo no la usa |
-| Renfe Cercanías · núcleo 40 | posición y retraso ya calculado | validación cruzada |
-| Valenbisi · `228`, clima · `157` | disponibilidad, estaciones meteorológicas | contexto |
-| GTFS estático de la EMT | rutas, paradas, horarios teóricos | referencia de horario |
+| Fuente original | Contenido | Papel | Licencia |
+|---|---|---|---|
+| [EMT, capa `384`](https://geoportal.valencia.es/server/rest/services/EMT/Seguimiento_EMT/MapServer/384) | posición GPS de la flota, refresco ~29 s | fuente principal | no publicada (1) |
+| [Tráfico, capa `192`](https://geoportal.valencia.es/server/rest/services/OPENDATA/Trafico/MapServer/192) | estado de congestión (410 tramos) | variables explicativas | [CC BY 4.0](https://opendata.vlci.valencia.es/dataset/estat-transit-temps-real-estado-trafico-tiempo-real) |
+| [Tráfico, capa `188`](https://geoportal.valencia.es/server/rest/services/OPENDATA/Trafico/MapServer/188) | intensidad | capturada; el modelo no la usa | [CC BY 4.0](https://opendata.vlci.valencia.es/dataset/intensitat-transit-trams-intensidad-trafico-tramos) |
+| [GTFS estático de la EMT](https://opendata.vlci.valencia.es/dataset/google-transit-lines-stops-bus-schedules) | rutas, paradas, horarios teóricos | referencia de horario | [CC BY 4.0](https://opendata.vlci.valencia.es/dataset/google-transit-lines-stops-bus-schedules) |
+| [Renfe Cercanías, `flota.json`](https://tiempo-real.renfe.com/renfe-visor/flota.json), núcleo 40 | posición y retraso ya calculado | validación cruzada | no publicada (2) |
+| [Valenbisi, capa `228`](https://geoportal.valencia.es/server/rest/services/OPENDATA/Trafico/MapServer/228) | disponibilidad de bicicletas | contexto | [CC BY 4.0](https://opendata.vlci.valencia.es/dataset/valenbisi-disponibilitat-valenbisi-dsiponibilidad) |
+| [Clima, capa `157`](https://geoportal.valencia.es/server/rest/services/OPENDATA/MedioAmbiente/MapServer/157) | estaciones meteorológicas | contexto | [CC BY 4.0](https://opendata.vlci.valencia.es/dataset/estacions-atmosferiques-estaciones-atmosfericas) |
+
+Licencias consultadas el 29/12/2026 en la ficha oficial de cada conjunto de datos.
+(1) El servicio es público, pero no declara licencia ni aparece con ficha propia en el
+portal de datos abiertos. (2) Es el fichero que alimenta el
+[mapa de trenes de Renfe](https://tiempo-real.renfe.com/) y no declara licencia; su portal
+de datos sí publica la [ubicación de los vehículos](https://data.renfe.com/dataset/ubicacion-vehiculos)
+con CC BY 4.0, en otro formato.
 
 **Volumen:** captura continua desde el 15/08. El pipeline prepara **121 días,
 29,5 M de posiciones y 3,12 M de pasos por parada** (`metrics/prepare.json`); el
@@ -285,7 +294,7 @@ predict / train / features → config`. `ingest/` no importa de aguas abajo (cor
 en una Raspberry sin sklearn ni FastAPI) y la UI nunca carga el modelo.
 
 Requisitos: Python ≥ 3.10 y [uv](https://docs.astral.sh/uv/). Referencia: Windows
-+ PowerShell.
+con PowerShell.
 
 ```powershell
 uv sync
@@ -325,6 +334,6 @@ reproducirlos hay que ir a `develop`.
 
 ---
 
-**Daniel Alpeñes.** Sin licencia declarada: uso académico. Los datos proceden de
-fuentes abiertas del Ajuntament de València y de Renfe; condiciones de uso en
-[docs/01_viabilidad_fuentes_valencia.md](docs/01_viabilidad_fuentes_valencia.md).
+**Daniel Alpeñes.** Sin licencia declarada: uso académico. Datos: Ajuntament de
+València, EMT València y Renfe; enlaces y licencia de cada fuente en el
+[apartado 3](#3-los-datos).
