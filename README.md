@@ -70,8 +70,12 @@ posiciones; trampa 018), evaluada una vez con el protocolo fijado antes
     descriptivo, que no cambia la conclusión anterior.
 
   ([ADR-024](docs/07_decisiones.md), bitácora 057)
-- **El clasificador `retraso > 5 min` es descriptivo** (ADR-025); la API lo sirve,
-  pero no es una afirmación del trabajo.
+- **También avisa de si un autobús llegará más de 5 minutos tarde.** Es un segundo modelo
+  que, en vez de segundos de retraso, da la probabilidad de superar los 5 minutos, y se
+  puede consultar en la API. A partir de dos paradas por delante acierta algo más que la
+  regla simple, pero en general no mejora lo que ya se obtiene mirando si el retraso
+  previsto por el modelo principal pasa de 5 minutos. Por eso se ofrece como
+  complemento, no como un resultado del trabajo (ADR-025).
 
 Todo análisis posterior sobre la prueba es exploratorio.
 
@@ -82,7 +86,8 @@ Todo análisis posterior sobre la prueba es exploratorio.
    método se valida con una flota simulada de verdad conocida (apartado 4).
 2. **Una medida de cuánto añade el tráfico** a un modelo que ya conoce el retraso del
    propio autobús, con el criterio fijado antes de evaluar: no aporta una mejora
-   demostrable. Un resultado negativo también responde a la pregunta.
+   demostrable en general; con congestión a la vista, el error baja casi un 5 %. Un
+   resultado negativo también responde a la pregunta.
 3. **Un corpus que no se puede volver a descargar:** posiciones y tráfico desde el
    15/08/2026, con la respuesta original de cada fuente guardada (apartado 3).
 4. **Un registro de fallos silenciosos de las fuentes y del proceso:** 23 fichas de

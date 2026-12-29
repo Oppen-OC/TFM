@@ -92,8 +92,8 @@ uv run python -m project.analysis.primaria_sin_redondeo --horizonte 5
 
 ## Por qué importa
 
-- **Es la pregunta de investigación.** A unos 7 min vista, el estado de la 192
-  no reduce el error de forma que se pueda distinguir del ruido entre días.
+- **Es la pregunta de investigación.** Con unos 6 min de antelación útil (7,2
+  según el horario, menos lo que tarda en saberse el paso), el estado de la 192 no reduce el error de forma que se pueda distinguir del ruido entre días.
 - **La señal existe, pero es rara.**
   - Donde la capa veía congestión, el error baja un 5 % en todos los horizontes.
   - Esas filas son el 3 % de la prueba.
@@ -137,7 +137,7 @@ Cualquier análisis posterior de la prueba es exploratorio.
 > La aportación del estado del tráfico se evaluó en una prueba nueva, del 7 al
 > 19 de octubre, con la métrica primaria, el estrato, las variables y el
 > criterio de descarte de días fijados y publicados antes de capturarla. A
-> cinco paradas vista (unos siete minutos) y en el 82 % de las predicciones
+> cinco paradas vista (unos seis minutos de antelación útil) y en el 82 % de las predicciones
 > cuyo recorrido está instrumentado por la capa de estado del tráfico, el
 > modelo con tráfico reduce el error absoluto medio en 0,13 s sobre 56,0 s
 > (−0,23 %). El intervalo del 95 % remuestreando viajes excluye el cero
