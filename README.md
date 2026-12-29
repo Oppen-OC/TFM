@@ -127,6 +127,7 @@ pipeline de DVC; los cilindros son datos. Las 23 trampas están repartidas entre
 etapas donde se arreglan.
 
 ```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 450, "nodeSpacing": 60, "rankSpacing": 48}}}%%
 flowchart TD
     fuentes[/"Fuentes en vivo<br/>buses EMT · tráfico municipal · Valenbisi · Renfe · meteorología"/]
 
