@@ -76,8 +76,8 @@ día. Que la diferencia se deba a eso es una hipótesis, no algo medido.
 - El README ya no dice «nadie había cruzado las dos fuentes».
 - Leído casi completo el mismo día, el artículo de A Coruña explica y no anticipa. El TFG
   de Rubio es de acceso cerrado y no se ha podido leer.
-- Pendiente: repetir la búsqueda en Scopus o Web of Science con el acceso de la
-  universidad.
+- Repetida el mismo día en OpenAlex, Crossref, Google Scholar y RiuNet: tampoco aparece
+  ninguno para València. Scopus y Web of Science siguen sin consultar, por falta de acceso.
 - Pendiente: `docs/00` dice que la fusión «no está publicada para València». Se
   sostiene como «no se ha encontrado».
 
